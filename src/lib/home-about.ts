@@ -22,9 +22,20 @@ import { COURT_RENTAL, EQUIPMENT_RENTAL } from "@/lib/tennis-pricing";
 /** The homepage's <title> and <h1>: brand first, so it matches the JSON-LD name and og:site_name. */
 export const HOME_TITLE = `${SITE_NAME} — тенісний клуб, кава та падел у Південному`;
 
+/**
+ * The homepage's meta description - the grey text under the title in Google.
+ * Without it Google skipped the generic SITE_DESCRIPTION and cut HOME_INTRO
+ * off mid-list with "...", so this says the same as the intro in one
+ * uncut piece (<= 160 characters, tests/lib/home-about.test.ts). Google may
+ * still show an FAQ answer instead for a query it answers better.
+ */
+export const HOME_DESCRIPTION =
+  `${SITE_NAME} — тенісний клуб у Південному, Одеська обл.: ґрунтові корти, школа тенісу, ` +
+  "кав'ярня з кавою, чаєм і великим матча-меню. Будуємо два падел-корти.";
+
 export const HOME_INTRO =
   `${SITE_NAME} — тенісний клуб у місті Південне Одеської області: ґрунтові корти, ` +
-  "школа тенісу для дітей, кав'ярня з кавою, чаєм і великим матча-меню, а також падел-корти, що зараз будуються. " +
+  "школа тенісу для дітей, кав'ярня з кавою, чаєм і великим матча-меню, а також два падел-корти, що зараз будуються. " +
   "На цьому сайті клуб публікує турніри, результати матчів, рейтинг і профілі гравців.";
 
 export type HomeFaqItem = {
@@ -99,7 +110,7 @@ export const HOME_FAQ: readonly HomeFaqItem[] = [
   {
     question: "Коли відкриється падел?",
     answer:
-      `Падел-корти ${SITE_NAME} зараз будуються, і секція відкриється після завершення робіт. ` +
+      `Два падел-корти ${SITE_NAME} зараз будуються, і секція відкриється після завершення робіт. ` +
       "Слідкуйте за новинами клубу.",
     link: { href: "/news", label: "Новини" },
   },

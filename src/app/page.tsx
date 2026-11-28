@@ -8,7 +8,7 @@ import { HOME_NEWS_COUNT, HomeNews } from "@/components/home-news";
 import { HomeStats } from "@/components/home-stats";
 import { TripleSplit } from "@/components/triple-split";
 import { auth } from "@/lib/auth";
-import { HOME_TITLE } from "@/lib/home-about";
+import { HOME_DESCRIPTION, HOME_TITLE } from "@/lib/home-about";
 import { getAdminScope } from "@/lib/permissions";
 import { getHomeGalleryPhotos } from "@/lib/queries/home-gallery";
 import { getHomePanelSettings } from "@/lib/queries/home-panels";
@@ -26,6 +26,7 @@ const GALLERY_TEASER_SIZE = 6;
 export const metadata: Metadata = {
   // `absolute` skips the layout's "%s · SET.club" template - this title already starts with the brand.
   title: { absolute: HOME_TITLE },
+  description: HOME_DESCRIPTION,
   alternates: {
     canonical: "/",
     types: { "text/markdown": "/index.md" },

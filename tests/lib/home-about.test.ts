@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { HOME_FAQ, HOME_INTRO, HOME_TITLE, isExternalHref, PUBLIC_SECTIONS } from "@/lib/home-about";
+import {
+  HOME_DESCRIPTION,
+  HOME_FAQ,
+  HOME_INTRO,
+  HOME_TITLE,
+  isExternalHref,
+  PUBLIC_SECTIONS,
+} from "@/lib/home-about";
 import { SITE_NAME, SOCIAL_PROFILES } from "@/lib/site";
 
 // The homepage copy is written to an answer-engine contract (docs/SEO.md,
@@ -16,6 +23,15 @@ describe("HOME_TITLE", () => {
     expect(HOME_TITLE.length).toBeGreaterThanOrEqual(10);
     expect(HOME_TITLE.length).toBeLessThanOrEqual(65);
     expect(HOME_TITLE.startsWith(SITE_NAME)).toBe(true);
+  });
+});
+
+// Google cuts descriptions off around 160 characters - past that it shows "...".
+describe("HOME_DESCRIPTION", () => {
+  it("is 70-160 characters and starts with the entity name", () => {
+    expect(HOME_DESCRIPTION.length).toBeGreaterThanOrEqual(70);
+    expect(HOME_DESCRIPTION.length).toBeLessThanOrEqual(160);
+    expect(HOME_DESCRIPTION.startsWith(SITE_NAME)).toBe(true);
   });
 });
 
