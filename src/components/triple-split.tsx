@@ -18,18 +18,12 @@ type PanelMeta = {
 
 // Eyebrow/title/description live in the DB now (editable at /admin/home,
 // see lib/queries/home-panels.ts) - only the non-text bits stay hardcoded
-// here. Падел поки на Unsplash-плейсхолдері - немає фото будівництва
-// корту, див. docs/HOMEPAGE.md.
+// here. All three photos are the club's own (public/split/).
 const PANELS: PanelMeta[] = [
   // Also the homepage's primaryImageOfPage (Google's search thumbnail).
   { key: "coffee", domain: "COFFEE", image: HOME_PRIMARY_IMAGE.path, icon: Coffee },
   { key: "tennis", domain: "TENNIS", image: "/split/tennis.jpg", icon: Trophy },
-  {
-    key: "padel",
-    domain: "PADEL",
-    image: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=1600&q=75",
-    icon: HardHat,
-  },
+  { key: "padel", domain: "PADEL", image: "/split/padel.jpg", icon: HardHat },
 ];
 
 const CTA_CLASS =
