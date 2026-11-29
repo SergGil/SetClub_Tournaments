@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { formatLongDateKyiv } from "@/lib/date-format";
 import { HOME_FAQ, HOME_INTRO, HOME_TITLE, isExternalHref } from "@/lib/home-about";
 
 const LINK_CLASS = "mt-auto text-sm font-semibold text-home-accent hover:underline";
@@ -12,8 +11,13 @@ const LINK_CLASS = "mt-auto text-sm font-semibold text-home-accent hover:underli
  * heading to quote. Copy lives in lib/home-about.ts, shared with the Markdown
  * version at /index.md. Each <p> sits directly under its heading on purpose -
  * answer engines quote the paragraph that follows a question.
+ *
+ * No visible "Оновлено ..." date: it used to sit under the intro, but to a
+ * visitor it was noise, and a quiet stretch made the site look abandoned.
+ * The freshness signal crawlers read is the JSON-LD `dateModified` (page.tsx)
+ * and the date line in /index.md, both of which stay.
  */
-export function HomeAbout({ updatedAt }: { updatedAt: Date | null }) {
+export function HomeAbout() {
   return (
     <section className="border-t border-white/10 bg-neutral-950 px-8 py-16 text-white sm:px-14">
       <div className="mx-auto max-w-6xl">
@@ -24,11 +28,6 @@ export function HomeAbout({ updatedAt }: { updatedAt: Date | null }) {
           {HOME_TITLE}
         </h1>
         <p className="mt-5 max-w-3xl text-base leading-relaxed text-white/70 sm:text-lg">{HOME_INTRO}</p>
-        {updatedAt && (
-          <p className="mt-4 text-xs tracking-wide text-white/45">
-            Оновлено <time dateTime={updatedAt.toISOString()}>{formatLongDateKyiv(updatedAt)}</time>
-          </p>
-        )}
 
         <div className="mt-12 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
           {HOME_FAQ.map((item) => (

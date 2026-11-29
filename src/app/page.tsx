@@ -63,7 +63,7 @@ export default async function HomePage() {
         }))}
       />
       <HomeGallery curatedPhotos={curatedPhotos} tournaments={gallery.tournaments} />
-      <HomeAbout updatedAt={updatedAt} />
+      <HomeAbout />
       <HomeFooter />
     </div>
   );

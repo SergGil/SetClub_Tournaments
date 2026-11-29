@@ -121,8 +121,8 @@ export function formatDateTimeKyiv(date: Date): string {
 
 /**
  * "24 листопада 2026 р." for a genuine timestamp, in the club's own timezone
- * (Europe/Kyiv) - see `formatDateKyiv`. For prose next to a `<time>` element
- * (the homepage's "Оновлено ..." line), where "24.11.2026" reads like a form field.
+ * (Europe/Kyiv) - see `formatDateKyiv`. For prose (the "Оновлено: ..." line in
+ * /index.md), where "24.11.2026" reads like a form field.
  */
 const kyivLongDateFormatter = new Intl.DateTimeFormat("uk-UA", {
   timeZone: "Europe/Kyiv",
