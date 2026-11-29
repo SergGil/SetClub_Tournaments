@@ -51,7 +51,7 @@ describe("getContentLastUpdatedAt", () => {
     givenData({ audit: null, tournament: "2026-11-08T22:37:00.000Z" });
     await getContentLastUpdatedAt();
     expect(prismaMock.auditLog.findFirst).toHaveBeenCalledWith({
-      where: { entityType: { in: ["Tournament", "Match", "NewsPost"] } },
+      where: { entityType: { in: ["Tournament", "Match", "NewsPost", "TennisPricing"] } },
       orderBy: { createdAt: "desc" },
       select: { createdAt: true },
     });

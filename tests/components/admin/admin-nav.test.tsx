@@ -41,7 +41,7 @@ describe("AdminNav", () => {
   it("shows a TENNIS-domain admin the tennis sections but not the superadmin-only ones", () => {
     usePathnameMock.mockReturnValue("/admin");
     render(<AdminNav isSuperAdmin={false} domains={["TENNIS"]} />);
-    for (const label of ["Огляд", "Гравці", "Турніри", "Новини"]) {
+    for (const label of ["Огляд", "Гравці", "Турніри", "Ціни", "Новини"]) {
       expect(screen.getByRole("link", { name: label })).toBeInTheDocument();
     }
     expect(screen.queryByRole("link", { name: "Користувачі" })).not.toBeInTheDocument();
@@ -54,6 +54,7 @@ describe("AdminNav", () => {
     expect(screen.getByRole("link", { name: "Огляд" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Гравці" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Турніри" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Ціни" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Новини" })).toBeInTheDocument();
   });
 

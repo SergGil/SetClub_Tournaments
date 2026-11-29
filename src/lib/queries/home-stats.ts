@@ -34,9 +34,10 @@ export async function getHomeStats(): Promise<HomeStats> {
  * AuditLog.entityType values of the public tennis content the homepage date
  * tracks - every tournament/participant/group/team/tie, match and news
  * mutation (src/lib/actions/*) logs under one of these. Padel's are
- * "PadelTournament"/"PadelMatch", deliberately not listed.
+ * "PadelTournament"/"PadelMatch", deliberately not listed. "TennisPricing"
+ * (actions/tennis-pricing.ts) because the homepage FAQ quotes the prices.
  */
-export const PUBLIC_CONTENT_AUDIT_ENTITIES = ["Tournament", "Match", "NewsPost"];
+export const PUBLIC_CONTENT_AUDIT_ENTITIES = ["Tournament", "Match", "NewsPost", "TennisPricing"];
 
 /**
  * When the club's public content last changed. Shown as the homepage's

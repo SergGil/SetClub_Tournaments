@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 
 import { SITE_NAME, SITE_PHONE } from "@/lib/site";
 import { TENNIS_COACHES } from "@/lib/tennis-coaches";
-import { BALL_BASKET, BALL_MACHINE, COURT_RENTAL, EQUIPMENT_RENTAL } from "@/lib/tennis-pricing";
+import { DEFAULT_TENNIS_PRICES, shortPrice } from "@/lib/tennis-pricing";
+import type { TennisPrices } from "@/lib/tennis-pricing";
 
 export type SectionSeo = {
   /** Route path, also the canonical URL. */
@@ -11,6 +12,22 @@ export type SectionSeo = {
   title: string;
   description: string;
 };
+
+/**
+ * The pricing page's meta description, with the live prices - an admin edits
+ * them at /admin/pricing, so the page builds this per request
+ * (generateMetadata). The nouns stay fixed rather than following the admin's
+ * labels: "ґрунтового корту" is the search phrase, and the four positions are
+ * fixed anyway. shortPrice writes "/год" only for an hourly unit.
+ */
+export function pricingSeoDescription(prices: TennisPrices): string {
+  return (
+    `Оренда ґрунтового корту — ${shortPrice(prices.COURT_RENTAL)}, ` +
+    `прокат інвентаря — ${shortPrice(prices.EQUIPMENT_RENTAL)}, ` +
+    `корзина м'ячів — ${shortPrice(prices.BALL_BASKET)}, ` +
+    `тенісна пушка — ${shortPrice(prices.BALL_MACHINE)}. Бронювання: ${SITE_PHONE}.`
+  );
+}
 
 /**
  * Search titles and descriptions for the club's main public pages
@@ -33,10 +50,8 @@ export const SECTION_SEO = {
   pricing: {
     path: "/tennis/pricing",
     title: "Оренда тенісного корту в Південному — ціни",
-    // "/год" for every item: all of TENNIS_PRICES are priced per hour (the test checks their units).
-    description:
-      `Оренда ґрунтового корту — ${COURT_RENTAL.price}/год, прокат інвентаря — ${EQUIPMENT_RENTAL.price}/год, ` +
-      `корзина м'ячів — ${BALL_BASKET.price}/год, тенісна пушка — ${BALL_MACHINE.price}/год. Бронювання: ${SITE_PHONE}.`,
+    // With the shipped prices - the live page replaces it via pricingSeoDescription.
+    description: pricingSeoDescription(DEFAULT_TENNIS_PRICES),
   },
   school: {
     path: "/tennis/school",

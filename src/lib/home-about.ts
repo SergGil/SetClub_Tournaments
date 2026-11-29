@@ -1,5 +1,6 @@
 import { GOOGLE_MAPS_URL, SITE_NAME, SITE_PHONE } from "@/lib/site";
-import { COURT_RENTAL, EQUIPMENT_RENTAL } from "@/lib/tennis-pricing";
+import { formatPrice, isHourly } from "@/lib/tennis-pricing";
+import type { TennisPrices } from "@/lib/tennis-pricing";
 
 /**
  * Plain-text "about the club" copy for the homepage - rendered as HTML by
@@ -49,72 +50,99 @@ export function isExternalHref(href: string): boolean {
   return /^https?:\/\//.test(href);
 }
 
-export const HOME_FAQ: readonly HomeFaqItem[] = [
-  {
-    question: `Де знаходиться ${SITE_NAME}?`,
-    answer:
-      `${SITE_NAME} розташований у місті Південне Одеської області. ` +
-      `Щоб дізнатися дорогу або домовитися про гру, телефонуйте за номером ${SITE_PHONE}.`,
-    link: { href: GOOGLE_MAPS_URL, label: "Відкрити на карті" },
-  },
-  {
-    question: "Скільки коштує оренда тенісного корту?",
-    answer:
-      `Година гри на ґрунтовому корті коштує ${COURT_RENTAL.price} — ціна однакова в будні й вихідні ` +
-      `та в будь-який час доби. Прокат інвентаря — ${EQUIPMENT_RENTAL.price} за годину.`,
-    link: { href: "/tennis/pricing", label: "Усі ціни" },
-  },
-  {
-    question: "Як забронювати корт або тренування?",
-    answer:
-      `Корт і тренування з тренером бронюються за телефоном клубу ${SITE_PHONE}. ` +
-      "Тренери клубу працюють із гравцями будь-якого рівня підготовки.",
-    link: { href: "/tennis/coaches", label: "Тренери" },
-  },
-  {
-    question: "Чи є в клубі тенісна школа для дітей?",
-    answer:
-      `Так, школа тенісу ${SITE_NAME} набирає дітей від 4 років, а групи формуються за віком. ` +
-      "Записати дитину можна за телефоном клубу.",
-    link: { href: "/tennis/school", label: "Школа тенісу" },
-  },
-  {
-    question: `Які турніри проводить ${SITE_NAME}?`,
-    answer:
-      "Клуб проводить тенісні турніри в одиночному (1×1), парному (2×2) та змішаному форматах. " +
-      "Сітки, рахунки матчів і підсумкові місця кожного турніру публікуються на сайті.",
-    link: { href: "/tournaments", label: "Турніри" },
-  },
-  {
-    question: "Як рахується рейтинг гравців?",
-    answer:
-      `Основний рейтинг ${SITE_NAME} нараховує гравцям бали за місця, які вони посіли в турнірах сезону. ` +
-      "Моделі Glicko-2 (одиночні) та OpenSkill (парні) додатково оцінюють силу гравця з урахуванням суперників і рахунку геймів.",
-    link: { href: "/rating", label: "Рейтинг" },
-  },
-  {
-    question: "Чи можна переглянути власну статистику?",
-    answer:
-      "Так, кожен учасник турнірів має профіль з історією матчів, перемогами та рейтингом. " +
-      "Увійдіть через Google, щоб пов'язати акаунт із власним профілем.",
-    link: { href: "/players", label: "Гравці" },
-  },
-  {
-    question: "Що можна замовити в кав'ярні?",
-    answer:
-      // "з матчею"/"матча-меню", never "матчі": on a tennis site that also reads as "matches".
-      `Кав'ярня ${SITE_NAME} готує каву, чай і авторські напої, а в окремому матча-меню — багато різних напоїв з матчею. ` +
-      "Актуальне меню з цінами є на сторінці кав'ярні.",
-    link: { href: "/coffee", label: "Меню" },
-  },
-  {
-    question: "Коли відкриється падел?",
-    answer:
-      `Два падел-корти ${SITE_NAME} зараз будуються, і секція відкриється після завершення робіт. ` +
-      "Слідкуйте за новинами клубу.",
-    link: { href: "/news", label: "Новини" },
-  },
-];
+/**
+ * "Година гри ... коштує 400 ₴" when the court is priced per hour - the
+ * admin can change the unit too (/admin/pricing), and then the answer quotes
+ * it instead of calling the price hourly.
+ */
+function courtPriceAnswer(prices: TennisPrices): string {
+  const court = prices.COURT_RENTAL;
+  const equipment = prices.EQUIPMENT_RENTAL;
+  const courtSentence = isHourly(court)
+    ? `Година гри на ґрунтовому корті коштує ${formatPrice(court.price)}`
+    : `Оренда ґрунтового корту коштує ${formatPrice(court.price)} (${court.unit})`;
+  const equipmentPrice = isHourly(equipment)
+    ? `${formatPrice(equipment.price)} за годину`
+    : `${formatPrice(equipment.price)} (${equipment.unit})`;
+  return (
+    `${courtSentence} — ціна однакова в будні й вихідні та в будь-який час доби. ` +
+    `Прокат інвентаря — ${equipmentPrice}.`
+  );
+}
+
+/**
+ * The homepage's question/answer pairs. A function of the tennis prices
+ * because one answer quotes them and an admin edits them at /admin/pricing -
+ * the page, its FAQPage JSON-LD and /index.md all build from the same call,
+ * so they keep matching each other (schema.org requires the markup to match
+ * the visible text).
+ */
+export function buildHomeFaq(prices: TennisPrices): readonly HomeFaqItem[] {
+  return [
+    {
+      question: `Де знаходиться ${SITE_NAME}?`,
+      answer:
+        `${SITE_NAME} розташований у місті Південне Одеської області. ` +
+        `Щоб дізнатися дорогу або домовитися про гру, телефонуйте за номером ${SITE_PHONE}.`,
+      link: { href: GOOGLE_MAPS_URL, label: "Відкрити на карті" },
+    },
+    {
+      question: "Скільки коштує оренда тенісного корту?",
+      answer: courtPriceAnswer(prices),
+      link: { href: "/tennis/pricing", label: "Усі ціни" },
+    },
+    {
+      question: "Як забронювати корт або тренування?",
+      answer:
+        `Корт і тренування з тренером бронюються за телефоном клубу ${SITE_PHONE}. ` +
+        "Тренери клубу працюють із гравцями будь-якого рівня підготовки.",
+      link: { href: "/tennis/coaches", label: "Тренери" },
+    },
+    {
+      question: "Чи є в клубі тенісна школа для дітей?",
+      answer:
+        `Так, школа тенісу ${SITE_NAME} набирає дітей від 4 років, а групи формуються за віком. ` +
+        "Записати дитину можна за телефоном клубу.",
+      link: { href: "/tennis/school", label: "Школа тенісу" },
+    },
+    {
+      question: `Які турніри проводить ${SITE_NAME}?`,
+      answer:
+        "Клуб проводить тенісні турніри в одиночному (1×1), парному (2×2) та змішаному форматах. " +
+        "Сітки, рахунки матчів і підсумкові місця кожного турніру публікуються на сайті.",
+      link: { href: "/tournaments", label: "Турніри" },
+    },
+    {
+      question: "Як рахується рейтинг гравців?",
+      answer:
+        `Основний рейтинг ${SITE_NAME} нараховує гравцям бали за місця, які вони посіли в турнірах сезону. ` +
+        "Моделі Glicko-2 (одиночні) та OpenSkill (парні) додатково оцінюють силу гравця з урахуванням суперників і рахунку геймів.",
+      link: { href: "/rating", label: "Рейтинг" },
+    },
+    {
+      question: "Чи можна переглянути власну статистику?",
+      answer:
+        "Так, кожен учасник турнірів має профіль з історією матчів, перемогами та рейтингом. " +
+        "Увійдіть через Google, щоб пов'язати акаунт із власним профілем.",
+      link: { href: "/players", label: "Гравці" },
+    },
+    {
+      question: "Що можна замовити в кав'ярні?",
+      answer:
+        // "з матчею"/"матча-меню", never "матчі": on a tennis site that also reads as "matches".
+        `Кав'ярня ${SITE_NAME} готує каву, чай і авторські напої, а в окремому матча-меню — багато різних напоїв з матчею. ` +
+        "Актуальне меню з цінами є на сторінці кав'ярні.",
+      link: { href: "/coffee", label: "Меню" },
+    },
+    {
+      question: "Коли відкриється падел?",
+      answer:
+        `Два падел-корти ${SITE_NAME} зараз будуються, і секція відкриється після завершення робіт. ` +
+        "Слідкуйте за новинами клубу.",
+      link: { href: "/news", label: "Новини" },
+    },
+  ];
+}
 
 /**
  * The public sections an AI agent should know about, in reading order - for

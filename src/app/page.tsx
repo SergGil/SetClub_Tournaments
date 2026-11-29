@@ -8,12 +8,13 @@ import { HOME_NEWS_COUNT, HomeNews } from "@/components/home-news";
 import { HomeStats } from "@/components/home-stats";
 import { TripleSplit } from "@/components/triple-split";
 import { auth } from "@/lib/auth";
-import { HOME_DESCRIPTION, HOME_TITLE } from "@/lib/home-about";
+import { buildHomeFaq, HOME_DESCRIPTION, HOME_TITLE } from "@/lib/home-about";
 import { getAdminScope } from "@/lib/permissions";
 import { getHomeGalleryPhotos } from "@/lib/queries/home-gallery";
 import { getHomePanelSettings } from "@/lib/queries/home-panels";
 import { getContentLastUpdatedAt, getHomeStats } from "@/lib/queries/home-stats";
 import { getNewsPosts } from "@/lib/queries/news";
+import { getTennisPrices } from "@/lib/queries/tennis-pricing";
 import { getTournamentsWithPhotosAcrossSports } from "@/lib/queries/photos";
 import { publicPhotoUrl } from "@/lib/r2";
 import { getSiteUrl } from "@/lib/site";
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [session, panelText, stats, news, gallery, curatedPhotos, updatedAt] = await Promise.all([
+  const [session, panelText, stats, news, gallery, curatedPhotos, updatedAt, prices] = await Promise.all([
     auth(),
     getHomePanelSettings(),
     getHomeStats(),
@@ -42,10 +43,13 @@ export default async function HomePage() {
     getTournamentsWithPhotosAcrossSports(GALLERY_TEASER_SIZE),
     getHomeGalleryPhotos(),
     getContentLastUpdatedAt(),
+    getTennisPrices(),
   ]);
   const { isSuperAdmin, domains } = getAdminScope(session);
   const padelAuthorized = isSuperAdmin || domains.includes("PADEL");
-  const jsonLd = buildHomeJsonLd({ siteUrl: getSiteUrl(), dateModified: updatedAt });
+  // One array for both the visible answers and their FAQPage markup, which must match.
+  const faq = buildHomeFaq(prices);
+  const jsonLd = buildHomeJsonLd({ siteUrl: getSiteUrl(), dateModified: updatedAt, faq });
 
   return (
     <div className="relative -mx-[50vw] -my-8 left-1/2 right-1/2 w-screen">
@@ -63,7 +67,7 @@ export default async function HomePage() {
         }))}
       />
       <HomeGallery curatedPhotos={curatedPhotos} tournaments={gallery.tournaments} />
-      <HomeAbout />
+      <HomeAbout faq={faq} />
       <HomeFooter />
     </div>
   );

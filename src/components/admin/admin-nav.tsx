@@ -19,6 +19,7 @@ const ADMIN_LINKS = [
   { href: "/admin/home", label: "Головна", requiresDomain: ["TENNIS", "COFFEE", "PADEL"] },
   { href: "/admin/players", label: "Гравці", requiresDomain: ["TENNIS", "PADEL"] },
   { href: "/admin/tournaments", label: "Турніри", requiresDomain: ["TENNIS"] },
+  { href: "/admin/pricing", label: "Ціни", requiresDomain: ["TENNIS"] },
   { href: "/admin/news", label: "Новини" },
   { href: "/admin/padel/tournaments", label: "Турніри (Падел)", requiresDomain: ["PADEL"] },
   { href: "/admin/menu", label: "Меню", requiresDomain: ["COFFEE"] },

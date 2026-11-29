@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { buildHomeMarkdown, buildLlmsTxt } from "@/lib/agent-markdown";
-import { HOME_FAQ, HOME_TITLE } from "@/lib/home-about";
+import { buildHomeFaq, HOME_TITLE } from "@/lib/home-about";
 import { GOOGLE_MAPS_URL, SITE_NAME, SOCIAL_PROFILES } from "@/lib/site";
+import { DEFAULT_TENNIS_PRICES } from "@/lib/tennis-pricing";
 
 const SITE_URL = "https://example.test";
 const STATS = { tournamentsCount: 22, playersCount: 43, matchesCount: 315 };
+const FAQ = buildHomeFaq(DEFAULT_TENNIS_PRICES);
 
 function markdownLinks(markdown: string): string[] {
   return [...markdown.matchAll(/\]\(([^)]+)\)/g)].map((match) => match[1]);
@@ -34,12 +36,12 @@ describe("buildLlmsTxt", () => {
 
 describe("buildHomeMarkdown", () => {
   it("mirrors the HTML homepage: title, stats and every question as a heading", () => {
-    const markdown = buildHomeMarkdown({ siteUrl: SITE_URL, stats: STATS, updatedAt: null });
+    const markdown = buildHomeMarkdown({ siteUrl: SITE_URL, stats: STATS, updatedAt: null, faq: FAQ });
 
     expect(markdown.startsWith(`# ${HOME_TITLE}\n`)).toBe(true);
     expect(markdown).toContain("- 22 турніри зіграно");
     expect(markdown).toContain("- 43 гравці у клубі");
-    for (const item of HOME_FAQ) {
+    for (const item of FAQ) {
       expect(markdown).toContain(`## ${item.question}\n\n${item.answer}\n`);
     }
     // Absolute everywhere: site paths get the origin, the club's own profiles (Google Maps) stay as they are.
@@ -55,10 +57,11 @@ describe("buildHomeMarkdown", () => {
       siteUrl: SITE_URL,
       stats: STATS,
       updatedAt: new Date("2026-11-24T22:30:00.000Z"),
+      faq: FAQ,
     });
     expect(withDate).toContain("Оновлено: 25 листопада 2026 р.");
 
-    const withoutDate = buildHomeMarkdown({ siteUrl: SITE_URL, stats: STATS, updatedAt: null });
+    const withoutDate = buildHomeMarkdown({ siteUrl: SITE_URL, stats: STATS, updatedAt: null, faq: FAQ });
     expect(withoutDate).not.toContain("Оновлено");
   });
 });

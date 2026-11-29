@@ -72,7 +72,9 @@ teams,ties,tournaments}.ts` перевіряють `requireDomainAdmin("TENNIS")
 від прямого переходу за URL:
 - `/admin` (`layout.tsx`) — вхід дозволено кожному з `hasAnyAdminAccess()`.
 - `/admin/tournaments`, `/admin/tournaments/new`, `/admin/tournaments/[id]`, `/admin/players`,
-  `/admin/news` — кожна сторінка окремо перевіряє `isDomainAdmin("TENNIS")` і редіректить на
+  `/admin/news`, `/admin/pricing` (ціни тенісу, `docs/TENNIS_PRICING.md`; його дії
+  `actions/tennis-pricing.ts` і `/api/tennis-pricing/image-presign` теж вимагають
+  `requireDomainAdmin("TENNIS")`) — кожна сторінка окремо перевіряє `isDomainAdmin("TENNIS")` і редіректить на
   `/admin`, якщо ні (не можна покладатись лише на спільний layout-гейт — він пропускає БУДЬ-якого
   домен-адміна, навіть не тенісного).
 - `/admin/users`, `/admin/audit` — окремо перевіряють `isAdmin()` (суто суперадмін) і редіректять
@@ -110,7 +112,7 @@ teams,ties,tournaments}.ts` перевіряють `requireDomainAdmin("TENNIS")
 тестового користувача на вужчі рівні без прямого доступу до БД зі спека-файлу:
 - **SUPERADMIN** (дефолт) — бачить і може все (`/admin/users`, `/admin/audit`,
   `/admin/tournaments`, повне меню `AdminNav`).
-- **ADMIN + домен TENNIS** — `AdminNav` показує лише "Огляд/Гравці/Турніри/Новини"; `/admin/users`
+- **ADMIN + домен TENNIS** — `AdminNav` показує лише "Огляд/Гравці/Турніри/Ціни/Новини"; `/admin/users`
   і `/admin/audit` редіректять на `/admin`; `/admin/tournaments` доступний; пункт "Адмін-панель" є
   в головному меню сайту.
 - **ADMIN без жодного домену** — жодного доступу: `/admin` редіректить на `/`, пункту

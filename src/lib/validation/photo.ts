@@ -32,6 +32,9 @@ export const newsPhotoPresignRequestSchema = presignRequestSchema.omit({ tournam
 /** Same shape as newsPhotoPresignRequestSchema - a menu item's photo is presigned before the item row exists, same reasoning. */
 export const menuPhotoPresignRequestSchema = presignRequestSchema.omit({ tournamentId: true });
 
+/** Same shape again - the tennis price-list image belongs to no tournament (TennisPricingSettings.imageKey). */
+export const tennisPricingImagePresignRequestSchema = presignRequestSchema.omit({ tournamentId: true });
+
 export const confirmPhotoSchema = z
   .object({
     tournamentId: z.string().trim().min(1),

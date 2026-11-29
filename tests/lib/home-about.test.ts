@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildHomeFaq,
   HOME_DESCRIPTION,
-  HOME_FAQ,
   HOME_INTRO,
   HOME_TITLE,
   isExternalHref,
   PUBLIC_SECTIONS,
 } from "@/lib/home-about";
 import { SITE_NAME, SOCIAL_PROFILES } from "@/lib/site";
+import { DEFAULT_TENNIS_PRICES } from "@/lib/tennis-pricing";
+import type { TennisPrices } from "@/lib/tennis-pricing";
+
+const HOME_FAQ = buildHomeFaq(DEFAULT_TENNIS_PRICES);
 
 // The homepage copy is written to an answer-engine contract (docs/SEO.md,
 // "AI-готовність"): a scanner like sagbot.app only counts a paragraph as a
@@ -78,5 +82,42 @@ describe("PUBLIC_SECTIONS", () => {
     for (const { path } of PUBLIC_SECTIONS) {
       expect(path).not.toMatch(/^\/(padel|admin|api|login)(\/|$)/);
     }
+  });
+});
+
+describe("buildHomeFaq", () => {
+  function priceAnswer(prices: TennisPrices): string {
+    const item = buildHomeFaq(prices).find((faq) => faq.link?.href === "/tennis/pricing");
+    if (!item) throw new Error("no pricing answer");
+    return item.answer;
+  }
+
+  it("quotes the court and equipment prices it's given (an admin edits them at /admin/pricing)", () => {
+    const answer = priceAnswer({
+      ...DEFAULT_TENNIS_PRICES,
+      COURT_RENTAL: { ...DEFAULT_TENNIS_PRICES.COURT_RENTAL, price: 450 },
+      EQUIPMENT_RENTAL: { ...DEFAULT_TENNIS_PRICES.EQUIPMENT_RENTAL, price: 250 },
+    });
+    expect(answer).toContain("Година гри на ґрунтовому корті коштує 450 ₴");
+    expect(answer).toContain("Прокат інвентаря — 250 ₴ за годину.");
+  });
+
+  it("quotes a unit that isn't one hour as written, instead of calling the price hourly", () => {
+    const answer = priceAnswer({
+      ...DEFAULT_TENNIS_PRICES,
+      COURT_RENTAL: { ...DEFAULT_TENNIS_PRICES.COURT_RENTAL, price: 600, unit: "1,5 години" },
+    });
+    expect(answer).toContain("Оренда ґрунтового корту коштує 600 ₴ (1,5 години)");
+    expect(answer).not.toContain("Година гри");
+  });
+
+  it("stays a quotable answer with four-digit prices", () => {
+    const answer = priceAnswer({
+      ...DEFAULT_TENNIS_PRICES,
+      COURT_RENTAL: { ...DEFAULT_TENNIS_PRICES.COURT_RENTAL, price: 12_000 },
+      EQUIPMENT_RENTAL: { ...DEFAULT_TENNIS_PRICES.EQUIPMENT_RENTAL, price: 1_500 },
+    });
+    expect(answer.length).toBeLessThanOrEqual(320);
+    expect(sentenceCount(answer)).toBeLessThanOrEqual(2);
   });
 });

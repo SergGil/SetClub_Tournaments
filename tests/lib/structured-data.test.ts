@@ -3,11 +3,13 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { HOME_FAQ, HOME_TITLE } from "@/lib/home-about";
+import { buildHomeFaq, HOME_TITLE } from "@/lib/home-about";
 import { SITE_NAME } from "@/lib/site";
 import { buildHomeJsonLd, HOME_PRIMARY_IMAGE, jsonLdScriptContent } from "@/lib/structured-data";
+import { DEFAULT_TENNIS_PRICES } from "@/lib/tennis-pricing";
 
 const SITE_URL = "https://example.test";
+const FAQ = buildHomeFaq(DEFAULT_TENNIS_PRICES);
 
 type Node = Record<string, unknown>;
 
@@ -33,7 +35,7 @@ function nodeOfType(graph: Node[], type: string): Node {
 }
 
 describe("buildHomeJsonLd", () => {
-  const jsonLd = buildHomeJsonLd({ siteUrl: SITE_URL, dateModified: new Date("2026-11-24T10:00:00.000Z") });
+  const jsonLd = buildHomeJsonLd({ siteUrl: SITE_URL, dateModified: new Date("2026-11-24T10:00:00.000Z"), faq: FAQ });
   const graph = jsonLd["@graph"] as Node[];
 
   it("describes the club as an Organization named exactly SITE_NAME", () => {
@@ -68,10 +70,10 @@ describe("buildHomeJsonLd", () => {
   });
 
   // FAQPage markup must match the visible text exactly (schema.org, Google) -
-  // so it has to be the same HOME_FAQ the page renders, in the same order.
+  // so it has to be the same buildHomeFaq answers the page renders, in the same order.
   it("lists every visible question with its exact visible answer", () => {
     expect(nodeOfType(graph, "FAQPage").mainEntity).toEqual(
-      HOME_FAQ.map(({ question, answer }) => ({
+      FAQ.map(({ question, answer }) => ({
         "@type": "Question",
         name: question,
         acceptedAnswer: { "@type": "Answer", text: answer },
@@ -93,7 +95,7 @@ describe("buildHomeJsonLd", () => {
   });
 
   it("leaves dateModified out when there is no date", () => {
-    const empty = buildHomeJsonLd({ siteUrl: SITE_URL, dateModified: null });
+    const empty = buildHomeJsonLd({ siteUrl: SITE_URL, dateModified: null, faq: FAQ });
     expect(nodeOfType(empty["@graph"] as Node[], "FAQPage")).not.toHaveProperty("dateModified");
   });
 });

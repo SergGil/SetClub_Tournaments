@@ -1,5 +1,6 @@
 import { formatLongDateKyiv } from "@/lib/date-format";
-import { HOME_FAQ, HOME_INTRO, HOME_TITLE, isExternalHref, PUBLIC_SECTIONS } from "@/lib/home-about";
+import { HOME_INTRO, HOME_TITLE, isExternalHref, PUBLIC_SECTIONS } from "@/lib/home-about";
+import type { HomeFaqItem } from "@/lib/home-about";
 import { homeStatItems } from "@/lib/home-stat-items";
 import type { HomeStats } from "@/lib/queries/home-stats";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_PHONE, SOCIAL_PROFILES } from "@/lib/site";
@@ -58,12 +59,15 @@ export function buildHomeMarkdown({
   siteUrl,
   stats,
   updatedAt,
+  faq,
 }: {
   siteUrl: string;
   stats: HomeStats;
   updatedAt: Date | null;
+  /** buildHomeFaq(prices) - the same answers the HTML homepage shows. */
+  faq: readonly HomeFaqItem[];
 }): string {
-  const faq = HOME_FAQ.flatMap(({ question, answer, link }) => [
+  const faqLines = faq.flatMap(({ question, answer, link }) => [
     `## ${question}`,
     "",
     answer,
@@ -81,7 +85,7 @@ export function buildHomeMarkdown({
     "",
     ...homeStatItems(stats).map(({ value, label }) => `- ${value} ${label}`),
     "",
-    ...faq,
+    ...faqLines,
     "## Розділи сайту",
     "",
     ...sectionLinks(siteUrl),

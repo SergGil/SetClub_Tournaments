@@ -26,6 +26,12 @@ const SECTIONS = [
     requiresDomain: ["TENNIS"],
   },
   {
+    href: "/admin/pricing",
+    title: "Ціни",
+    description: "Ціни оренди корту, інвентаря, м'ячів і пушки та картинка-прайс.",
+    requiresDomain: ["TENNIS"],
+  },
+  {
     href: "/admin/news",
     title: "Новини",
     description: "Публікація новин клубу на головній сторінці.",

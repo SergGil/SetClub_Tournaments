@@ -222,6 +222,50 @@ model HomePanelSettings {
   @@map("home_panel_settings")
 }
 
+/// The four fixed positions of the tennis price list (/tennis/pricing).
+/// Fixed rather than a free list because other copy names them: the
+/// homepage FAQ quotes the court and equipment prices, the pricing page's
+/// meta description all four (docs/TENNIS_PRICING.md).
+enum TennisPriceKey {
+  COURT_RENTAL
+  EQUIPMENT_RENTAL
+  BALL_BASKET
+  BALL_MACHINE
+}
+
+/// One row per TennisPriceKey, edited by Tennis admins at /admin/pricing.
+/// A missing row falls back to DEFAULT_TENNIS_PRICES
+/// (src/lib/tennis-pricing.ts) - the prices the site shipped with.
+model TennisPrice {
+  key         TennisPriceKey @id
+  label       String
+  /// Whole hryvnias, same as MenuItem.price.
+  price       Int
+  /// "1 година · 2 ракетки + 3 м'ячики" - the line under the price.
+  unit        String
+  description String
+  updatedAt   DateTime       @updatedAt
+
+  @@map("tennis_prices")
+}
+
+/// Singleton row (fixed id "tennis-pricing", TENNIS_PRICING_SETTINGS_ID in
+/// queries/tennis-pricing.ts): the rest of /tennis/pricing that isn't a price.
+/// The image is a designed price-list card with the prices printed on it, so
+/// it goes stale when they change - an admin can upload a replacement or hide
+/// it. imageKey null + imageHidden false = the bundled /pricing/prices.jpg;
+/// imageHidden true always means no image (imageKey is cleared with it).
+model TennisPricingSettings {
+  id          String   @id
+  intro       String
+  /// R2 object key under tennis-pricing/, same convention as MenuItem.photoKey.
+  imageKey    String?
+  imageHidden Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+
+  @@map("tennis_pricing_settings")
+}
+
 /// Standalone photos for the homepage's "Життя клубу" teaser
 /// (src/components/home-gallery.tsx) - curated independently of tournament
 /// photo galleries (Photo model below), which HomeGallery falls back to

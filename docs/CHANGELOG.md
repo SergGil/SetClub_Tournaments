@@ -3,6 +3,47 @@
 Хронологічний запис змін, зроблених у співпраці з Claude — що змінилось, чому, і які файли
 торкнулись. Найновіше — зверху.
 
+## 2026-11-29 — Адмінка: редагування цін тенісу
+
+- **Навіщо.** Ціни на `/tennis/pricing` були зашиті в код, і для кожної зміни потрібен був деплой.
+  Користувач хотів міняти їх в адмін-панелі. Деталі й обґрунтування — `docs/TENNIS_PRICING.md`.
+- **Що змінилось.**
+  - Нова вкладка адмінки «Ціни» (`/admin/pricing`) для суперадміна й адміна домену TENNIS. Одна форма
+    на текст під заголовком і чотири позиції: оренда корту, прокат інвентаря, корзина м'ячів, тенісна
+    пушка. У кожної можна змінити назву, ціну, підпис під ціною й опис. Набір позицій фіксований,
+    як і обрав користувач.
+  - Картинка-прайс (на ній надруковані ціни) в тій самій вкладці: завантажити нову (пряме
+    завантаження в R2, як фото меню), прибрати зі сторінки або повернути стандартну. Без картинки
+    ціни займають усю ширину.
+  - Ціни тепер у БД: нові таблиці `tennis_prices` і `tennis_pricing_settings`. Поки нічого не
+    збережено, сайт показує ті самі ціни, що й раніше.
+  - Живі ціни бачать і FAQ головної (видимий текст, розмітка `FAQPage`, `/index.md`), і
+    meta description сторінки цін. `HOME_FAQ` став `buildHomeFaq(prices)`, а сторінка цін отримала
+    `generateMetadata`. Якщо підпис не «1 година…», ціна цитується з підписом, а не як погодинна.
+  - Журнал: `tennis.pricing.update` (у записі видно, яка ціна як змінилась) і `tennis.pricing.image`.
+    Зміна цін зсуває `dateModified` головної, бо FAQ цитує ціни.
+- **Розгортання.** Код читає нові таблиці на головній, тож міграцію треба було застосувати до деплою.
+  `npx prisma migrate deploy` на проді виконано 2026-11-29 перед пушем, з дозволу користувача.
+  `migrate status` перед цим показав лише цю міграцію.
+- **Перевірка.**
+  - `tsc`, oxlint, повний `vitest run` (240 файлів, 2604 тести, із них близько 70 нових: функції
+    цін, валідація, запити, дії, форма, картка картинки, вкладка), `next build`.
+  - Після міграції `next start` на бойовій БД: `/tennis/pricing` віддає ті самі ціни й опис для
+    Google, скриншот збігається з попереднім виглядом. FAQ головної (і в розмітці) та `/index.md`
+    не змінились. `/admin/pricing` без сесії переадресовує на логін, presign без сесії дає 401.
+  - Саму форму адмінки наживо не відкривали: тестовий логін працює лише в `next dev`, а
+    dev-сервер користувача мав завислий вотчер. Її поведінку покривають тести компонентів.
+- **Файли:** `prisma/schema.prisma`, `prisma/migrations/20261129150000_add_tennis_pricing/`,
+  `src/lib/tennis-pricing.ts`, `src/lib/validation/tennis-pricing.ts`, `src/lib/validation/photo.ts`,
+  `src/lib/queries/tennis-pricing.ts`, `src/lib/actions/tennis-pricing.ts`,
+  `src/app/api/tennis-pricing/image-presign/route.ts`, `src/app/admin/pricing/page.tsx`,
+  `src/components/admin/tennis-pricing-form.tsx`, `src/components/admin/tennis-pricing-image-card.tsx`,
+  `src/components/admin/admin-nav.tsx`, `src/app/admin/page.tsx`, `src/app/tennis/pricing/page.tsx`,
+  `src/app/page.tsx`, `src/app/index.md/route.ts`, `src/components/home-about.tsx`,
+  `src/lib/home-about.ts`, `src/lib/structured-data.ts`, `src/lib/agent-markdown.ts`,
+  `src/lib/section-seo.ts`, `src/lib/audit-actions.ts`, `src/lib/queries/home-stats.ts`, тести,
+  `docs/TENNIS_PRICING.md`, `docs/ADMIN_DOMAINS.md`, `docs/SEO.md`.
+
 ## 2026-11-29 — Головна: без видимої дати «Оновлено …»
 
 - **Навіщо.** Під вступом блоку «SET.club — тенісний клуб…» стояло «Оновлено 9 листопада 2026 р.».

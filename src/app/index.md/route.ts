@@ -1,5 +1,7 @@
 import { buildHomeMarkdown } from "@/lib/agent-markdown";
+import { buildHomeFaq } from "@/lib/home-about";
 import { getContentLastUpdatedAt, getHomeStats } from "@/lib/queries/home-stats";
+import { getTennisPrices } from "@/lib/queries/tennis-pricing";
 import { getSiteUrl } from "@/lib/site";
 
 // Reads live stats - and the CI build has no real database to prerender against.
@@ -13,10 +15,15 @@ export const dynamic = "force-dynamic";
  * as a duplicate of it.
  */
 export async function GET() {
-  const [stats, updatedAt] = await Promise.all([getHomeStats(), getContentLastUpdatedAt()]);
+  const [stats, updatedAt, prices] = await Promise.all([
+    getHomeStats(),
+    getContentLastUpdatedAt(),
+    getTennisPrices(),
+  ]);
   const siteUrl = getSiteUrl();
+  const faq = buildHomeFaq(prices);
 
-  return new Response(buildHomeMarkdown({ siteUrl, stats, updatedAt }), {
+  return new Response(buildHomeMarkdown({ siteUrl, stats, updatedAt, faq }), {
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
       Vary: "Accept",

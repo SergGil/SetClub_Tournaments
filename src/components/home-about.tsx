@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { HOME_FAQ, HOME_INTRO, HOME_TITLE, isExternalHref } from "@/lib/home-about";
+import { HOME_INTRO, HOME_TITLE, isExternalHref } from "@/lib/home-about";
+import type { HomeFaqItem } from "@/lib/home-about";
 
 const LINK_CLASS = "mt-auto text-sm font-semibold text-home-accent hover:underline";
 
@@ -16,8 +17,11 @@ const LINK_CLASS = "mt-auto text-sm font-semibold text-home-accent hover:underli
  * visitor it was noise, and a quiet stretch made the site look abandoned.
  * The freshness signal crawlers read is the JSON-LD `dateModified` (page.tsx)
  * and the date line in /index.md, both of which stay.
+ *
+ * `faq` comes from buildHomeFaq(prices) in page.tsx - the same array its
+ * FAQPage JSON-LD is built from.
  */
-export function HomeAbout() {
+export function HomeAbout({ faq }: { faq: readonly HomeFaqItem[] }) {
   return (
     <section className="border-t border-white/10 bg-neutral-950 px-8 py-16 text-white sm:px-14">
       <div className="mx-auto max-w-6xl">
@@ -30,7 +34,7 @@ export function HomeAbout() {
         <p className="mt-5 max-w-3xl text-base leading-relaxed text-white/70 sm:text-lg">{HOME_INTRO}</p>
 
         <div className="mt-12 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-          {HOME_FAQ.map((item) => (
+          {faq.map((item) => (
             // scroll-reveal: same progressive-enhancement fade as HomeStats -
             // the text is in the HTML either way, only the entrance animates.
             // Per card, not on the grid: its range is a share of the element's

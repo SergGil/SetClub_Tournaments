@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { PUBLIC_SECTIONS } from "@/lib/home-about";
-import { DEFAULT_SHARE_IMAGE, sectionPageMetadata, SECTION_SEO } from "@/lib/section-seo";
+import { DEFAULT_SHARE_IMAGE, pricingSeoDescription, sectionPageMetadata, SECTION_SEO } from "@/lib/section-seo";
 import { SITE_NAME } from "@/lib/site";
 import { TENNIS_COACHES } from "@/lib/tennis-coaches";
-import { TENNIS_PRICES } from "@/lib/tennis-pricing";
+import { DEFAULT_TENNIS_PRICES, TENNIS_PRICE_KEYS } from "@/lib/tennis-pricing";
+import type { TennisPrices } from "@/lib/tennis-pricing";
 
 const sections = Object.entries(SECTION_SEO).map(([key, seo]) => ({ key, ...seo }));
 
@@ -30,11 +31,6 @@ describe("SECTION_SEO", () => {
   it("only describes pages that are listed as public sections", () => {
     const publicPaths = PUBLIC_SECTIONS.map((section) => section.path);
     for (const { path } of sections) expect(publicPaths).toContain(path);
-  });
-
-  // The pricing description says "/год" for every item.
-  it("only quotes hourly prices", () => {
-    for (const price of TENNIS_PRICES) expect(price.unit).toMatch(/^1 година/);
   });
 
   it("names every coach on the coaches page", () => {
@@ -63,5 +59,32 @@ describe("sectionPageMetadata", () => {
       images: [DEFAULT_SHARE_IMAGE],
     });
     expect(metadata.twitter).toMatchObject({ card: "summary_large_image", images: [DEFAULT_SHARE_IMAGE.url] });
+  });
+});
+
+describe("pricingSeoDescription", () => {
+  function withPrice(key: keyof TennisPrices, change: Partial<TennisPrices[keyof TennisPrices]>): TennisPrices {
+    return { ...DEFAULT_TENNIS_PRICES, [key]: { ...DEFAULT_TENNIS_PRICES[key], ...change } };
+  }
+
+  it("is what SECTION_SEO.pricing says with the shipped prices", () => {
+    expect(pricingSeoDescription(DEFAULT_TENNIS_PRICES)).toBe(SECTION_SEO.pricing.description);
+    expect(SECTION_SEO.pricing.description).toContain("Оренда ґрунтового корту — 400 ₴/год");
+  });
+
+  it("quotes the prices it's given (an admin edits them at /admin/pricing)", () => {
+    expect(pricingSeoDescription(withPrice("BALL_BASKET", { price: 175 }))).toContain("корзина м'ячів — 175 ₴/год");
+  });
+
+  it('writes "/год" only for an hourly unit', () => {
+    const description = pricingSeoDescription(withPrice("BALL_MACHINE", { price: 300, unit: "30 хвилин" }));
+    expect(description).toContain("тенісна пушка — 300 ₴ (30 хвилин)");
+  });
+
+  // Google cuts descriptions off around 160 characters.
+  it("still fits 160 characters when every price grows to four digits", () => {
+    const prices = { ...DEFAULT_TENNIS_PRICES };
+    for (const key of TENNIS_PRICE_KEYS) prices[key] = { ...prices[key], price: 1_000 };
+    expect(pricingSeoDescription(prices).length).toBeLessThanOrEqual(160);
   });
 });
