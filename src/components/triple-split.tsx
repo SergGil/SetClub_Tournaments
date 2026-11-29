@@ -85,12 +85,12 @@ function SplitPanel({
           sizes="(max-width: 767px) 100vw, 50vw"
           className={cn(
             "object-cover transition-transform duration-500 ease-in-out group-hover:scale-105",
-            isPadel && "opacity-40 grayscale",
+            isPadel && "opacity-75 grayscale-50",
           )}
         />
       </div>
       <div className="hero-grain absolute inset-0" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/45" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/20" />
 
       {isTennis && (
         <Link href="/tennis" aria-label="Теніс — перейти на сторінку клубу" className="absolute inset-0 z-10">
