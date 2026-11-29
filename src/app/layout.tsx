@@ -4,6 +4,7 @@ import Script from "next/script";
 
 import { Nav } from "@/components/nav";
 import { PullToRefresh } from "@/components/pull-to-refresh";
+import { ScrollProgressButton } from "@/components/scroll-progress-button";
 import { SectionRouteGuard } from "@/components/section-route-guard";
 import { Toaster } from "@/components/ui/sonner";
 import { DEFAULT_SHARE_IMAGE } from "@/lib/section-seo";
@@ -143,6 +144,7 @@ export default function RootLayout({
           {/* oxlint-disable-next-line react/purity -- Server Component: rendered once on the server, never re-rendered on the client, so a fresh Date can't make output unstable */}
           {SITE_NAME} © {new Date().getFullYear()}
         </footer>
+        <ScrollProgressButton />
         <Toaster />
       </body>
     </html>
