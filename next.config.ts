@@ -96,6 +96,24 @@ const nextConfig: NextConfig = {
       // (docs/HOMEPAGE.md) until the club has real photography.
       { protocol: "https", hostname: "images.unsplash.com", pathname: "/**" },
     ],
+    // Vercel Hobby includes 100K image cache writes a month, counted in 8 KB
+    // units of optimized output, and answers 402 for new images once they run
+    // out (Vercel warned at 100% on 2026-12-03 with only ~70 photos on the
+    // site). r2.dev sends no Cache-Control, so a cached variant lived only for
+    // Next 16's default 4 hours: every visit after that re-optimized and
+    // re-wrote it, up to 6 times a day per photo per width. 31 days (Vercel's
+    // recommended max) is safe because nothing changes under an existing URL:
+    // every R2 key starts with a random UUID (the */presign routes), and
+    // Vercel keys local /public images by content hash. Trade-off: a photo
+    // deleted from R2 stays reachable by its exact /_next/image URL until the
+    // entry expires, unless the image cache is purged in Vercel's dashboard.
+    minimumCacheTTL: 2678400,
+    // Default list minus 2048 and 3840. The widest layouts are the lightbox
+    // (768 CSS px) and the homepage panels (50vw), so a 1920px variant covers
+    // them on a 2x screen; only large 3x/4K screens and crawlers asked for
+    // more, at up to ~1 MB (~120 units) a write. Those now get 1920px, slightly
+    // softer, and the lightbox still links the full original ("Оригінал ↗").
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
   },
   async headers() {
     return [
