@@ -127,3 +127,14 @@ export const PADEL_NAV_LINKS = [
 ] as const;
 
 export const ADMIN_NAV_LINK = { href: "/admin", label: "Адмін-панель" } as const;
+
+/**
+ * Padel isn't open to visitors yet: its nav is admin-only (nav.tsx) and
+ * /padel shows a placeholder. Its other pages still render for anyone with
+ * the link, nearly empty, so while this is false they're kept out of search:
+ * left out of the sitemap (sitemap.ts) and `noindex` for the whole /padel
+ * section (src/app/padel/layout.tsx). Search Console listed them as
+ * "Discovered - currently not indexed" (docs/SEO.md). When padel opens, set
+ * this to true along with un-gating PADEL_NAV_LINKS.
+ */
+export const PADEL_IS_PUBLIC: boolean = false;

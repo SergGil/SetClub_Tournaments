@@ -6,7 +6,7 @@ import { getPlayers } from "@/lib/queries/players";
 import { getPadelTournaments } from "@/lib/queries/padel-tournaments";
 import { getNewsPosts } from "@/lib/queries/news";
 import { getTournaments } from "@/lib/queries/tournaments";
-import { getSiteUrl } from "@/lib/site";
+import { getSiteUrl, PADEL_IS_PUBLIC } from "@/lib/site";
 
 /**
  * Forces on-demand rendering, matching every other route in this app (see
@@ -19,7 +19,9 @@ export const dynamic = "force-dynamic";
 /**
  * `/admin/*` and everything under `/api/*` deliberately excluded (see
  * robots.txt/route.ts) - not page content, and `/admin` is behind auth anyway.
- * `/login` excluded too - nothing there worth a search result.
+ * `/login` excluded too - nothing there worth a search result. `/padel/*`
+ * only once padel opens to visitors (PADEL_IS_PUBLIC); until then those pages
+ * are `noindex` anyway (src/app/padel/layout.tsx).
  */
 const STATIC_ROUTES: { path: string; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]; priority: number }[] = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
@@ -43,6 +45,10 @@ const STATIC_ROUTES: { path: string; changeFrequency: MetadataRoute.Sitemap[numb
   { path: "/padel/players", changeFrequency: "weekly", priority: 0.5 },
 ];
 
+function isPadelPath(path: string): boolean {
+  return path === "/padel" || path.startsWith("/padel/");
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
   const url = (path: string) => `${siteUrl}${path}`;
@@ -50,14 +56,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [tournaments, padelTournaments, players, newsPosts, { tournaments: galleryTournaments }] =
     await Promise.all([
       getTournaments(),
-      getPadelTournaments(),
+      PADEL_IS_PUBLIC ? getPadelTournaments() : [],
       getPlayers(),
       getNewsPosts(),
       getTournamentsWithPhotosAcrossSports(),
     ]);
 
+  const staticRoutes = PADEL_IS_PUBLIC ? STATIC_ROUTES : STATIC_ROUTES.filter(({ path }) => !isPadelPath(path));
+
   return [
-    ...STATIC_ROUTES.map(({ path, changeFrequency, priority }) => ({
+    ...staticRoutes.map(({ path, changeFrequency, priority }) => ({
       url: url(path),
       changeFrequency,
       priority,
@@ -75,7 +83,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     })),
     ...players
-      .filter((p) => playsSport(p, "PADEL"))
+      .filter((p) => PADEL_IS_PUBLIC && playsSport(p, "PADEL"))
       .map((p) => ({
         url: url(`/padel/players/${p.id}`),
         changeFrequency: "weekly" as const,

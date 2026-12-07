@@ -3,6 +3,24 @@
 Хронологічний запис змін, зроблених у співпраці з Claude — що змінилось, чому, і які файли
 торкнулись. Найновіше — зверху.
 
+## 2026-12-07 — Падел поза пошуком, поки він закритий
+
+- **Навіщо.** У «Виявлено – наразі не проіндексовано» Search Console показав, серед іншого, усі
+  сторінки падела (`/padel/leaderboard`, `/padel/players/<id>`…). Падел поки закритий для
+  відвідувачів, але ці сторінки відкриваються за прямим посиланням майже порожніми, і sitemap сам
+  пропонував їх Google.
+- **Що змінилось.** Прапорець `PADEL_IS_PUBLIC = false` у `src/lib/site.ts`. Поки він вимкнений,
+  новий `src/app/padel/layout.tsx` ставить усьому розділу `noindex, follow`, а `sitemap.ts` не
+  містить `/padel/*` (прибрано 7 адрес, лишилось 120). Коли падел відкриється,
+  прапорець вмикається разом із навігацією падела. Деталі — `docs/SEO.md`, підрозділ про «Виявлено – наразі не
+  проіндексовано» і падел.
+- **Перевірено.** `tsc`, oxlint, новий `tests/app/sitemap.test.ts`, `npm run build`, `next start`
+  з реальною базою: `/padel`, `/padel/leaderboard`, `/padel/tournaments`, `/padel/players/<id>`
+  віддають `<meta name="robots" content="noindex, follow">`, тенісні сторінки — без нього, у
+  sitemap нуль адрес падела.
+- **Файли:** `src/lib/site.ts`, `src/app/padel/layout.tsx`, `src/app/sitemap.ts`,
+  `tests/app/sitemap.test.ts`, `docs/SEO.md`.
+
 ## 2026-12-07 — Search Console: canonical на всіх сторінках, без «адрес» у HTML
 
 - **Навіщо.** Search Console показав 623 непроіндексовані адреси: 401 «Заблоковано файлом
