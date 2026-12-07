@@ -11,6 +11,7 @@ import { displayName, retiredLabel, wonVerb } from "@/lib/player-display";
 import type { MatchWithDetails } from "@/lib/queries/matches";
 import { SINGLES_GROUP_LABEL } from "@/lib/randomize-pairs";
 import type { MatchPreview } from "@/lib/rating/match-preview";
+import type { ShareCard } from "@/lib/share/card-path";
 import { cn } from "@/lib/utils";
 
 const MATCH_TYPE_VARIANT = { SINGLES: "accent", DOUBLES: "teal" } as const;
@@ -462,8 +463,7 @@ export function MatchSummary({
         ? emptySlotLabel(advancementBySide.get("B") as MatchAdvancementInfo)
         : undefined
       : undefined;
-  const shareImageUrl =
-    sport === "PADEL" ? `/api/share/padel-match/${match.id}` : `/api/share/match/${match.id}`;
+  const shareCard: ShareCard = { kind: sport === "PADEL" ? "padel-match" : "match", id: match.id };
   const tournamentHref =
     sport === "PADEL" ? `/padel/tournaments/${match.tournament.id}` : `/tournaments/${match.tournament.id}`;
   const profileBasePath = sport === "PADEL" ? "/padel/players" : "/players";
@@ -533,7 +533,7 @@ export function MatchSummary({
           {resultBadge}
           {match.status === "COMPLETED" && (
             <ShareResultButton
-              imageUrl={shareImageUrl}
+              card={shareCard}
               fileName={`set-club-match-${match.id}.png`}
               title="Поділитися результатом матчу"
               shareText={matchShareCaption(match, sideA, sideB)}

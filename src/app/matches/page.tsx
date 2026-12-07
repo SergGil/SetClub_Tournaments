@@ -21,7 +21,7 @@ import {
 } from "@/lib/rating/ratings-data";
 import type { RatingScope } from "@/lib/rating/ratings-data";
 
-export const metadata = { title: "Матчі" };
+export const metadata = { title: "Матчі", alternates: { canonical: "/matches" } };
 
 const DATE_PARAM_RE = /^\d{4}-\d{2}-\d{2}$/;
 

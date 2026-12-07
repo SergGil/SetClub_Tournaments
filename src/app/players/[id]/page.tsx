@@ -85,7 +85,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const player = await getPlayerById(id);
-  return { title: player ? fullDisplayName(player) : "Гравець" };
+  if (!player) return { title: "Гравець" };
+  return { title: fullDisplayName(player), alternates: { canonical: `/players/${id}` } };
 }
 
 export default async function PlayerProfilePage({

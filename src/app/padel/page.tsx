@@ -5,7 +5,7 @@ import { PageHeroGlow } from "@/components/page-hero-glow";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { isDomainAdmin } from "@/lib/permissions";
 
-export const metadata = { title: "Падел" };
+export const metadata = { title: "Падел", alternates: { canonical: "/padel" } };
 
 // The real padel courts aren't open yet (site copy below), so PADEL_NAV_LINKS
 // stays gated to superadmin/PADEL-domain admins (see nav.tsx) - a regular

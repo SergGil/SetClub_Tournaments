@@ -86,7 +86,7 @@ function MonthlyBarChart({ title, data }: { title: string; data: MonthlyCount[] 
   );
 }
 
-export const metadata = { title: "Статистика" };
+export const metadata = { title: "Статистика", alternates: { canonical: "/leaderboard" } };
 
 const TYPE_FILTERS = [
   { value: undefined, label: "Усі матчі" },

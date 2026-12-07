@@ -13,7 +13,7 @@ import { getPlayersPage } from "@/lib/queries/players";
 
 // Padel twin of /players: only players whose Player.sports includes padel, with padel stats.
 // Cards link to the padel-only profile, /padel/players/[id].
-export const metadata = { title: "Гравці — Падел" };
+export const metadata = { title: "Гравці — Падел", alternates: { canonical: "/padel/players" } };
 
 const PAGE_SIZE = 20;
 

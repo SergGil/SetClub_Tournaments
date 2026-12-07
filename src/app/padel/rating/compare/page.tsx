@@ -18,7 +18,7 @@ import {
 import { doublesRatingCard, singlesRatingCard } from "@/lib/rating/rating-card";
 import type { RatingCard } from "@/lib/rating/rating-card";
 
-export const metadata = { title: "Порівняння гравців (Падел)" };
+export const metadata = { title: "Порівняння гравців (Падел)", alternates: { canonical: "/padel/rating/compare" } };
 
 const FORMAT_FILTERS = [
   { value: "singles", label: "Одиночні" },

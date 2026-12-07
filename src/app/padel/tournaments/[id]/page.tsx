@@ -29,6 +29,7 @@ import {
   getPadelSinglesSetClubPoints,
   PADEL_ROLLING_SEASON,
 } from "@/lib/rating/padel-ratings-data";
+import { shareCardPath } from "@/lib/share/card-path";
 import {
   TOURNAMENT_FORMAT_LABEL,
   TOURNAMENT_STATUS_LABEL,
@@ -47,19 +48,21 @@ export async function generateMetadata({
   // Padel twin of tournaments/[id]/page.tsx's generateMetadata - see its
   // comment for the full rationale.
   const description = tournament.description || `Результати та турнірна таблиця (Падел) — ${tournament.name}`;
+  const image = shareCardPath({ kind: "padel-tournament", id });
   return {
     title: tournament.name,
     description,
+    alternates: { canonical: `/padel/tournaments/${id}` },
     openGraph: {
       title: tournament.name,
       description,
-      images: [{ url: `/api/share/padel-tournament/${id}`, width: 1200, height: 630, alt: tournament.name }],
+      images: [{ url: image, width: 1200, height: 630, alt: tournament.name }],
     },
     twitter: {
       card: "summary_large_image",
       title: tournament.name,
       description,
-      images: [`/api/share/padel-tournament/${id}`],
+      images: [image],
     },
   };
 }

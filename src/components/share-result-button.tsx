@@ -13,6 +13,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { shareCardPath } from "@/lib/share/card-path";
+import type { ShareCard } from "@/lib/share/card-path";
 
 // Whether this browser can share a file via navigator.share - never changes
 // during a page's lifetime, so a no-op subscribe (nothing to notify on) is
@@ -60,12 +62,13 @@ async function fetchImageFile(imageUrl: string, fileName: string): Promise<File>
  * a later render, so nothing leaks even if the user never reopens the dialog).
  */
 export function ShareResultButton({
-  imageUrl,
+  card,
   fileName,
   title,
   shareText,
 }: {
-  imageUrl: string;
+  /** Which share card to show - the path is built here, not passed in (see shareCardPath for why). */
+  card: ShareCard;
   fileName: string;
   /** Dialog heading only (e.g. "Поділитися результатом матчу") - never sent through Web Share, see shareText. */
   title: string;
@@ -79,6 +82,7 @@ export function ShareResultButton({
    */
   shareText: string;
 }) {
+  const imageUrl = shareCardPath(card);
   const [pending, setPending] = useState<"download" | "share" | null>(null);
   const canShareFiles = useSyncExternalStore(
     subscribeNever,

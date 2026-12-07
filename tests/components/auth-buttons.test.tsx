@@ -26,4 +26,13 @@ describe("SignInButton", () => {
     await user.click(screen.getByRole("button", { name: "Увійти через Google" }));
     expect(signInMock).toHaveBeenCalledWith("google", { redirectTo: "/tournaments/t1" });
   });
+
+  // The target rides in a form field (not the action's closure, see the
+  // component's comment), so a tampered field must not become an open redirect.
+  it("falls back to / for an off-site callback URL", async () => {
+    const user = userEvent.setup();
+    render(<SignInButton callbackUrl="https://evil.example" />);
+    await user.click(screen.getByRole("button", { name: "Увійти через Google" }));
+    expect(signInMock).toHaveBeenCalledWith("google", { redirectTo: "/" });
+  });
 });

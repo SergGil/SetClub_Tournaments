@@ -40,7 +40,7 @@ import {
 import type { PadelSetClubSeason } from "@/lib/rating/padel-ratings-data";
 import { cn } from "@/lib/utils";
 
-export const metadata = { title: "Рейтинг (Падел)" };
+export const metadata = { title: "Рейтинг (Падел)", alternates: { canonical: "/padel/rating" } };
 
 const FORMAT_FILTERS = [
   { value: "singles", label: "Одиночні" },

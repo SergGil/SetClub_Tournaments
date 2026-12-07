@@ -28,8 +28,11 @@ export function HomeMarquee() {
     <div className="relative overflow-hidden border-y border-white/10 bg-neutral-950 py-6">
       <div className="animate-marquee flex w-max hover:[animation-play-state:paused]">
         {TRACK_ITEMS.map((item, i) => (
+          // Not keyed by href: a key is written into the page's RSC payload,
+          // and Googlebot followed "/tennis-0", "/padel-13"... as links (404s
+          // in Search Console, docs/SEO.md).
           <Link
-            key={`${item.href}-${i}`}
+            key={`${item.label}-${i}`}
             href={item.href}
             className="flex items-center gap-4 px-6 transition-[filter,transform] duration-300 hover:scale-[1.06] hover:brightness-125"
           >

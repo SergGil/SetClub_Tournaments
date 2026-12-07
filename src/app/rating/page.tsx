@@ -40,7 +40,7 @@ import {
 import type { GenderFilter, RatingScope, SetClubSeason } from "@/lib/rating/ratings-data";
 import { cn } from "@/lib/utils";
 
-export const metadata = { title: "Рейтинг" };
+export const metadata = { title: "Рейтинг", alternates: { canonical: "/rating" } };
 
 const FORMAT_FILTERS = [
   { value: "singles", label: "Одиночні" },
@@ -371,7 +371,7 @@ export default async function RatingPage({
           {/* Season recap is one card for the whole club (not per format/model), so it only depends on activeSeason being a specific calendar year, not on activeFormat/activeModel. */}
           {activeSeason !== ROLLING_SEASON && (
             <ShareResultButton
-              imageUrl={`/api/share/season/${activeSeason}`}
+              card={{ kind: "season", id: String(activeSeason) }}
               fileName={`set-club-${activeSeason}.png`}
               title={`Поділитися підсумками ${activeSeason} року`}
               shareText={`${activeSeason} рік у SET.club`}

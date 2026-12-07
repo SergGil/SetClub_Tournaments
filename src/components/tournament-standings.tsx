@@ -245,16 +245,12 @@ function PlacedTableHeading({
   complete: boolean;
   sport?: "TENNIS" | "PADEL";
 }) {
-  const shareImageUrl =
-    sport === "PADEL"
-      ? `/api/share/padel-tournament/${tournamentId}`
-      : `/api/share/tournament/${tournamentId}`;
   return (
     <div className="flex items-center justify-between gap-2">
       <h2 className="text-base font-semibold">Підсумкова таблиця</h2>
       {complete && tournamentId && tournamentName && (
         <ShareResultButton
-          imageUrl={shareImageUrl}
+          card={{ kind: sport === "PADEL" ? "padel-tournament" : "tournament", id: tournamentId }}
           fileName={`set-club-tournament-${tournamentId}.png`}
           title="Поділитися підсумками турніру"
           shareText={tournamentShareCaption(tournamentName, rows)}

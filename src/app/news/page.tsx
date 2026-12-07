@@ -5,7 +5,7 @@ import { countLabel, NEWS_FORMS } from "@/lib/pluralize";
 import { getNewsPostsPage } from "@/lib/queries/news";
 import { publicPhotoUrl } from "@/lib/r2";
 
-export const metadata = { title: "Новини" };
+export const metadata = { title: "Новини", alternates: { canonical: "/news" } };
 
 const PAGE_SIZE = 20;
 

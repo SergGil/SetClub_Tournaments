@@ -17,7 +17,7 @@ import {
 } from "@/lib/validation/tournament";
 import type { TournamentFormat } from "@/lib/validation/tournament";
 
-export const metadata = { title: "Турніри (Падел)" };
+export const metadata = { title: "Турніри (Падел)", alternates: { canonical: "/padel/tournaments" } };
 
 const PAGE_SIZE = 20;
 

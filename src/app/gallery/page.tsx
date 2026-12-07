@@ -11,7 +11,7 @@ import { countLabel, PHOTO_FORMS, TOURNAMENT_FORMS } from "@/lib/pluralize";
 import { getTournamentsWithPhotosAcrossSports } from "@/lib/queries/photos";
 import { publicPhotoUrl } from "@/lib/r2";
 
-export const metadata = { title: "Фото" };
+export const metadata = { title: "Фото", alternates: { canonical: "/gallery" } };
 
 const PAGE_SIZE = 24;
 

@@ -16,7 +16,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const tournament = await getTournamentById(id);
-  return { title: tournament ? `Фото — ${tournament.name}` : "Фото" };
+  if (!tournament) return { title: "Фото" };
+  return { title: `Фото — ${tournament.name}`, alternates: { canonical: `/gallery/${id}` } };
 }
 
 export default async function TournamentGalleryPage({

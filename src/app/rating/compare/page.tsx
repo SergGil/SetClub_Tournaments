@@ -14,7 +14,7 @@ import type { RatingCard } from "@/lib/rating/rating-card";
 import { getDoublesRatings, getPlayerRatingHistory, getSinglesRatings } from "@/lib/rating/ratings-data";
 import { getAllPlayerStats, getHeadToHeadMatchRows } from "@/lib/stats";
 
-export const metadata = { title: "Порівняння гравців" };
+export const metadata = { title: "Порівняння гравців", alternates: { canonical: "/rating/compare" } };
 
 const FORMAT_FILTERS = [
   { value: "singles", label: "Одиночні" },

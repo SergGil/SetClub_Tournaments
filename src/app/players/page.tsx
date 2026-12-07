@@ -11,7 +11,7 @@ import { countLabel, PLAYER_FORMS } from "@/lib/pluralize";
 import { getPlayersPage } from "@/lib/queries/players";
 import { getAllPlayerStats } from "@/lib/stats";
 
-export const metadata = { title: "Гравці" };
+export const metadata = { title: "Гравці", alternates: { canonical: "/players" } };
 
 const PAGE_SIZE = 20;
 

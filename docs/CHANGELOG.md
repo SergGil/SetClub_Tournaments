@@ -3,6 +3,34 @@
 Хронологічний запис змін, зроблених у співпраці з Claude — що змінилось, чому, і які файли
 торкнулись. Найновіше — зверху.
 
+## 2026-12-07 — Search Console: canonical на всіх сторінках, без «адрес» у HTML
+
+- **Навіщо.** Search Console показав 623 непроіндексовані адреси: 401 «Заблоковано файлом
+  robots.txt», 152 «Копія без вибраної користувачем канонічної версії», 14 «Не знайдено (404)».
+  Майже всі ці «адреси» Googlebot узяв із рядків у HTML (RSC payload), які лише схожі на шляхи.
+  Розбір кожної причини — `docs/SEO.md`, розділ «Search Console: індексування».
+- **Що змінилось.**
+  - Кнопка «Поділитися» отримує `card: { kind, id }` замість готового `imageUrl` і будує шлях у
+    браузері (`shareCardPath`, новий `src/lib/share/card-path.ts`). Раніше кожен матч на сторінці
+    турніру давав Google адресу `/api/share/match/<id>`, заборонену robots.txt.
+  - Canonical без query-параметрів на кожній публічній сторінці (21 сторінка отримала його вперше).
+    Новий тест `tests/lib/canonical-pages.test.ts` не дасть додати сторінку без нього.
+  - Бігучий рядок головної: ключі без `href` (`/tennis-0`, `/padel-13`… були 404 у Google).
+  - Кнопка «Увійти» в навігації: server action більше не захоплює `callbackUrl`, тож Next не кладе
+    в кожну сторінку зашифрований base64 (теж були 404). `callbackUrl` іде полем форми через
+    `safeCallbackPath`.
+- **Перевірено.** `tsc`, oxlint, повний `vitest run`, `npm run build`, потім `next start` з
+  реальною базою: canonical на `/news?hub=padel`, `/rating?format=doubles`,
+  `/padel/players/<id>?result=win` тощо вказує на шлях без query. У HTML сторінки турніру нуль
+  `/api/share/match`, на головній нуль ключів-шляхів, у формі входу немає `$ACTION_…:N`.
+  Share-картка за зібраним шляхом — 200 `image/png`. Вхід без JS дає 303 на Google, а
+  `callbackUrl=https://evil.example` стає `/`.
+- **Файли:** `src/lib/share/card-path.ts`, `src/components/share-result-button.tsx`,
+  `src/components/match-summary.tsx`, `src/components/tournament-standings.tsx`,
+  `src/components/home-marquee.tsx`, `src/components/auth-buttons.tsx`, `src/app/**/page.tsx`
+  (публічні), `tests/lib/canonical-pages.test.ts`, `tests/components/share-result-button.test.tsx`,
+  `tests/components/auth-buttons.test.tsx`, `docs/SEO.md`.
+
 ## 2026-12-03 — Фото: довгий кеш оптимізації, без ширин 2048/3840
 
 - **Навіщо.** Vercel написав, що на безкоштовному тарифі вичерпано 100% записів кешу Image

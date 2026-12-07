@@ -78,7 +78,7 @@ function MonthlyBarChart({ title, data }: { title: string; data: MonthlyCount[] 
   );
 }
 
-export const metadata = { title: "Статистика (Падел)" };
+export const metadata = { title: "Статистика (Падел)", alternates: { canonical: "/padel/leaderboard" } };
 
 const TYPE_FILTERS = [
   { value: undefined, label: "Усі матчі" },

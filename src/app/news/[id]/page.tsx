@@ -17,17 +17,19 @@ export async function generateMetadata({
   const { id } = await params;
   const post = await getNewsPostById(id);
   if (!post) return { title: "Новина" };
+  const alternates = { canonical: `/news/${id}` };
 
   // Only overrides the site-wide default openGraph (see layout.tsx) when
   // this post actually has a cover photo - a post without one falls through
   // to that default image/description instead of a broken/empty og:image.
-  if (!post.photoKey) return { title: post.title, description: excerpt(post.body) };
+  if (!post.photoKey) return { title: post.title, description: excerpt(post.body), alternates };
 
   const description = excerpt(post.body);
   const image = publicPhotoUrl(post.photoKey);
   return {
     title: post.title,
     description,
+    alternates,
     openGraph: { title: post.title, description, images: [{ url: image, alt: post.title }] },
     twitter: { card: "summary_large_image", title: post.title, description, images: [image] },
   };

@@ -27,6 +27,7 @@ import {
   getSinglesSetClubPoints,
   ROLLING_SEASON,
 } from "@/lib/rating/ratings-data";
+import { shareCardPath } from "@/lib/share/card-path";
 import { getTournamentStandingsRows } from "@/lib/tournament-standings";
 import { getTeamTieStandings } from "@/lib/tournament-ties";
 import {
@@ -53,15 +54,17 @@ export async function generateMetadata({
   // itself (no image shown, not a broken page) until the tournament has at
   // least one decided placement - see /api/share/tournament/[id]/route.tsx.
   const description = tournament.description || `Результати та турнірна таблиця — ${tournament.name}`;
+  const image = shareCardPath({ kind: "tournament", id });
   return {
     title: tournament.name,
     description,
+    alternates: { canonical: `/tournaments/${id}` },
     openGraph: {
       title: tournament.name,
       description,
-      images: [{ url: `/api/share/tournament/${id}`, width: 1200, height: 630, alt: tournament.name }],
+      images: [{ url: image, width: 1200, height: 630, alt: tournament.name }],
     },
-    twitter: { card: "summary_large_image", title: tournament.name, description, images: [`/api/share/tournament/${id}`] },
+    twitter: { card: "summary_large_image", title: tournament.name, description, images: [image] },
   };
 }
 

@@ -25,7 +25,7 @@ import {
 } from "@/lib/rating/padel-ratings-data";
 import type { RatingScope } from "@/lib/rating/ratings-data";
 
-export const metadata = { title: "Матчі (Падел)" };
+export const metadata = { title: "Матчі (Падел)", alternates: { canonical: "/padel/matches" } };
 
 const DATE_PARAM_RE = /^\d{4}-\d{2}-\d{2}$/;
 

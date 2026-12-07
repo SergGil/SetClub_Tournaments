@@ -36,7 +36,7 @@ describe("ShareResultButton", () => {
     const user = userEvent.setup();
     render(
       <ShareResultButton
-        imageUrl="/api/share/match/m1"
+        card={{ kind: "match", id: "m1" }}
         fileName="match.png"
         title="Поділитися результатом матчу"
         shareText="Іван переміг Петра 6:4, 6:2"
@@ -56,7 +56,7 @@ describe("ShareResultButton", () => {
     const user = userEvent.setup();
     render(
       <ShareResultButton
-        imageUrl="/api/share/match/m1"
+        card={{ kind: "match", id: "m1" }}
         fileName="match.png"
         title="Поділитися"
         shareText="Іван переміг Петра 6:4, 6:2"
@@ -72,7 +72,7 @@ describe("ShareResultButton", () => {
     const user = userEvent.setup();
     render(
       <ShareResultButton
-        imageUrl="/api/share/match/m1"
+        card={{ kind: "match", id: "m1" }}
         fileName="match.png"
         title="Поділитися"
         shareText="Іван переміг Петра 6:4, 6:2"
@@ -91,7 +91,7 @@ describe("ShareResultButton", () => {
     const user = userEvent.setup();
     render(
       <ShareResultButton
-        imageUrl="/api/share/match/m1"
+        card={{ kind: "match", id: "m1" }}
         fileName="match.png"
         title="Поділитися"
         shareText="Іван переміг Петра 6:4, 6:2"
@@ -112,7 +112,7 @@ describe("ShareResultButton", () => {
     const user = userEvent.setup();
     render(
       <ShareResultButton
-        imageUrl="/api/share/match/m1"
+        card={{ kind: "match", id: "m1" }}
         fileName="match.png"
         title="Поділитися результатом матчу"
         shareText="Іван переміг Петра 6:4, 6:2"
@@ -144,7 +144,7 @@ describe("ShareResultButton", () => {
     const user = userEvent.setup();
     render(
       <ShareResultButton
-        imageUrl="/api/share/match/m1"
+        card={{ kind: "match", id: "m1" }}
         fileName="match.png"
         title="Поділитися"
         shareText="Іван переміг Петра 6:4, 6:2"
