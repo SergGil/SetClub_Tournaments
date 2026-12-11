@@ -1,6 +1,8 @@
 import { MatchSummary } from "@/components/match-summary";
 import { PlayoffViewToggle } from "@/components/playoff-view-toggle";
 import { TournamentBracket } from "@/components/tournament-bracket";
+import { translateLabel } from "@/lib/i18n/data-labels";
+import type { Locale } from "@/lib/i18n/locale";
 import { buildBracketTree } from "@/lib/playoff-bracket-tree";
 import type { PlayoffGroup } from "@/lib/playoff-rounds";
 import { FINAL_ROUND, groupPlayoffMatches, isPlayoffRound } from "@/lib/playoff-rounds";
@@ -11,17 +13,19 @@ function GroupedMatches({
   singlesRankById,
   doublesRankById,
   sport,
+  locale,
 }: {
   groups: PlayoffGroup<MatchWithDetails>[];
   singlesRankById?: Record<string, number>;
   doublesRankById?: Record<string, number>;
   sport: "TENNIS" | "PADEL";
+  locale: Locale;
 }) {
   return (
     <div className="flex flex-col gap-6">
       {groups.map((group) => (
         <div key={group.round} className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold text-muted-foreground">{group.round}</h3>
+          <h3 className="text-sm font-semibold text-muted-foreground">{translateLabel(group.round, locale)}</h3>
           <div className="flex flex-col gap-2">
             {group.matches.map((match) => (
               <MatchSummary
@@ -33,6 +37,7 @@ function GroupedMatches({
                 singlesRankById={singlesRankById}
                 doublesRankById={doublesRankById}
                 sport={sport}
+                locale={locale}
               />
             ))}
           </div>
@@ -61,12 +66,15 @@ export function TournamentPlayoffs({
   singlesRankById,
   doublesRankById,
   sport = "TENNIS",
+  locale = "uk",
 }: {
   matches: MatchWithDetails[];
   singlesRankById?: Record<string, number>;
   doublesRankById?: Record<string, number>;
   /** Forwarded to MatchSummary - see its own `sport` doc. Defaults to TENNIS for every existing call site. */
   sport?: "TENNIS" | "PADEL";
+  /** The page's language (docs/I18N.md). */
+  locale?: Locale;
 }) {
   const playoffMatches = matches.filter((m) => isPlayoffRound(m.round));
   if (playoffMatches.length === 0) return null;
@@ -83,17 +91,18 @@ export function TournamentPlayoffs({
     ? groupPlayoffMatches(playoffMatches.filter((m) => !treeMatchIds.has(m.id)))
     : [];
 
-  const list = <GroupedMatches groups={groups} singlesRankById={singlesRankById} doublesRankById={doublesRankById} sport={sport} />;
+  const list = <GroupedMatches groups={groups} singlesRankById={singlesRankById} doublesRankById={doublesRankById} sport={sport} locale={locale} />;
 
   const bracket = tree ? (
     <div className="flex flex-col gap-6">
-      <TournamentBracket tree={tree} />
+      <TournamentBracket tree={tree} locale={locale} />
       {remainingGroups.length > 0 && (
         <GroupedMatches
           groups={remainingGroups}
           singlesRankById={singlesRankById}
           doublesRankById={doublesRankById}
           sport={sport}
+          locale={locale}
         />
       )}
     </div>
@@ -101,7 +110,7 @@ export function TournamentPlayoffs({
 
   return (
     <div>
-      <h2 className="mb-3 text-lg font-semibold">Плей-офф</h2>
+      <h2 className="mb-3 text-lg font-semibold">{locale === "en" ? "Playoff" : "Плей-офф"}</h2>
       <PlayoffViewToggle list={list} bracket={bracket} />
     </div>
   );

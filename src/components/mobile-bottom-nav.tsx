@@ -10,8 +10,8 @@ import {
   Trophy,
   Volleyball,
 } from "lucide-react";
-import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import Link from "@/components/localized-link";
+import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import type { ComponentType, ReactNode } from "react";
 
@@ -21,10 +21,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useLocale, useRoutePathname, useT } from "@/lib/i18n/client";
+import { type Localized, pick } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 
 type NavLink = { href: string; label: string; exact?: boolean };
-type TabItem = NavLink & { icon: ComponentType<{ className?: string }> };
+type TabItem = { href: string; label: Localized; exact?: boolean; icon: ComponentType<{ className?: string }> };
 
 // Curated 3-4 tab set per hub (docs/DESIGN_ROADMAP_2026.md #7) - the full
 // per-hub link lists in lib/site.ts run 3-11 entries, too many for a
@@ -32,31 +34,31 @@ type TabItem = NavLink & { icon: ComponentType<{ className?: string }> };
 // everything else (plus ADMIN_NAV_LINK when Nav.tsx already folded it into
 // the list passed down) is reachable through "Ще".
 const TENNIS_TABS: TabItem[] = [
-  { href: "/news", label: "Новини", icon: Newspaper },
-  { href: "/tournaments", label: "Турніри", icon: Trophy },
-  { href: "/matches", label: "Матчі", icon: CheckCircle2 },
-  { href: "/rating", label: "Рейтинг", icon: BarChart3 },
+  { href: "/news", label: { uk: "Новини", en: "News" }, icon: Newspaper },
+  { href: "/tournaments", label: { uk: "Турніри", en: "Tournaments" }, icon: Trophy },
+  { href: "/matches", label: { uk: "Матчі", en: "Matches" }, icon: CheckCircle2 },
+  { href: "/rating", label: { uk: "Рейтинг", en: "Rating" }, icon: BarChart3 },
 ];
 
 // /news carries Padel's own `?hub=padel` marker (see PADEL_NAV_LINKS in
 // lib/site.ts) so following it keeps this hub's nav showing on the way back.
 const PADEL_TABS: TabItem[] = [
-  { href: "/news?hub=padel", label: "Новини", icon: Newspaper },
-  { href: "/padel/tournaments", label: "Турніри", icon: Trophy },
-  { href: "/padel/matches", label: "Матчі", icon: CheckCircle2 },
-  { href: "/padel/rating", label: "Рейтинг", icon: BarChart3 },
+  { href: "/news?hub=padel", label: { uk: "Новини", en: "News" }, icon: Newspaper },
+  { href: "/padel/tournaments", label: { uk: "Турніри", en: "Tournaments" }, icon: Trophy },
+  { href: "/padel/matches", label: { uk: "Матчі", en: "Matches" }, icon: CheckCircle2 },
+  { href: "/padel/rating", label: { uk: "Рейтинг", en: "Rating" }, icon: BarChart3 },
 ];
 
 // Coffee only has one real page of its own (the menu) - the other two tabs
 // point at the club-wide /news and /gallery feeds, same ?hub=coffee marker
 // NavLinksInline/NavLinksDropdownItems use (see lib/site.ts).
 const COFFEE_TABS: TabItem[] = [
-  { href: "/coffee", label: "Меню", icon: Coffee, exact: true },
-  { href: "/news?hub=coffee", label: "Новини", icon: Newspaper },
-  { href: "/gallery?hub=coffee", label: "Фото", icon: ImageIcon },
+  { href: "/coffee", label: { uk: "Меню", en: "Menu" }, icon: Coffee, exact: true },
+  { href: "/news?hub=coffee", label: { uk: "Новини", en: "News" }, icon: Newspaper },
+  { href: "/gallery?hub=coffee", label: { uk: "Фото", en: "Photos" }, icon: ImageIcon },
 ];
 
-/** A link's own path, ignoring any `?hub=...` marker - usePathname() never includes the query string. */
+/** A link's own path, ignoring any `?hub=...` marker - useRoutePathname() never includes the query string. */
 function hrefPathname(href: string): string {
   return href.split("?")[0];
 }
@@ -72,10 +74,11 @@ const TAB_ITEM_CLASS =
   "flex flex-1 flex-col items-center gap-0.5 py-2 text-[0.65rem] font-medium transition-colors";
 
 function BottomNavBar({ children }: { children: ReactNode }) {
+  const t = useT();
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom)] sm:hidden"
-      aria-label="Мобільна навігація"
+      aria-label={t("Мобільна навігація", "Mobile navigation")}
     >
       <div className="mx-auto flex max-w-5xl items-stretch justify-around">
         {children}
@@ -89,6 +92,7 @@ function BottomNavBar({ children }: { children: ReactNode }) {
 // ON /coffee, /tennis or /padel itself), unlike the per-hub tab sets further
 // down, which do track an active tab.
 function PlainTabsBar({ tabs }: { tabs: TabItem[] }) {
+  const locale = useLocale();
   return (
     <BottomNavBar>
       {tabs.map((tab) => {
@@ -100,7 +104,7 @@ function PlainTabsBar({ tabs }: { tabs: TabItem[] }) {
             className={cn(TAB_ITEM_CLASS, "text-muted-foreground")}
           >
             <Icon className="size-5" />
-            {tab.label}
+            {pick(tab.label, locale)}
           </Link>
         );
       })}
@@ -131,13 +135,13 @@ function buildAdminHubTabs(access: {
 }): TabItem[] {
   const tabs: TabItem[] = [];
   if (access.tennis)
-    tabs.push({ href: "/tennis", label: "Теніс", icon: Trophy, exact: true });
+    tabs.push({ href: "/tennis", label: { uk: "Теніс", en: "Tennis" }, icon: Trophy, exact: true });
   if (access.coffee)
-    tabs.push({ href: "/coffee", label: "Кава", icon: Coffee, exact: true });
+    tabs.push({ href: "/coffee", label: { uk: "Кава", en: "Coffee" }, icon: Coffee, exact: true });
   if (access.padel)
     tabs.push({
       href: "/padel",
-      label: "Падел",
+      label: { uk: "Падел", en: "Padel" },
       icon: Volleyball,
       exact: true,
     });
@@ -152,13 +156,13 @@ function buildAdminHubTabs(access: {
 // visitor can't actually use yet.
 function buildHomeHubTabs(padelAuthorized: boolean): TabItem[] {
   const tabs: TabItem[] = [
-    { href: "/coffee", label: "Кава", icon: Coffee, exact: true },
-    { href: "/tennis", label: "Теніс", icon: Trophy, exact: true },
+    { href: "/coffee", label: { uk: "Кава", en: "Coffee" }, icon: Coffee, exact: true },
+    { href: "/tennis", label: { uk: "Теніс", en: "Tennis" }, icon: Trophy, exact: true },
   ];
   if (padelAuthorized)
     tabs.push({
       href: "/padel",
-      label: "Падел",
+      label: { uk: "Падел", en: "Padel" },
       icon: Volleyball,
       exact: true,
     });
@@ -173,8 +177,9 @@ function MobileBottomNavContent({
   hasCoffeeAdminAccess,
   hasPadelAdminAccess,
 }: MobileBottomNavProps) {
-  const pathname = usePathname();
+  const pathname = useRoutePathname();
   const searchParams = useSearchParams();
+  const locale = useLocale();
 
   if (pathname === "/") {
     return <PlainTabsBar tabs={buildHomeHubTabs(hasPadelAdminAccess)} />;
@@ -237,7 +242,7 @@ function MobileBottomNavContent({
             )}
           >
             <Icon className="size-5" />
-            {tab.label}
+            {pick(tab.label, locale)}
           </Link>
         );
       })}
@@ -255,7 +260,7 @@ function MobileBottomNavContent({
             }
           >
             <MoreHorizontal className="size-5" />
-            Ще
+            {locale === "en" ? "More" : "Ще"}
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="end" sideOffset={8}>
             {overflowLinks.map((link) => (

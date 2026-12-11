@@ -38,6 +38,8 @@ export async function createPadelTournamentAction(
   const parsed = padelTournamentFormSchema.safeParse({
     name: formData.get("name"),
     description: formData.get("description"),
+    nameEn: formData.get("nameEn"),
+    descriptionEn: formData.get("descriptionEn"),
     format: formData.get("format"),
     status: formData.get("status"),
     isWomensOnly: formData.get("isWomensOnly"),
@@ -69,6 +71,8 @@ export async function updatePadelTournamentAction(
   const parsed = padelTournamentFormSchema.safeParse({
     name: formData.get("name"),
     description: formData.get("description"),
+    nameEn: formData.get("nameEn"),
+    descriptionEn: formData.get("descriptionEn"),
     format: formData.get("format"),
     status: formData.get("status"),
     isWomensOnly: formData.get("isWomensOnly"),

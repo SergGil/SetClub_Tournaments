@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { EnglishField, EnglishFields, hasEnglish } from "@/components/admin/english-fields";
 import { NewsPhotoField } from "@/components/admin/news-photo-field";
 import { RequiredMark } from "@/components/admin/required-mark";
 import {
@@ -48,7 +49,14 @@ function SubmitButton({ label }: { label: string }) {
 
 type NewsDialogProps = {
   trigger: React.ReactElement;
-  post?: { id: string; title: string; body: string; photoUrl?: string | null };
+  post?: {
+    id: string;
+    title: string;
+    body: string;
+    titleEn?: string | null;
+    bodyEn?: string | null;
+    photoUrl?: string | null;
+  };
 };
 
 export function NewsDialog({ trigger, post }: NewsDialogProps) {
@@ -61,6 +69,8 @@ export function NewsDialog({ trigger, post }: NewsDialogProps) {
   // admin's text - React resets *uncontrolled* fields after a form action.
   const [title, setTitle] = useState(post?.title ?? "");
   const [body, setBody] = useState(toLf(post?.body ?? ""));
+  const [titleEn, setTitleEn] = useState(post?.titleEn ?? "");
+  const [bodyEn, setBodyEn] = useState(toLf(post?.bodyEn ?? ""));
   const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false);
   // Reported by the photo field: a file picked (or still uploading) or the
   // saved photo cleared. Its own state lives inside the field, which Base UI
@@ -69,7 +79,13 @@ export function NewsDialog({ trigger, post }: NewsDialogProps) {
 
   // Create: anything typed or picked counts. Edit: only a change from the saved post.
   const isDirty =
-    photoDirty || (post ? title !== post.title || body !== toLf(post.body) : title.trim() !== "" || body.trim() !== "");
+    photoDirty ||
+    (post
+      ? title !== post.title ||
+        body !== toLf(post.body) ||
+        titleEn !== (post.titleEn ?? "") ||
+        bodyEn !== toLf(post.bodyEn ?? "")
+      : [title, body, titleEn, bodyEn].some((text) => text.trim() !== ""));
 
   // Adjusts state during render (react.dev's "storing information from
   // previous renders" pattern - a useState setter call here is fine, unlike
@@ -93,6 +109,8 @@ export function NewsDialog({ trigger, post }: NewsDialogProps) {
       // close, but this state lives out here and doesn't follow along.
       setTitle(post?.title ?? "");
       setBody(toLf(post?.body ?? ""));
+      setTitleEn(post?.titleEn ?? "");
+      setBodyEn(toLf(post?.bodyEn ?? ""));
       setPhotoDirty(false);
       setConfirmLeaveOpen(false);
       setOpen(true);
@@ -196,6 +214,32 @@ export function NewsDialog({ trigger, post }: NewsDialogProps) {
               </p>
             )}
           </div>
+
+          {/* Shown on /en only as a pair - a translated title over a Ukrainian body would read as a broken page (localizedNewsPost). */}
+          <EnglishFields open={hasEnglish(post?.titleEn, post?.bodyEn)}>
+            <p className="text-xs text-muted-foreground">
+              Англійська новина показується, лише коли заповнено і заголовок, і текст.
+            </p>
+            <EnglishField
+              id="titleEn"
+              name="titleEn"
+              label="Title"
+              maxLength={150}
+              value={titleEn}
+              onValueChange={setTitleEn}
+              error={fieldErrors.titleEn}
+            />
+            <EnglishField
+              id="bodyEn"
+              name="bodyEn"
+              label="Text"
+              maxLength={5000}
+              multiline
+              value={bodyEn}
+              onValueChange={setBodyEn}
+              error={fieldErrors.bodyEn}
+            />
+          </EnglishFields>
 
           <NewsPhotoField initialPhotoUrl={post?.photoUrl} onDirtyChange={setPhotoDirty} />
 

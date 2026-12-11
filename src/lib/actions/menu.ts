@@ -26,6 +26,8 @@ export async function createMenuSectionAction(
   const parsed = menuSectionFormSchema.safeParse({
     name: formData.get("name"),
     tagline: formData.get("tagline"),
+    nameEn: formData.get("nameEn"),
+    taglineEn: formData.get("taglineEn"),
     layout: formData.get("layout"),
     sortOrder: formData.get("sortOrder"),
   });
@@ -53,6 +55,8 @@ export async function updateMenuSectionAction(
   const parsed = menuSectionFormSchema.safeParse({
     name: formData.get("name"),
     tagline: formData.get("tagline"),
+    nameEn: formData.get("nameEn"),
+    taglineEn: formData.get("taglineEn"),
     layout: formData.get("layout"),
     sortOrder: formData.get("sortOrder"),
   });
@@ -126,6 +130,8 @@ export async function createMenuItemAction(
     name: formData.get("name"),
     price: formData.get("price"),
     description: formData.get("description"),
+    nameEn: formData.get("nameEn"),
+    descriptionEn: formData.get("descriptionEn"),
     sortOrder: formData.get("sortOrder"),
   });
   if (!parsed.success) {
@@ -157,6 +163,8 @@ export async function updateMenuItemAction(
     name: formData.get("name"),
     price: formData.get("price"),
     description: formData.get("description"),
+    nameEn: formData.get("nameEn"),
+    descriptionEn: formData.get("descriptionEn"),
     sortOrder: formData.get("sortOrder"),
   });
   if (!parsed.success) {

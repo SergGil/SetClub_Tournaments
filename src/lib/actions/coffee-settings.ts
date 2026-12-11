@@ -21,6 +21,8 @@ export async function updateCoffeePageSettingsAction(
   const parsed = coffeePageSettingsFormSchema.safeParse({
     heroTitle: formData.get("heroTitle"),
     heroSubtitle: formData.get("heroSubtitle"),
+    heroTitleEn: formData.get("heroTitleEn"),
+    heroSubtitleEn: formData.get("heroSubtitleEn"),
   });
   if (!parsed.success) {
     return {

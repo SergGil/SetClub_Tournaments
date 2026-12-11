@@ -1,3 +1,5 @@
+import { ordinalEn, translateLabel } from "@/lib/i18n/data-labels";
+import type { Locale } from "@/lib/i18n/locale";
 import { groupRoundLabel, MAX_TOURNAMENT_GROUPS, SINGLES_GROUP_LABEL } from "@/lib/randomize-pairs";
 
 export const MATCH_TYPE_LABEL = { SINGLES: "1×1", DOUBLES: "2×2" } as const;
@@ -21,6 +23,11 @@ export function normalizeRoundLabel(round: string): string {
   return LEGACY_ROUND_LABEL[round] ?? round;
 }
 
+/** normalizeRoundLabel, then in the page's language (translateLabel - rounds stay Ukrainian in the database). */
+export function roundLabel(round: string, locale: Locale = "uk"): string {
+  return translateLabel(normalizeRoundLabel(round), locale);
+}
+
 /** Shape of a Match/PadelMatch's own `advancementsAsTarget` row (matchWithDetailsInclude/padelMatchWithDetailsInclude). */
 export type MatchAdvancementInfo = {
   side: "A" | "B";
@@ -41,14 +48,20 @@ const ORDINAL_PLACE: Record<number, string> = { 2: "2-ге", 3: "3-тє", 4: "4-
  * back to a generic phrase if a group/source round can't be resolved (a
  * stale or hand-edited row) rather than showing nothing.
  */
-export function emptySlotLabel(info: MatchAdvancementInfo): string {
+export function emptySlotLabel(info: MatchAdvancementInfo, locale: Locale = "uk"): string {
+  const en = locale === "en";
   if (info.source === "GROUP_RANK" && info.sourceGroup != null && info.sourceRank != null) {
     const letter = groupRoundLabel(info.sourceGroup).replace("Група ", "");
+    if (en) return info.sourceRank === 1 ? `Winner of Group ${letter}` : `${ordinalEn(info.sourceRank)} in Group ${letter}`;
     if (info.sourceRank === 1) return `Переможець Групи ${letter}`;
     const ordinal = ORDINAL_PLACE[info.sourceRank] ?? `${info.sourceRank}-те`;
     return `${ordinal} місце Групи ${letter}`;
   }
   if (info.source === "MATCH_RESULT") {
+    if (en) {
+      const round = info.sourceMatch?.round ? roundLabel(info.sourceMatch.round, locale) : "previous match";
+      return info.outcome === "WINNER" ? `Winner of ${round}` : `Loser of ${round}`;
+    }
     const round = info.sourceMatch?.round ? normalizeRoundLabel(info.sourceMatch.round) : "попереднього матчу";
     return info.outcome === "WINNER" ? `Переможець ${round}` : `Той, хто програв ${round}`;
   }

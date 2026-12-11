@@ -1,8 +1,13 @@
+import type { Metadata } from "next";
+
 import { LoadMore } from "@/components/load-more";
 import { MatchesFilters, type StatusFilterSelection } from "@/components/matches-filters";
 import { MatchSummary } from "@/components/match-summary";
 import { PageHeroGlow } from "@/components/page-hero-glow";
-import { formatDateUTC } from "@/lib/date-format";
+import { formatDateUTC, formatWeekdayUTC } from "@/lib/date-format";
+import { localeAlternates } from "@/lib/i18n/seo";
+import type { Locale } from "@/lib/i18n/locale";
+import { getTranslator } from "@/lib/i18n/server";
 import { parseShowParam } from "@/lib/load-more";
 import { matchCalendarDay } from "@/lib/match-order";
 import { countLabel, MATCH_FORMS } from "@/lib/pluralize";
@@ -21,7 +26,10 @@ import {
 } from "@/lib/rating/ratings-data";
 import type { RatingScope } from "@/lib/rating/ratings-data";
 
-export const metadata = { title: "Матчі", alternates: { canonical: "/matches" } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getTranslator();
+  return { title: t("Матчі", "Matches"), alternates: localeAlternates("/matches", locale) };
+}
 
 const DATE_PARAM_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -29,10 +37,9 @@ const DATE_PARAM_RE = /^\d{4}-\d{2}-\d{2}$/;
 // weekdayLabel below) and matchDayFilter's own UTC-day convention in
 // lib/queries/matches.ts - not for hydration-safety here (this page has no
 // client boundary above these headers), just consistency.
-const weekdayFormatter = new Intl.DateTimeFormat("uk-UA", { weekday: "long", timeZone: "UTC" });
 
-function weekdayLabel(date: Date): string {
-  const weekday = weekdayFormatter.format(date);
+function weekdayLabel(date: Date, locale: Locale): string {
+  const weekday = formatWeekdayUTC(date, locale);
   return weekday.charAt(0).toUpperCase() + weekday.slice(1);
 }
 
@@ -43,7 +50,7 @@ function weekdayLabel(date: Date): string {
  * key first. Falls back to `createdAt` for matches with no `scheduledDate`,
  * the same convention `matchDayFilter` uses for the date filter.
  */
-function groupMatchesByDay(matches: MatchWithDetails[]) {
+function groupMatchesByDay(matches: MatchWithDetails[], locale: Locale) {
   const groups: { key: string; label: string; matches: MatchWithDetails[] }[] = [];
   for (const match of matches) {
     // matchCalendarDay: the Kyiv day for a match with no scheduledDate, so it
@@ -54,7 +61,7 @@ function groupMatchesByDay(matches: MatchWithDetails[]) {
       last.matches.push(match);
     } else {
       const day = new Date(`${key}T00:00:00.000Z`);
-      groups.push({ key, label: `${weekdayLabel(day)}, ${formatDateUTC(day)}`, matches: [match] });
+      groups.push({ key, label: `${weekdayLabel(day, locale)}, ${formatDateUTC(day)}`, matches: [match] });
     }
   }
   return groups;
@@ -105,6 +112,7 @@ export default async function MatchesPage({
 }) {
   const { show: showParam, player: playerParam, date: dateParam, status: statusParam } =
     await searchParams;
+  const { locale, t } = await getTranslator();
   const [players, generalRatingData, womensOnlyTournamentIds] = await Promise.all([
     getPlayers(),
     fetchMatchesRatingData("general"),
@@ -127,7 +135,7 @@ export default async function MatchesPage({
     ? await fetchMatchesRatingData("women")
     : generalRatingData;
   const hasFilter = Boolean(playerId || date || statusParam);
-  const dayGroups = groupMatchesByDay(matches);
+  const dayGroups = groupMatchesByDay(matches, locale);
 
   return (
     <div className="flex flex-col gap-6">
@@ -135,9 +143,9 @@ export default async function MatchesPage({
 
       <div>
         <h1 className="text-2xl font-bold tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
-          Матчі
+          {t("Матчі", "Matches")}
         </h1>
-        <p className="text-sm text-foreground/80">{countLabel(total, MATCH_FORMS)}</p>
+        <p className="text-sm text-foreground/80">{countLabel(total, MATCH_FORMS, locale)}</p>
       </div>
 
       <MatchesFilters
@@ -162,6 +170,7 @@ export default async function MatchesPage({
               const ratingData = womensOnlyTournamentIds.has(match.tournament.id) ? womenRatingData : generalRatingData;
               return (
                 <MatchSummary
+                  locale={locale}
                   key={match.id}
                   match={match}
                   preview={
@@ -184,7 +193,9 @@ export default async function MatchesPage({
         ))}
         {matches.length === 0 && (
           <p className="text-foreground/80">
-            {hasFilter ? "Немає матчів за цим фільтром." : "Ще немає жодного матчу."}
+            {hasFilter
+              ? t("Немає матчів за цим фільтром.", "No matches match this filter.")
+              : t("Ще немає жодного матчу.", "No matches yet.")}
           </p>
         )}
       </div>
@@ -193,7 +204,10 @@ export default async function MatchesPage({
         shown={matches.length}
         total={total}
         href={buildShowMoreHref(shown + MATCHES_PAGE_SIZE, playerId, date, selectedStatus)}
-        label={`Показано ${matches.length} з ${countLabel(total, MATCH_FORMS)}`}
+        label={t(
+          `Показано ${matches.length} з ${countLabel(total, MATCH_FORMS)}`,
+          `Showing ${matches.length} of ${countLabel(total, MATCH_FORMS, locale)}`,
+        )}
       />
     </div>
   );

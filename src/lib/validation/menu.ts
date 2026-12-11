@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { englishText } from "@/lib/validation/english";
+
 export const menuLayoutValues = ["LIST", "CARDS"] as const;
 
 export const MENU_LAYOUT_LABEL: Record<(typeof menuLayoutValues)[number], string> = {
@@ -13,6 +15,8 @@ export const menuSectionFormSchema = z.object({
     .union([z.literal(""), z.string().trim().max(80, "Максимум 80 символів")])
     .optional()
     .transform((value) => (value ? value : null)),
+  nameEn: englishText(60),
+  taglineEn: englishText(80),
   layout: z.enum(menuLayoutValues, { error: "Оберіть тип відображення" }),
   sortOrder: z.coerce.number().int().default(0),
 });
@@ -27,6 +31,8 @@ export const menuItemFormSchema = z.object({
     .union([z.literal(""), z.string().trim().max(200, "Максимум 200 символів")])
     .optional()
     .transform((value) => (value ? value : null)),
+  nameEn: englishText(80),
+  descriptionEn: englishText(200),
   sortOrder: z.coerce.number().int().default(0),
 });
 

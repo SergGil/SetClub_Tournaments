@@ -14,10 +14,11 @@ export async function confirmHomeGalleryPhotoAction(
   key: string,
   caption?: string,
   request?: Request,
+  captionEn?: string,
 ): Promise<{ error?: string }> {
   const session = await requireAnyDomainAdmin(request);
 
-  const parsed = confirmHomeGalleryPhotoSchema.safeParse({ key, caption });
+  const parsed = confirmHomeGalleryPhotoSchema.safeParse({ key, caption, captionEn });
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Некоректні дані" };
   }
@@ -25,7 +26,7 @@ export async function confirmHomeGalleryPhotoAction(
   let photo;
   try {
     photo = await prisma.homeGalleryPhoto.create({
-      data: { key: parsed.data.key, caption: parsed.data.caption },
+      data: { key: parsed.data.key, caption: parsed.data.caption, captionEn: parsed.data.captionEn },
     });
   } catch (error) {
     // Retried/duplicated confirm call for a key already confirmed as a row

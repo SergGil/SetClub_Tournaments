@@ -53,8 +53,21 @@ describe("mergeTennisPrices", () => {
   it("puts saved rows over the defaults and keeps defaults for missing rows", () => {
     const saved = { key: "BALL_BASKET" as const, label: "Кошик м'ячів", price: 180, unit: "1 година", description: "Опис" };
     const prices = mergeTennisPrices([saved]);
-    expect(prices.BALL_BASKET).toEqual({ label: "Кошик м'ячів", price: 180, unit: "1 година", description: "Опис" });
+    expect(prices.BALL_BASKET).toEqual({
+      label: "Кошик м'ячів",
+      price: 180,
+      unit: "1 година",
+      description: "Опис",
+      labelEn: null,
+      unitEn: "1 hour",
+      descriptionEn: null,
+    });
     expect(prices.COURT_RENTAL).toEqual(DEFAULT_TENNIS_PRICES.COURT_RENTAL);
+  });
+
+  it("keeps a saved English text over the shipped one", () => {
+    const saved = { key: "BALL_BASKET" as const, ...DEFAULT_TENNIS_PRICES.BALL_BASKET, labelEn: "Basket of balls" };
+    expect(mergeTennisPrices([saved]).BALL_BASKET.labelEn).toBe("Basket of balls");
   });
 
   it("doesn't change the shared defaults object", () => {

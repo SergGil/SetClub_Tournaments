@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { englishText } from "@/lib/validation/english";
+
 export const ALLOWED_PHOTO_CONTENT_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 
 // Generous ceiling for a phone photo - only guards against runaway uploads,
@@ -88,6 +90,8 @@ export const confirmHomeGalleryPhotoSchema = z
       .union([z.literal(""), z.string().trim().max(200, "Максимум 200 символів")])
       .optional()
       .transform((value) => (value ? value : null)),
+    // The same caption for the English homepage (/en) - optional, see englishText.
+    captionEn: englishText(200),
   })
   .refine((data) => data.key.startsWith("home-gallery/"), {
     message: "Ключ файлу некоректний",

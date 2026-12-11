@@ -1,5 +1,6 @@
-import { HOME_INTRO, HOME_TITLE } from "@/lib/home-about";
+import { homeIntro, homeTitle } from "@/lib/home-about";
 import type { HomeFaqItem } from "@/lib/home-about";
+import type { Locale } from "@/lib/i18n/locale";
 import { SITE_ALTERNATE_NAMES, SITE_DESCRIPTION, SITE_NAME, SITE_PHONE_TEL, SOCIAL_PROFILES } from "@/lib/site";
 
 /**
@@ -36,12 +37,16 @@ export function buildHomeJsonLd({
   siteUrl,
   dateModified,
   faq,
+  locale = "uk",
 }: {
   siteUrl: string;
   dateModified: Date | null;
   faq: readonly HomeFaqItem[];
+  /** The page's language: /en gets its own WebPage node (url, name, FAQ in English); Organization and WebSite stay shared. */
+  locale?: Locale;
 }) {
   const home = `${siteUrl}/`;
+  const page = locale === "en" ? `${siteUrl}/en` : home;
   const orgId = `${home}#org`;
   const websiteId = `${home}#website`;
 
@@ -72,16 +77,16 @@ export function buildHomeJsonLd({
         // Google's site name (the line above the result's title) comes from here.
         name: SITE_NAME,
         alternateName: [...SITE_ALTERNATE_NAMES, new URL(siteUrl).host],
-        inLanguage: "uk",
+        inLanguage: ["uk", "en"],
         publisher: { "@id": orgId },
       },
       {
         "@type": "FAQPage",
-        "@id": `${home}#webpage`,
-        url: home,
-        name: HOME_TITLE,
-        description: HOME_INTRO,
-        inLanguage: "uk",
+        "@id": `${page}#webpage`,
+        url: page,
+        name: homeTitle(locale),
+        description: homeIntro(locale),
+        inLanguage: locale,
         isPartOf: { "@id": websiteId },
         about: { "@id": orgId },
         author: { "@id": orgId },

@@ -3,6 +3,7 @@
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 const DEFAULT_SCROLL_STEP_PX = 280;
@@ -28,6 +29,7 @@ export function HorizontalScroller({
   /** Which edge to land on before first paint - "end" for a strip whose most relevant item (e.g. the latest month) sits at the right. */
   initialScroll?: "start" | "end";
 }) {
+  const t = useT();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(initialScroll === "start");
   const [atEnd, setAtEnd] = useState(initialScroll === "end");
@@ -94,7 +96,7 @@ export function HorizontalScroller({
           on top of the first/last card on a narrow phone. */}
       <button
         type="button"
-        aria-label="Прокрутити ліворуч"
+        aria-label={t("Прокрутити ліворуч", "Scroll left")}
         onClick={() => scrollByStep(-1)}
         disabled={atStart}
         className="absolute top-1/2 left-1 flex size-7 -translate-y-1/2 items-center justify-center rounded-full border bg-card shadow-sm transition-opacity hover:bg-muted disabled:pointer-events-none disabled:opacity-0 pointer-coarse:hidden"
@@ -103,7 +105,7 @@ export function HorizontalScroller({
       </button>
       <button
         type="button"
-        aria-label="Прокрутити праворуч"
+        aria-label={t("Прокрутити праворуч", "Scroll right")}
         onClick={() => scrollByStep(1)}
         disabled={atEnd}
         className="absolute top-1/2 right-1 flex size-7 -translate-y-1/2 items-center justify-center rounded-full border bg-card shadow-sm transition-opacity hover:bg-muted disabled:pointer-events-none disabled:opacity-0 pointer-coarse:hidden"

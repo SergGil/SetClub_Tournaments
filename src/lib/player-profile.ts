@@ -5,6 +5,9 @@ import { displayName } from "./player-display";
 import { summarizePlayerStats } from "./player-stats";
 import type { MatchPlayerRow, PlayerStats } from "./player-stats";
 
+import { tournamentName } from "@/lib/i18n/content";
+import type { Locale } from "@/lib/i18n/locale";
+
 /**
  * The player-profile page logic shared by the Tennis (/players/[id]) and Padel
  * (/padel/players/[id]) profiles: which of a player's matches are visible under
@@ -23,7 +26,7 @@ export type ProfileMatch = {
   scheduledDate: Date | null;
   createdAt: Date;
   sets: { sideAGames: number; sideBGames: number }[];
-  tournament: { id: string; name: string };
+  tournament: { id: string; name: string; nameEn?: string | null };
   players: {
     playerId: string;
     side: MatchSide;
@@ -73,6 +76,7 @@ export function buildProfileView<M extends ProfileMatch>(
   playerId: string,
   query: ProfileQuery,
   basePath: string,
+  locale: Locale = "uk",
 ) {
   const selectedResult: "win" | "loss" | undefined =
     query.result === "win" || query.result === "loss" ? query.result : undefined;
@@ -101,7 +105,9 @@ export function buildProfileView<M extends ProfileMatch>(
   // recency-first convention as the rating trend badges.
   const tournamentNameById = new Map<string, string>();
   for (const match of matches) {
-    if (!tournamentNameById.has(match.tournament.id)) tournamentNameById.set(match.tournament.id, match.tournament.name);
+    if (!tournamentNameById.has(match.tournament.id)) {
+      tournamentNameById.set(match.tournament.id, tournamentName(match.tournament, locale));
+    }
   }
   const tournaments = Array.from(tournamentNameById, ([id, name]) => ({ id, name }));
 

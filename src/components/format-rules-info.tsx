@@ -10,11 +10,43 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { useLocale, useT } from "@/lib/i18n/client";
 import type { FormatRulesKind } from "@/lib/tournament-standings";
 import type { TournamentFormat } from "@/lib/validation/tournament";
 
+function GroupsRulesEn({ isDoubles }: { isDoubles: boolean }) {
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>Tournament format: by group</DialogTitle>
+      </DialogHeader>
+      <div className="flex flex-col gap-3 text-sm">
+        <p>
+          {isDoubles ? "Pairs are" : "Players are"} split into groups — by an admin in the roster, or by the “By
+          group” randomizer (which mixes in anyone not yet placed, randomly and evenly).
+        </p>
+        <p>
+          Within a group{" "}
+          {isDoubles ? "every pair plays every other pair of that group" : "every player plays every other player"}{" "}
+          — a round robin.
+        </p>
+        <p>
+          {isDoubles ? "Pairs" : "Players"} from different groups don&apos;t meet, and their results aren&apos;t
+          compared directly — each group has its own table of matches and wins.
+        </p>
+        <p className="text-muted-foreground">
+          If an admin later adds playoff matches between the winners of different groups (for example a Final or a
+          3rd place match), the tournament gets “Final standings” with real places across the whole tournament —
+          not just within each group.
+        </p>
+      </div>
+    </>
+  );
+}
+
 function GroupsRules({ format }: { format: TournamentFormat }) {
   const isDoubles = format === "DOUBLES";
+  if (useLocale() === "en") return <GroupsRulesEn isDoubles={isDoubles} />;
   return (
     <>
       <DialogHeader>
@@ -45,6 +77,27 @@ function GroupsRules({ format }: { format: TournamentFormat }) {
 }
 
 function SeededSplitRules() {
+  if (useLocale() === "en") {
+    return (
+      <>
+        <DialogHeader>
+          <DialogTitle>Tournament format: by seeding</DialogTitle>
+        </DialogHeader>
+        <div className="flex flex-col gap-3 text-sm">
+          <p>Players are split into “seeded” and “unseeded” — an admin marks the seeds in the tournament roster.</p>
+          <p>
+            Seeded players play a round robin only among themselves (the <span className="font-medium">Gold</span>{" "}
+            table), unseeded players only among themselves (the <span className="font-medium">Silver</span> table);
+            seeded and unseeded players don&apos;t meet.
+          </p>
+          <p className="text-muted-foreground">
+            Used when the players&apos; levels differ noticeably, so that matches within each subgroup are
+            competitive rather than one-sided wins of the strong over the weak.
+          </p>
+        </div>
+      </>
+    );
+  }
   return (
     <>
       <DialogHeader>
@@ -70,6 +123,40 @@ function SeededSplitRules() {
 }
 
 function Groups12PlayoffRules() {
+  if (useLocale() === "en") {
+    return (
+      <>
+        <DialogHeader>
+          <DialogTitle>Tournament format: 4 groups of 3 + playoff</DialogTitle>
+        </DialogHeader>
+        <div className="flex flex-col gap-3 text-sm">
+          <p>
+            <span className="font-medium">Group stage.</span> 4 groups (A–D) of 3 players. Seeded and unseeded
+            players are spread across the groups randomly but evenly: with 4 seeds — 1 seed per group, with 8 seeded
+            and 4 unseeded — 2 seeded and 1 unseeded per group. Within a group everyone plays everyone.
+          </p>
+          <p>
+            <span className="font-medium">Playoff for places 1–4.</span> Quarterfinals: winner of group A vs
+            runner-up of group C, winner of group C vs runner-up of group A, winner of group B vs runner-up of group
+            D, winner of group D vs runner-up of group B. Quarterfinal winners play the semifinals, semifinal winners
+            play the final, and the semifinal losers play for 3rd place.
+          </p>
+          <p>
+            <span className="font-medium">Matches for places 5–8.</span> Quarterfinal losers play each other (the
+            consolation semifinal); the winners of those matches play for 5th place, the losers for 7th.
+          </p>
+          <p>
+            <span className="font-medium">Places 9–12.</span> The players who finished 3rd in their groups play a
+            mini round robin among themselves, which decides places 9–12.
+          </p>
+          <p className="text-muted-foreground">
+            All bracket matches are created right after the group stage and filled with players automatically as
+            soon as the matches/groups that feed them are finished.
+          </p>
+        </div>
+      </>
+    );
+  }
   return (
     <>
       <DialogHeader>
@@ -118,12 +205,13 @@ function Groups12PlayoffRules() {
  * component originally only covered GROUPS_12_PLAYOFF.
  */
 export function FormatRulesButton({ kind, format }: { kind: FormatRulesKind; format: TournamentFormat }) {
+  const t = useT();
   return (
     <Dialog>
       <DialogTrigger
         render={
           <Button variant="outline" size="sm">
-            <InfoIcon /> Правила формату
+            <InfoIcon /> {t("Правила формату", "Format rules")}
           </Button>
         }
       />

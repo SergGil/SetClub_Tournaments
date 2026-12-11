@@ -49,7 +49,16 @@ export async function getTournamentsPage(
   format?: TournamentFormat,
 ): Promise<{ tournaments: TournamentListItem[]; total: number }> {
   const where = {
-    ...(query ? { name: { contains: query, mode: "insensitive" as const } } : {}),
+    // nameEn too, so a search typed on the English version finds an
+    // English-named tournament (docs/I18N.md).
+    ...(query
+      ? {
+          OR: [
+            { name: { contains: query, mode: "insensitive" as const } },
+            { nameEn: { contains: query, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
     ...(format ? { format } : {}),
   };
   const dir = sort?.dir ?? "desc";

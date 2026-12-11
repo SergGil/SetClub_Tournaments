@@ -1,11 +1,13 @@
 import { Coffee, HardHat, Trophy } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import type { ComponentType } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import type { AdminDomain } from "@/generated/prisma/enums";
-import type { HomePanelText } from "@/lib/queries/home-panels";
+import { localizedOptionalText, localizedText } from "@/lib/i18n/content";
+import { type Locale, translator } from "@/lib/i18n/locale";
+import type { HomePanelSettings, HomePanelText } from "@/lib/queries/home-panels";
 import { HOME_PRIMARY_IMAGE } from "@/lib/structured-data";
 import { cn } from "@/lib/utils";
 
@@ -26,15 +28,25 @@ const PANELS: PanelMeta[] = [
   { key: "padel", domain: "PADEL", image: "/split/padel.jpg", icon: HardHat },
 ];
 
+function localizedPanelText(settings: HomePanelSettings, locale: Locale): HomePanelText {
+  return {
+    eyebrow: localizedOptionalText(settings.eyebrow, settings.eyebrowEn, locale),
+    title: localizedText(settings.title, settings.titleEn, locale),
+    description: localizedOptionalText(settings.description, settings.descriptionEn, locale),
+  };
+}
+
 const CTA_CLASS =
   "pointer-events-auto mt-1 rounded-full border px-5 py-2 text-xs font-semibold opacity-100 transition-all duration-300 md:translate-y-1 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100";
 
 export function TripleSplit({
   padelAuthorized,
   panelText,
+  locale = "uk",
 }: {
   padelAuthorized: boolean;
-  panelText: Record<AdminDomain, HomePanelText>;
+  panelText: Record<AdminDomain, HomePanelSettings>;
+  locale?: Locale;
 }) {
   return (
     <div className="triple-split relative flex h-[640px] min-h-[460px] flex-col md:flex-row">
@@ -42,8 +54,9 @@ export function TripleSplit({
         <SplitPanel
           key={panel.key}
           panel={panel}
-          text={panelText[panel.domain]}
+          text={localizedPanelText(panelText[panel.domain], locale)}
           padelAuthorized={padelAuthorized}
+          locale={locale}
         />
       ))}
     </div>
@@ -54,11 +67,14 @@ function SplitPanel({
   panel,
   text,
   padelAuthorized,
+  locale,
 }: {
   panel: PanelMeta;
   text: HomePanelText;
   padelAuthorized: boolean;
+  locale: Locale;
 }) {
+  const t = translator(locale);
   const Icon = panel.icon;
   const isPadel = panel.key === "padel";
   const isTennis = panel.key === "tennis";
@@ -93,8 +109,12 @@ function SplitPanel({
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/20" />
 
       {isTennis && (
-        <Link href="/tennis" aria-label="Теніс — перейти на сторінку клубу" className="absolute inset-0 z-10">
-          <span className="sr-only">Теніс</span>
+        <Link
+          href="/tennis"
+          aria-label={t("Теніс — перейти на сторінку клубу", "Tennis — go to the club page")}
+          className="absolute inset-0 z-10"
+        >
+          <span className="sr-only">{t("Теніс", "Tennis")}</span>
         </Link>
       )}
 
@@ -105,14 +125,22 @@ function SplitPanel({
           itself is now always tappable, same as its siblings; the CTA stays
           as a visible affordance below md: and a hover bonus above it. */}
       {panel.key === "coffee" && (
-        <Link href="/coffee" aria-label="Кава — перейти на сторінку кав'ярні" className="absolute inset-0 z-10">
-          <span className="sr-only">Кава</span>
+        <Link
+          href="/coffee"
+          aria-label={t("Кава — перейти на сторінку кав'ярні", "Coffee — go to the café page")}
+          className="absolute inset-0 z-10"
+        >
+          <span className="sr-only">{t("Кава", "Coffee")}</span>
         </Link>
       )}
 
       {padelClickable && (
-        <Link href="/padel" aria-label="Падел — перейти на сторінку розділу (адмін)" className="absolute inset-0 z-10">
-          <span className="sr-only">Падел</span>
+        <Link
+          href="/padel"
+          aria-label={t("Падел — перейти на сторінку розділу (адмін)", "Padel — go to the section page (admin)")}
+          className="absolute inset-0 z-10"
+        >
+          <span className="sr-only">{t("Падел", "Padel")}</span>
         </Link>
       )}
 
@@ -151,7 +179,7 @@ function SplitPanel({
             href="/coffee"
             className={cn(CTA_CLASS, "border-white/35 text-white hover:border-home-accent hover:bg-home-accent hover:text-home-accent-ink")}
           >
-            Меню кав&apos;ярні
+            {t("Меню кав'ярні", "Café menu")}
           </Link>
         )}
 
@@ -160,7 +188,7 @@ function SplitPanel({
             href="/tennis/pricing"
             className={cn(CTA_CLASS, "border-white/35 text-white hover:border-home-accent hover:bg-home-accent hover:text-home-accent-ink")}
           >
-            Забронювати корт
+            {t("Забронювати корт", "Book a court")}
           </Link>
         )}
 
@@ -169,7 +197,7 @@ function SplitPanel({
             aria-disabled="true"
             className={cn(CTA_CLASS, "cursor-not-allowed border-white/15 text-white/50 md:group-hover:opacity-70")}
           >
-            Незабаром
+            {t("Незабаром", "Soon")}
           </span>
         )}
 
@@ -178,7 +206,7 @@ function SplitPanel({
             href="/padel"
             className={cn(CTA_CLASS, "border-white/35 text-white hover:border-home-accent hover:bg-home-accent hover:text-home-accent-ink")}
           >
-            Переглянути (адмін)
+            {t("Переглянути (адмін)", "Open (admin)")}
           </Link>
         )}
       </div>

@@ -7,8 +7,11 @@ import { PullToRefresh } from "@/components/pull-to-refresh";
 import { ScrollProgressButton } from "@/components/scroll-progress-button";
 import { SectionRouteGuard } from "@/components/section-route-guard";
 import { Toaster } from "@/components/ui/sonner";
+import { I18nProvider } from "@/lib/i18n/client";
+import { ogLocale } from "@/lib/i18n/locale";
+import { getLocale } from "@/lib/i18n/server";
 import { DEFAULT_SHARE_IMAGE } from "@/lib/section-seo";
-import { getSiteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
+import { getSiteUrl, SITE_NAME, siteDescription } from "@/lib/site";
 
 import "./globals.css";
 
@@ -56,43 +59,49 @@ const wixDisplay = localFont({
 // the absolute URL a crawler/messenger actually needs.
 const siteUrl = getSiteUrl();
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: SITE_NAME,
-    template: `%s · ${SITE_NAME}`,
-  },
-  description: SITE_DESCRIPTION,
-  // <meta name="author"> on every page - the club itself publishes everything
-  // here (no per-person bylines), and AI/search engines look for an author
-  // signal. Same name as the homepage JSON-LD Organization (structured-data.ts).
-  authors: [{ name: SITE_NAME, url: `${siteUrl}/` }],
-  appleWebApp: {
-    title: SITE_NAME,
-    statusBarStyle: "default",
-  },
-  // Site-wide default - a page can still set its own more specific
-  // `openGraph` (e.g. a tournament's real standings card, a news post's own
-  // cover photo) which REPLACES this whole object rather than merging into
-  // it (Next's metadata merge is shallow per top-level key - see
-  // node_modules/next/dist/docs/.../generate-metadata.md's "Merging"
-  // section), so every such override re-states its own `images` too rather
-  // than relying on this one falling through.
-  openGraph: {
-    type: "website",
-    siteName: SITE_NAME,
-    locale: "uk_UA",
-    title: SITE_NAME,
-    description: SITE_DESCRIPTION,
-    images: [DEFAULT_SHARE_IMAGE],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: SITE_NAME,
-    description: SITE_DESCRIPTION,
-    images: [DEFAULT_SHARE_IMAGE.url],
-  },
-};
+// generateMetadata rather than a constant: the description and og:locale
+// follow the page's language (docs/I18N.md).
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const description = siteDescription(locale);
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: SITE_NAME,
+      template: `%s · ${SITE_NAME}`,
+    },
+    description,
+    // <meta name="author"> on every page - the club itself publishes everything
+    // here (no per-person bylines), and AI/search engines look for an author
+    // signal. Same name as the homepage JSON-LD Organization (structured-data.ts).
+    authors: [{ name: SITE_NAME, url: `${siteUrl}/` }],
+    appleWebApp: {
+      title: SITE_NAME,
+      statusBarStyle: "default",
+    },
+    // Site-wide default - a page can still set its own more specific
+    // `openGraph` (e.g. a tournament's real standings card, a news post's own
+    // cover photo) which REPLACES this whole object rather than merging into
+    // it (Next's metadata merge is shallow per top-level key - see
+    // node_modules/next/dist/docs/.../generate-metadata.md's "Merging"
+    // section), so every such override re-states its own `images` too rather
+    // than relying on this one falling through.
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      locale: ogLocale(locale),
+      title: SITE_NAME,
+      description,
+      images: [DEFAULT_SHARE_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: SITE_NAME,
+      description,
+      images: [DEFAULT_SHARE_IMAGE.url],
+    },
+  };
+}
 
 export const viewport: Viewport = {
   // A single static value left the status bar/PWA splash green regardless of
@@ -112,14 +121,15 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
   return (
     <html
-      lang="uk"
+      lang={locale}
       className={`${geistSans.variable} ${geistMono.variable} ${wixDisplay.variable} h-full antialiased`}
       suppressHydrationWarning
     >
@@ -136,15 +146,16 @@ export default function RootLayout({
         <Script id="theme-init" strategy="beforeInteractive">
           {`try{if(localStorage.getItem('setclub:theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}`}
         </Script>
-        <PullToRefresh />
-        <SectionRouteGuard />
-        <Nav />
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
-        <footer className="border-t py-6 text-center text-sm text-foreground">
-          {/* oxlint-disable-next-line react/purity -- Server Component: rendered once on the server, never re-rendered on the client, so a fresh Date can't make output unstable */}
-          {SITE_NAME} © {new Date().getFullYear()}
-        </footer>
-        <ScrollProgressButton />
+        <I18nProvider locale={locale}>
+          <PullToRefresh />
+          <SectionRouteGuard />
+          <Nav />
+          <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
+          <footer className="border-t py-6 text-center text-sm text-foreground">
+            {SITE_NAME} © {new Date().getFullYear()}
+          </footer>
+          <ScrollProgressButton />
+        </I18nProvider>
         <Toaster />
       </body>
     </html>

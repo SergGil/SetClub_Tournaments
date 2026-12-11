@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { EnglishField, EnglishFields, hasEnglish } from "@/components/admin/english-fields";
 import { RequiredMark } from "@/components/admin/required-mark";
 import { Button } from "@/components/ui/button";
 import {
@@ -43,6 +44,8 @@ type MenuSectionDialogProps = {
     id: string;
     name: string;
     tagline: string | null;
+    nameEn?: string | null;
+    taglineEn?: string | null;
     layout: string;
     sortOrder: number;
   };
@@ -134,6 +137,25 @@ export function MenuSectionDialog({ trigger, section }: MenuSectionDialogProps) 
               </p>
             )}
           </div>
+
+          <EnglishFields open={hasEnglish(section?.nameEn, section?.taglineEn)}>
+            <EnglishField
+              id="section-name-en"
+              name="nameEn"
+              label="Name"
+              maxLength={60}
+              defaultValue={section?.nameEn}
+              error={fieldErrors.nameEn}
+            />
+            <EnglishField
+              id="section-tagline-en"
+              name="taglineEn"
+              label="Tagline"
+              maxLength={80}
+              defaultValue={section?.taglineEn}
+              error={fieldErrors.taglineEn}
+            />
+          </EnglishFields>
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="section-layout">

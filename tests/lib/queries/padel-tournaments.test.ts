@@ -54,13 +54,25 @@ describe("getPadelTournamentsPage", () => {
     );
   });
 
-  it("filters by name when a query is given", async () => {
+  it("filters by name (Ukrainian or English) when a query is given", async () => {
     await getPadelTournamentsPage(20, "Кубок");
     expect(prismaMock.padelTournament.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { name: { contains: "Кубок", mode: "insensitive" } } }),
+      expect.objectContaining({
+        where: {
+          OR: [
+            { name: { contains: "Кубок", mode: "insensitive" } },
+            { nameEn: { contains: "Кубок", mode: "insensitive" } },
+          ],
+        },
+      }),
     );
     expect(prismaMock.padelTournament.count).toHaveBeenCalledWith({
-      where: { name: { contains: "Кубок", mode: "insensitive" } },
+      where: {
+        OR: [
+          { name: { contains: "Кубок", mode: "insensitive" } },
+          { nameEn: { contains: "Кубок", mode: "insensitive" } },
+        ],
+      },
     });
   });
 

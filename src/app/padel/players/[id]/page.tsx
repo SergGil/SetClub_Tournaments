@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import { notFound } from "next/navigation";
 
 import { MatchSummary } from "@/components/match-summary";
@@ -8,6 +8,9 @@ import { PlayerMatchHistory, PlayerProfileHeader, PlayerStatCards } from "@/comp
 import { RatingClubSection } from "@/components/player-rating-section";
 import { Card, CardContent } from "@/components/ui/card";
 import { findBestPartner } from "@/lib/best-partner";
+import { localizeAchievement } from "@/lib/i18n/achievements";
+import { localeAlternates } from "@/lib/i18n/seo";
+import { getTranslator } from "@/lib/i18n/server";
 import { getPadelPlayerStats } from "@/lib/padel-stats";
 import { loadPlayerAchievements } from "@/lib/player-achievements-data";
 import { fullDisplayName } from "@/lib/player-display";
@@ -91,9 +94,12 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const player = await getPlayerById(id);
-  if (!player) return { title: "Гравець" };
-  return { title: `${fullDisplayName(player)} — Падел`, alternates: { canonical: `/padel/players/${id}` } };
+  const [player, { locale, t }] = await Promise.all([getPlayerById(id), getTranslator()]);
+  if (!player) return { title: t("Гравець", "Player") };
+  return {
+    title: `${fullDisplayName(player)} — ${t("Падел", "Padel")}`,
+    alternates: localeAlternates(`/padel/players/${id}`, locale),
+  };
 }
 
 export default async function PadelPlayerProfilePage({
@@ -107,6 +113,7 @@ export default async function PadelPlayerProfilePage({
   const query = await searchParams;
   const player = await getPlayerById(id);
   if (!player) notFound();
+  const { locale, t } = await getTranslator();
 
   const [stats, matches, generalSection, womensOnlyTournamentIds] = await Promise.all([
     getPadelPlayerStats(id),
@@ -131,7 +138,7 @@ export default async function PadelPlayerProfilePage({
   ]);
 
   const bestPartner = findBestPartner(matches, id);
-  const view = buildProfileView(matches, id, query, `/padel/players/${id}`);
+  const view = buildProfileView(matches, id, query, `/padel/players/${id}`, locale);
   const visibleMatches = view.visibleMatches;
 
   return (
@@ -140,29 +147,38 @@ export default async function PadelPlayerProfilePage({
         player={player}
         stats={stats}
         backHref="/padel/players"
-        backLabel="← Усі гравці падела"
-        noMatchesLabel="Ще немає жодного матчу в падел"
+        backLabel={t("← Усі гравці падела", "← All padel players")}
+        noMatchesLabel={t("Ще немає жодного матчу в падел", "No padel matches yet")}
+        locale={locale}
       />
 
-      <PlayerAchievements achievements={achievements} />
+      <PlayerAchievements achievements={achievements.map((achievement) => localizeAchievement(achievement, locale))} />
 
-      <PlayerStatCards stats={stats} view={view} />
+      <PlayerStatCards stats={stats} view={view} locale={locale} />
 
-      <RatingClubSection title="Рейтинг клубу (падел)" section={generalSection} basePath="/padel/rating" />
+      <RatingClubSection
+        title={t("Рейтинг клубу (падел)", "Club rating (padel)")}
+        section={generalSection}
+        basePath="/padel/rating"
+        locale={locale}
+      />
       {/* Only rendered when the player actually has a rating in the women's pool (see
           RatingClubSection) - scoped to women-only padel tournaments. */}
       <RatingClubSection
-        title="Жіночий рейтинг клубу (падел)"
+        title={t("Жіночий рейтинг клубу (падел)", "Club women's rating (padel)")}
         section={womenSection}
         poolParam="women"
         basePath="/padel/rating"
+        locale={locale}
       />
 
       {bestPartner && (
         <Card>
           <CardContent className="flex items-center justify-between gap-3 p-4">
             <div>
-              <p className="text-sm font-medium text-muted-foreground">Найкращий партнер (парні)</p>
+              <p className="text-sm font-medium text-muted-foreground">
+                {t("Найкращий партнер (парні)", "Best partner (doubles)")}
+              </p>
               <Link
                 href={`/padel/players/${bestPartner.partnerId}`}
                 className="text-lg font-semibold hover:underline"
@@ -177,7 +193,7 @@ export default async function PadelPlayerProfilePage({
         </Card>
       )}
 
-      <PlayerMatchHistory player={player} view={view} visibleCount={visibleMatches.length}>
+      <PlayerMatchHistory player={player} view={view} visibleCount={visibleMatches.length} locale={locale}>
         {visibleMatches.map((match) => {
           // Each match's SET.club rank badge reads the pool its OWN tournament belongs to.
           const section = womensOnlyTournamentIds.has(match.tournament.id) ? womenSection : generalSection;
@@ -187,6 +203,7 @@ export default async function PadelPlayerProfilePage({
               match={match}
               sport="PADEL"
               perspectivePlayerId={id}
+              locale={locale}
               singlesRankById={section.singlesRankById}
               doublesRankById={section.doublesRankById}
             />

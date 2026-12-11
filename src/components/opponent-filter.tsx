@@ -1,8 +1,8 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { useLocalizedRouter, useRoutePathname, useT } from "@/lib/i18n/client";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -30,11 +30,12 @@ export function OpponentFilter({
   type?: "SINGLES" | "DOUBLES";
   year?: number;
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
+  const router = useLocalizedRouter();
+  const pathname = useRoutePathname();
+  const t = useT();
   const [search, setSearch] = useState("");
   const items = {
-    [ALL]: "Усі суперники",
+    [ALL]: t("Усі суперники", "All opponents"),
     ...Object.fromEntries(opponents.map((o) => [o.id, o.name])),
   };
   const normalizedSearch = search.trim().toLowerCase();
@@ -63,7 +64,7 @@ export function OpponentFilter({
         if (!open) setSearch("");
       }}
     >
-      <SelectTrigger size="lg" className="w-full sm:w-64" aria-label="Фільтр за суперником">
+      <SelectTrigger size="lg" className="w-full sm:w-64" aria-label={t("Фільтр за суперником", "Filter by opponent")}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent
@@ -72,19 +73,19 @@ export function OpponentFilter({
             autoFocus
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Пошук…"
+            placeholder={t("Пошук…", "Search…")}
             className="h-7"
           />
         }
       >
-        <SelectItem value={ALL}>Усі суперники</SelectItem>
+        <SelectItem value={ALL}>{t("Усі суперники", "All opponents")}</SelectItem>
         {filteredOpponents.map((o) => (
           <SelectItem key={o.id} value={o.id}>
             {o.name}
           </SelectItem>
         ))}
         {filteredOpponents.length === 0 && (
-          <p className="px-2 py-1.5 text-xs text-muted-foreground">Нічого не знайдено</p>
+          <p className="px-2 py-1.5 text-xs text-muted-foreground">{t("Нічого не знайдено", "Nothing found")}</p>
         )}
       </SelectContent>
     </Select>

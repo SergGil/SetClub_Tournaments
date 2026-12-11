@@ -38,6 +38,8 @@ export async function createTournamentAction(
   const parsed = tournamentFormSchema.safeParse({
     name: formData.get("name"),
     description: formData.get("description"),
+    nameEn: formData.get("nameEn"),
+    descriptionEn: formData.get("descriptionEn"),
     format: formData.get("format"),
     status: formData.get("status"),
     surface: formData.get("surface"),
@@ -70,6 +72,8 @@ export async function updateTournamentAction(
   const parsed = tournamentFormSchema.safeParse({
     name: formData.get("name"),
     description: formData.get("description"),
+    nameEn: formData.get("nameEn"),
+    descriptionEn: formData.get("descriptionEn"),
     format: formData.get("format"),
     status: formData.get("status"),
     surface: formData.get("surface"),

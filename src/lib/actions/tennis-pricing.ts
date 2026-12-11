@@ -39,7 +39,7 @@ export async function updateTennisPricingAction(_prevState: ActionState, formDat
       fieldErrors: fieldErrorsFromZod(parsed.error),
     };
   }
-  const { intro, prices } = parsed.data;
+  const { intro, introEn, prices } = parsed.data;
 
   // Read before writing, only so the audit entry can say which prices moved.
   const before = mergeTennisPrices(await prisma.tennisPrice.findMany());
@@ -50,8 +50,8 @@ export async function updateTennisPricingAction(_prevState: ActionState, formDat
     ),
     prisma.tennisPricingSettings.upsert({
       where: { id: TENNIS_PRICING_SETTINGS_ID },
-      create: { id: TENNIS_PRICING_SETTINGS_ID, intro },
-      update: { intro },
+      create: { id: TENNIS_PRICING_SETTINGS_ID, intro, introEn },
+      update: { intro, introEn },
     }),
   ]);
 

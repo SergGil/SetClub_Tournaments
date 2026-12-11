@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import { notFound } from "next/navigation";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateKyiv } from "@/lib/date-format";
+import { localizedNewsPost } from "@/lib/i18n/content";
+import { ogLocale } from "@/lib/i18n/locale";
+import { localeAlternates } from "@/lib/i18n/seo";
+import { getTranslator } from "@/lib/i18n/server";
 import { getNewsPostById } from "@/lib/queries/news";
 import { publicPhotoUrl } from "@/lib/r2";
 import { excerpt } from "@/lib/text-excerpt";
@@ -15,9 +19,10 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const post = await getNewsPostById(id);
-  if (!post) return { title: "Новина" };
-  const alternates = { canonical: `/news/${id}` };
+  const [found, { locale, t }] = await Promise.all([getNewsPostById(id), getTranslator()]);
+  if (!found) return { title: t("Новина", "News") };
+  const post = localizedNewsPost(found, locale);
+  const alternates = localeAlternates(`/news/${id}`, locale);
 
   // Only overrides the site-wide default openGraph (see layout.tsx) when
   // this post actually has a cover photo - a post without one falls through
@@ -30,7 +35,7 @@ export async function generateMetadata({
     title: post.title,
     description,
     alternates,
-    openGraph: { title: post.title, description, images: [{ url: image, alt: post.title }] },
+    openGraph: { locale: ogLocale(locale), title: post.title, description, images: [{ url: image, alt: post.title }] },
     twitter: { card: "summary_large_image", title: post.title, description, images: [image] },
   };
 }
@@ -41,13 +46,14 @@ export default async function NewsPostPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const post = await getNewsPostById(id);
-  if (!post) notFound();
+  const [found, { locale, t }] = await Promise.all([getNewsPostById(id), getTranslator()]);
+  if (!found) notFound();
+  const post = localizedNewsPost(found, locale);
 
   return (
     <div className="flex flex-col gap-6">
       <Link href="/news" className="text-sm text-foreground/80 hover:text-foreground">
-        ← Усі новини
+        {t("← Усі новини", "← All news")}
       </Link>
       <Card>
         {post.photoKey && (

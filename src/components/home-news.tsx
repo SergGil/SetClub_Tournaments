@@ -1,7 +1,9 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 
 import { formatDateKyiv } from "@/lib/date-format";
+import { translator } from "@/lib/i18n/locale";
+import type { Locale } from "@/lib/i18n/locale";
 import { excerpt } from "@/lib/text-excerpt";
 
 /** How many of the newest posts the homepage teaser shows - the rest are one click away on /news. */
@@ -21,8 +23,9 @@ export type HomeNewsPost = {
  * full list. Same dark full-bleed band as HomeStats/HomeGallery around it.
  * Hidden entirely while there are no posts, like HomeGallery with no photos.
  */
-export function HomeNews({ posts }: { posts: HomeNewsPost[] }) {
+export function HomeNews({ posts, locale = "uk" }: { posts: HomeNewsPost[]; locale?: Locale }) {
   if (posts.length === 0) return null;
+  const t = translator(locale);
 
   return (
     <section aria-labelledby="home-news-heading" className="bg-neutral-950 px-8 py-16 text-white sm:px-14">
@@ -31,7 +34,7 @@ export function HomeNews({ posts }: { posts: HomeNewsPost[] }) {
         className="mb-8 text-4xl font-extrabold"
         style={{ fontFamily: "var(--font-display)" }}
       >
-        Новини клубу
+        {t("Новини клубу", "Club news")}
       </h2>
 
       <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
@@ -75,7 +78,7 @@ export function HomeNews({ posts }: { posts: HomeNewsPost[] }) {
           href="/news"
           className="inline-flex rounded-full border border-white/35 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:border-home-accent hover:bg-home-accent hover:text-home-accent-ink"
         >
-          Усі новини
+          {t("Усі новини", "All news")}
         </Link>
       </div>
     </section>

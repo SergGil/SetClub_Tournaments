@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { TENNIS_PRICE_KEYS } from "@/lib/tennis-pricing";
 import type { TennisPriceKey } from "@/lib/tennis-pricing";
+import { englishText } from "@/lib/validation/english";
 
 /** Character limits, shared with the admin form's counters. */
 export const TENNIS_PRICING_LIMITS = {
@@ -22,10 +23,14 @@ const priceItemSchema = z.object({
     .max(TENNIS_PRICING_LIMITS.price, "Завелика ціна"),
   unit: z.string().trim().min(1, "Вкажіть, за що ціна, наприклад «1 година»").max(TENNIS_PRICING_LIMITS.unit),
   description: z.string().trim().min(1, "Вкажіть опис").max(TENNIS_PRICING_LIMITS.description),
+  labelEn: englishText(TENNIS_PRICING_LIMITS.label),
+  unitEn: englishText(TENNIS_PRICING_LIMITS.unit),
+  descriptionEn: englishText(TENNIS_PRICING_LIMITS.description),
 });
 
 export const tennisPricingFormSchema = z.object({
   intro: z.string().trim().min(1, "Вкажіть вступний текст").max(TENNIS_PRICING_LIMITS.intro),
+  introEn: englishText(TENNIS_PRICING_LIMITS.intro),
   prices: z.object({
     COURT_RENTAL: priceItemSchema,
     EQUIPMENT_RENTAL: priceItemSchema,
@@ -49,6 +54,7 @@ export function readTennisPricingForm(formData: FormData) {
   const field = (name: string) => formData.get(name) ?? undefined;
   return {
     intro: field("intro"),
+    introEn: field("introEn"),
     prices: Object.fromEntries(
       TENNIS_PRICE_KEYS.map((key) => [
         key,
@@ -57,6 +63,9 @@ export function readTennisPricingForm(formData: FormData) {
           price: field(tennisPriceFieldName(key, "price")),
           unit: field(tennisPriceFieldName(key, "unit")),
           description: field(tennisPriceFieldName(key, "description")),
+          labelEn: field(tennisPriceFieldName(key, "labelEn")),
+          unitEn: field(tennisPriceFieldName(key, "unitEn")),
+          descriptionEn: field(tennisPriceFieldName(key, "descriptionEn")),
         },
       ]),
     ),

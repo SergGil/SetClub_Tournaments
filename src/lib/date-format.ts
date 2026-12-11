@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/i18n/locale";
+
 /**
  * "DD.MM.YYYY", computed via explicit UTC fields rather than
  * `toLocaleDateString` - safe inside a component that hydrates (nested
@@ -124,13 +126,28 @@ export function formatDateTimeKyiv(date: Date): string {
  * (Europe/Kyiv) - see `formatDateKyiv`. For prose (the "Оновлено: ..." line in
  * /index.md), where "24.11.2026" reads like a form field.
  */
-const kyivLongDateFormatter = new Intl.DateTimeFormat("uk-UA", {
+const LONG_DATE_OPTIONS: Intl.DateTimeFormatOptions = {
   timeZone: "Europe/Kyiv",
   day: "numeric",
   month: "long",
   year: "numeric",
-});
+};
+const kyivLongDateFormatters: Record<Locale, Intl.DateTimeFormat> = {
+  uk: new Intl.DateTimeFormat("uk-UA", LONG_DATE_OPTIONS),
+  en: new Intl.DateTimeFormat("en-GB", LONG_DATE_OPTIONS),
+};
 
-export function formatLongDateKyiv(date: Date): string {
-  return kyivLongDateFormatter.format(date);
+/** "24 листопада 2026 р." / "24 November 2026" (English version, docs/I18N.md). */
+export function formatLongDateKyiv(date: Date, locale: Locale = "uk"): string {
+  return kyivLongDateFormatters[locale].format(date);
+}
+
+const weekdayFormatters: Record<Locale, Intl.DateTimeFormat> = {
+  uk: new Intl.DateTimeFormat("uk-UA", { weekday: "long", timeZone: "UTC" }),
+  en: new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" }),
+};
+
+/** "середа" / "Wednesday" for a date-only field stored as UTC midnight (see formatDateUTC). */
+export function formatWeekdayUTC(date: Date, locale: Locale = "uk"): string {
+  return weekdayFormatters[locale].format(date);
 }

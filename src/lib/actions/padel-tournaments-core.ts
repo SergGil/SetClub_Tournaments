@@ -30,6 +30,8 @@ export async function createPadelTournamentCore(
     data: {
       name: data.name,
       description: data.description,
+      nameEn: data.nameEn,
+      descriptionEn: data.descriptionEn,
       format: data.format,
       status: data.status,
       isWomensOnly: data.isWomensOnly,
@@ -75,6 +77,8 @@ export async function updatePadelTournamentCore(
       data: {
         name: data.name,
         description: data.description,
+        nameEn: data.nameEn,
+        descriptionEn: data.descriptionEn,
         format: data.format,
         status: data.status,
         isWomensOnly: data.isWomensOnly,

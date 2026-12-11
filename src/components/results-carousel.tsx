@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/localized-link";
 
 import { HorizontalScroller } from "@/components/horizontal-scroller";
 import { Badge } from "@/components/ui/badge";
+import { useLocale } from "@/lib/i18n/client";
 import { displayName, retiredLabel } from "@/lib/player-display";
 import type { MatchWithDetails } from "@/lib/queries/matches";
 import { cn } from "@/lib/utils";
@@ -68,6 +69,7 @@ function shortDateLabel(date: Date) {
 
 function ResultTile({ match }: { match: MatchWithDetails }) {
   const { winners, losers, sets } = winnerLoserSummary(match);
+  const locale = useLocale();
   return (
     <Link
       href={`/tournaments/${match.tournament.id}`}
@@ -107,7 +109,7 @@ function ResultTile({ match }: { match: MatchWithDetails }) {
           ))}
         </p>
         {(match.retired || match.walkover) && (
-          <Badge variant="warning">{match.walkover ? "Технічна поразка" : retiredLabel(losers)}</Badge>
+          <Badge variant="warning">{match.walkover ? (locale === "en" ? "Walkover" : "Технічна поразка") : retiredLabel(losers, locale)}</Badge>
         )}
       </div>
     </Link>

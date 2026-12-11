@@ -33,7 +33,7 @@ type UploadItem = {
 // (the dialog's own input, below) and applied to every file in it, rather
 // than per-photo - an admin uploading 10 shots from one tournament final
 // types "Фінал турніру з тенісу" once, not ten times.
-async function uploadOne(file: File, eventName: string): Promise<{ error?: string }> {
+async function uploadOne(file: File, eventName: string, eventNameEn: string): Promise<{ error?: string }> {
   const presignRes = await fetch("/api/home-gallery/presign", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -50,12 +50,16 @@ async function uploadOne(file: File, eventName: string): Promise<{ error?: strin
     return { error: "Не вдалося завантажити файл у сховище" };
   }
 
-  return confirmHomeGalleryPhotoAction(key, eventName);
+  // The English caption (for /en) only when typed - most batches don't have one.
+  return eventNameEn
+    ? confirmHomeGalleryPhotoAction(key, eventName, undefined, eventNameEn)
+    : confirmHomeGalleryPhotoAction(key, eventName);
 }
 
 export function HomeGalleryUploadDialog() {
   const [open, setOpen] = useState(false);
   const [eventName, setEventName] = useState("");
+  const [eventNameEn, setEventNameEn] = useState("");
   const [items, setItems] = useState<UploadItem[]>([]);
   const [isPending, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -93,11 +97,12 @@ export function HomeGalleryUploadDialog() {
     if (toUpload.length === 0) return;
 
     const currentEventName = eventName.trim();
+    const currentEventNameEn = eventNameEn.trim();
     startTransition(async () => {
       await Promise.all(
         toUpload.map(async (item) => {
           const compressed = await compressPhotoFile(item.file);
-          const result = await uploadOne(compressed, currentEventName);
+          const result = await uploadOne(compressed, currentEventName, currentEventNameEn);
           setItems((prev) =>
             prev.map((existing) =>
               existing.id === item.id
@@ -121,6 +126,7 @@ export function HomeGalleryUploadDialog() {
         if (next) {
           setItems([]);
           setEventName("");
+          setEventNameEn("");
           notifiedRef.current = false;
         }
       }}
@@ -146,6 +152,19 @@ export function HomeGalleryUploadDialog() {
           <p className="text-xs text-muted-foreground">
             Підпис під фото на головній — один на все фото цього завантаження.
           </p>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="home-gallery-event-name-en">Назва події англійською (необов&apos;язково, для /en)</Label>
+          <Input
+            id="home-gallery-event-name-en"
+            lang="en"
+            placeholder="For example: Tennis tournament final"
+            value={eventNameEn}
+            onChange={(e) => setEventNameEn(e.target.value)}
+            disabled={isPending}
+            maxLength={200}
+          />
         </div>
 
         <input

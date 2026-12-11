@@ -1,8 +1,8 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { useLocalizedRouter, useRoutePathname, useT } from "@/lib/i18n/client";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -31,6 +31,7 @@ function PlayerSelect({
   value: string;
   onChange: (id: string) => void;
 }) {
+  const t = useT();
   const [search, setSearch] = useState("");
   // Can't compare a player against themselves - the other select's current
   // pick disappears from this list instead of just being disabled, so there's
@@ -60,7 +61,7 @@ function PlayerSelect({
             autoFocus
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Пошук…"
+            placeholder={t("Пошук…", "Search…")}
             className="h-7"
           />
         }
@@ -74,7 +75,7 @@ function PlayerSelect({
           </SelectItem>
         ))}
         {filtered.length === 0 && (
-          <p className="px-2 py-1.5 text-xs text-muted-foreground">Нічого не знайдено</p>
+          <p className="px-2 py-1.5 text-xs text-muted-foreground">{t("Нічого не знайдено", "Nothing found")}</p>
         )}
       </SelectContent>
     </Select>
@@ -96,8 +97,9 @@ export function PlayerCompareForm({
   /** The rating pool being compared - kept in the URL when re-picking a player. */
   pool?: "general" | "women";
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
+  const router = useLocalizedRouter();
+  const pathname = useRoutePathname();
+  const tr = useT();
 
   function navigate(a: string, b: string) {
     const params = new URLSearchParams();
@@ -113,9 +115,9 @@ export function PlayerCompareForm({
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <PlayerSelect label="Гравець 1" players={players} excludeId={selectedB} value={selectedA} onChange={(id) => navigate(id, selectedB)} />
-      <span className="text-sm font-medium text-muted-foreground">проти</span>
-      <PlayerSelect label="Гравець 2" players={players} excludeId={selectedA} value={selectedB} onChange={(id) => navigate(selectedA, id)} />
+      <PlayerSelect label={tr("Гравець 1", "Player 1")} players={players} excludeId={selectedB} value={selectedA} onChange={(id) => navigate(id, selectedB)} />
+      <span className="text-sm font-medium text-muted-foreground">{tr("проти", "vs")}</span>
+      <PlayerSelect label={tr("Гравець 2", "Player 2")} players={players} excludeId={selectedA} value={selectedB} onChange={(id) => navigate(selectedA, id)} />
     </div>
   );
 }

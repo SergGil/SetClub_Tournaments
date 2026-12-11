@@ -1,41 +1,49 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 
 import { HERO_GLOW_GRADIENT } from "@/components/page-hero-glow";
-import { sectionPageMetadata, SECTION_SEO } from "@/lib/section-seo";
+import { getLocale, getTranslator } from "@/lib/i18n/server";
+import { sectionPageMetadata, sectionSeo } from "@/lib/section-seo";
 import { SITE_PHONE, SITE_PHONE_TEL } from "@/lib/site";
 
-export const metadata = sectionPageMetadata(SECTION_SEO.school);
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return sectionPageMetadata(sectionSeo("school", locale), locale);
+}
 
 const GROUPS = [
-  { name: "MIMI", age: "4-5 років", photo: "/school/mimi.jpg" },
-  { name: "MINI", age: "6-7 років", photo: "/school/mini.jpg" },
-  { name: "KIDS", age: "8-9 років", photo: "/school/kids.jpg" },
-  { name: "TEENS", age: "12-14 років", photo: "/school/teens.jpg" },
+  { name: "MIMI", age: "4-5", photo: "/school/mimi.jpg" },
+  { name: "MINI", age: "6-7", photo: "/school/mini.jpg" },
+  { name: "KIDS", age: "8-9", photo: "/school/kids.jpg" },
+  { name: "TEENS", age: "12-14", photo: "/school/teens.jpg" },
 ];
 
-export default function TennisSchoolPage() {
+export default async function TennisSchoolPage() {
+  const { t } = await getTranslator();
   return (
     <div
       className="relative left-1/2 right-1/2 -mx-[50vw] -my-8 w-screen bg-background px-6 py-16 text-foreground"
       style={{ backgroundImage: HERO_GLOW_GRADIENT.tennis, backgroundAttachment: "fixed" }}
     >
       <div className="mx-auto max-w-5xl">
-        <p className="text-xs font-medium tracking-[0.16em] text-muted-foreground uppercase">Теніс</p>
+        <p className="text-xs font-medium tracking-[0.16em] text-muted-foreground uppercase">{t("Теніс", "Tennis")}</p>
         <h1
           className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl"
           style={{ fontFamily: "var(--font-display)" }}
         >
-          Набір у школу тенісу
+          {t("Набір у школу тенісу", "Tennis school enrollment")}
         </h1>
         <p className="mt-3 max-w-xl text-foreground/70">
-          Приймаємо дітей від 4 років. Групи формуються за віком, аби кожній дитині було цікаво та
-          комфортно навчатись.
+          {t(
+            "Приймаємо дітей від 4 років. Групи формуються за віком, аби кожній дитині було цікаво та комфортно навчатись.",
+            "We take children from 4 years old. Groups are formed by age, so every child enjoys learning and feels at ease.",
+          )}
         </p>
 
         <div className="relative mx-auto mt-10 aspect-[3/4] w-full max-w-sm overflow-hidden rounded-2xl border border-border sm:max-w-md">
           <Image
             src="/school/school.jpg"
-            alt="Набір у школу тенісу SET.club"
+            alt={t("Набір у школу тенісу SET.club", "SET.club tennis school enrollment")}
             fill
             sizes="(max-width: 640px) 100vw, 448px"
             className="object-cover"
@@ -49,20 +57,24 @@ export default function TennisSchoolPage() {
               <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-muted">
                 <Image
                   src={group.photo}
-                  alt={`Група "${group.name}", ${group.age}`}
+                  alt={t(`Група "${group.name}", ${group.age} років`, `Group "${group.name}", ages ${group.age}`)}
                   fill
                   sizes="(max-width: 640px) 50vw, 25vw"
                   className="object-cover"
                 />
               </div>
-              <div className="text-sm font-semibold">Група &quot;{group.name}&quot;</div>
-              <div className="text-xs text-muted-foreground">діти {group.age}</div>
+              <div className="text-sm font-semibold">
+                {t("Група", "Group")} &quot;{group.name}&quot;
+              </div>
+              <div className="text-xs text-muted-foreground">
+                {t(`діти ${group.age} років`, `children aged ${group.age}`)}
+              </div>
             </div>
           ))}
         </div>
 
         <div className="mt-14">
-          <h2 className="text-lg font-semibold">Відео зі школи</h2>
+          <h2 className="text-lg font-semibold">{t("Відео зі школи", "Video from the school")}</h2>
           <video
             className="mx-auto mt-4 max-h-[75vh] w-auto max-w-full rounded-2xl border border-border"
             src="/school/school-enrollment.mp4"
@@ -74,7 +86,7 @@ export default function TennisSchoolPage() {
 
         <div className="mt-14 rounded-2xl border border-border px-8 py-10 text-center">
           <p className="text-lg font-medium text-foreground/90">
-            Запис у школу тенісу здійснюється за телефоном клубу:
+            {t("Запис у школу тенісу здійснюється за телефоном клубу:", "Sign up for the tennis school by phone with the club:")}
           </p>
           <a
             href={SITE_PHONE_TEL}

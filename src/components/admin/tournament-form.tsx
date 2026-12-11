@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { EnglishField, EnglishFields, hasEnglish } from "@/components/admin/english-fields";
 import { RequiredMark } from "@/components/admin/required-mark";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -45,6 +46,8 @@ type TournamentFormProps = {
     id: string;
     name: string;
     description: string | null;
+    nameEn?: string | null;
+    descriptionEn?: string | null;
     format: (typeof tournamentFormatValues)[number];
     status: (typeof tournamentStatusValues)[number];
     surface: (typeof courtSurfaceValues)[number];
@@ -112,6 +115,26 @@ export function TournamentForm({ tournament }: TournamentFormProps) {
           onChange={(e) => setDescriptionLength(e.target.value.length)}
         />
       </div>
+
+      <EnglishFields open={hasEnglish(tournament?.nameEn, tournament?.descriptionEn)}>
+        <EnglishField
+          id="nameEn"
+          name="nameEn"
+          label="Tournament name"
+          maxLength={150}
+          defaultValue={tournament?.nameEn}
+          error={fieldErrors.nameEn}
+        />
+        <EnglishField
+          id="descriptionEn"
+          name="descriptionEn"
+          label="Description"
+          maxLength={2000}
+          multiline
+          defaultValue={tournament?.descriptionEn}
+          error={fieldErrors.descriptionEn}
+        />
+      </EnglishFields>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">

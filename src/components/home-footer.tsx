@@ -1,11 +1,14 @@
 import { MapPin } from "lucide-react";
 
+import { translator } from "@/lib/i18n/locale";
+import type { Locale } from "@/lib/i18n/locale";
 import { GOOGLE_MAPS_URL, INSTAGRAM_URL, SITE_PHONE, SITE_PHONE_TEL } from "@/lib/site";
 
 const ICON_LINK_CLASS =
   "flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white/60 transition-colors hover:border-home-accent hover:bg-home-accent hover:text-home-accent-ink";
 
-export function HomeFooter() {
+export function HomeFooter({ locale = "uk" }: { locale?: Locale }) {
+  const t = translator(locale);
   return (
     <div className="relative bg-neutral-950 px-6 py-7 text-white">
       <div
@@ -25,7 +28,9 @@ export function HomeFooter() {
             <span className="size-1.5 rounded-full bg-primary" aria-hidden />
             SET.club
           </span>
-          <span className="text-sm text-white/50">Теніс · Кава · Падел — м. Південне, Одеська обл.</span>
+          <span className="text-sm text-white/50">
+            {t("Теніс · Кава · Падел — м. Південне, Одеська обл.", "Tennis · Coffee · Padel — Pivdenne, Odesa region")}
+          </span>
         </div>
 
         {/* Email is hidden entirely for now - the club doesn't have one yet;
@@ -42,7 +47,7 @@ export function HomeFooter() {
             target="_blank"
             rel="noopener noreferrer"
             className={ICON_LINK_CLASS}
-            aria-label="SET.club на Google Maps"
+            aria-label={t("SET.club на Google Maps", "SET.club on Google Maps")}
             title="Google Maps"
           >
             <MapPin className="size-4" strokeWidth={1.8} aria-hidden />

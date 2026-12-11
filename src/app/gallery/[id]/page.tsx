@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import { notFound } from "next/navigation";
 
 import { PhotoLightbox } from "@/components/photo-lightbox";
 import { deletePhotoAction, setTournamentCoverPhotoAction } from "@/lib/actions/photos";
 import { formatDateUTC } from "@/lib/date-format";
+import { tournamentName } from "@/lib/i18n/content";
+import { localeAlternates } from "@/lib/i18n/seo";
+import { getTranslator } from "@/lib/i18n/server";
 import { isDomainAdmin } from "@/lib/permissions";
 import { getPhotosByTournament } from "@/lib/queries/photos";
 import { getTournamentById } from "@/lib/queries/tournaments";
@@ -15,9 +18,12 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const tournament = await getTournamentById(id);
-  if (!tournament) return { title: "Фото" };
-  return { title: `Фото — ${tournament.name}`, alternates: { canonical: `/gallery/${id}` } };
+  const [tournament, { locale, t }] = await Promise.all([getTournamentById(id), getTranslator()]);
+  if (!tournament) return { title: t("Фото", "Photos") };
+  return {
+    title: `${t("Фото", "Photos")} — ${tournamentName(tournament, locale)}`,
+    alternates: localeAlternates(`/gallery/${id}`, locale),
+  };
 }
 
 export default async function TournamentGalleryPage({
@@ -32,17 +38,18 @@ export default async function TournamentGalleryPage({
     isDomainAdmin("TENNIS"),
   ]);
   if (!tournament) notFound();
+  const { locale, t } = await getTranslator();
 
   return (
     <div className="flex flex-col gap-6">
       <Link href="/gallery" className="text-sm text-foreground/80 hover:text-foreground">
-        ← Усі фото
+        {t("← Усі фото", "← All photos")}
       </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
-            {tournament.name}
+            {tournamentName(tournament, locale)}
           </h1>
           <p className="mt-1 text-sm text-foreground/80">
             {formatDateUTC(tournament.startDate)} – {formatDateUTC(tournament.endDate)}
@@ -52,7 +59,7 @@ export default async function TournamentGalleryPage({
           href={`/tournaments/${tournament.id}`}
           className="text-sm text-foreground/80 hover:text-foreground"
         >
-          Перейти до турніру →
+          {t("Перейти до турніру →", "Go to the tournament →")}
         </Link>
       </div>
 
@@ -64,7 +71,7 @@ export default async function TournamentGalleryPage({
           setCoverAction={setTournamentCoverPhotoAction}
         />
       ) : (
-        <p className="text-foreground/80">У цього турніру ще немає фото.</p>
+        <p className="text-foreground/80">{t("У цього турніру ще немає фото.", "This tournament has no photos yet.")}</p>
       )}
     </div>
   );

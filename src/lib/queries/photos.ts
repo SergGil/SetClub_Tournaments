@@ -23,12 +23,20 @@ export function getTournamentsWithPhotos(query?: string) {
   return prisma.tournament.findMany({
     where: {
       photos: { some: {} },
-      ...(query ? { name: { contains: query, mode: "insensitive" } } : {}),
+      ...(query
+        ? {
+            OR: [
+              { name: { contains: query, mode: "insensitive" as const } },
+              { nameEn: { contains: query, mode: "insensitive" as const } },
+            ],
+          }
+        : {}),
     },
     orderBy: { startDate: "desc" },
     select: {
       id: true,
       name: true,
+      nameEn: true,
       startDate: true,
       endDate: true,
       photos: { orderBy: [{ isCover: "desc" }, { createdAt: "desc" }], take: 1, select: { key: true } },
@@ -41,6 +49,7 @@ export type GalleryTournamentCard = {
   sport: "TENNIS" | "PADEL";
   id: string;
   name: string;
+  nameEn: string | null;
   startDate: Date;
   endDate: Date;
   coverKey: string;
@@ -67,6 +76,7 @@ export async function getTournamentsWithPhotosAcrossSports(
       sport: "TENNIS" as const,
       id: t.id,
       name: t.name,
+      nameEn: t.nameEn,
       startDate: t.startDate,
       endDate: t.endDate,
       coverKey: t.photos[0].key,
@@ -76,6 +86,7 @@ export async function getTournamentsWithPhotosAcrossSports(
       sport: "PADEL" as const,
       id: t.id,
       name: t.name,
+      nameEn: t.nameEn,
       startDate: t.startDate,
       endDate: t.endDate,
       coverKey: t.photos[0].key,

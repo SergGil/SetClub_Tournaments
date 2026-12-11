@@ -4,6 +4,7 @@ import { useActionState, useEffect } from "react";
 import { useFormStatus } from "react-dom";
 import { toast } from "sonner";
 
+import { EnglishField, EnglishFields, hasEnglish } from "@/components/admin/english-fields";
 import { RequiredMark } from "@/components/admin/required-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,7 +61,15 @@ function Field({
  * fixed positions (docs/TENNIS_PRICING.md). One save for everything - prices
  * usually change together, and a half-saved price list is worse than none.
  */
-export function TennisPricingForm({ intro, prices }: { intro: string; prices: TennisPrices }) {
+export function TennisPricingForm({
+  intro,
+  introEn,
+  prices,
+}: {
+  intro: string;
+  introEn?: string | null;
+  prices: TennisPrices;
+}) {
   const [state, formAction] = useActionState(updateTennisPricingAction, initialState);
   const fieldErrors = state.fieldErrors ?? {};
 
@@ -91,10 +100,22 @@ export function TennisPricingForm({ intro, prices }: { intro: string; prices: Te
         )}
       </Field>
 
+      <EnglishFields open={hasEnglish(introEn)}>
+        <EnglishField
+          id="tennis-pricing-intro-en"
+          name="introEn"
+          label="Intro"
+          maxLength={TENNIS_PRICING_LIMITS.intro}
+          multiline
+          defaultValue={introEn}
+          error={fieldErrors.introEn}
+        />
+      </EnglishFields>
+
       <div className="grid gap-4 md:grid-cols-2">
-        {tennisPriceList(prices).map(({ key, label, price, unit, description }) => {
+        {tennisPriceList(prices).map(({ key, label, price, unit, description, labelEn, unitEn, descriptionEn }) => {
           const idPrefix = `tennis-price-${key.toLowerCase()}`;
-          const error = (field: "label" | "price" | "unit" | "description") =>
+          const error = (field: "label" | "price" | "unit" | "description" | "labelEn" | "unitEn" | "descriptionEn") =>
             fieldErrors[tennisPriceFieldName(key, field)];
           return (
             <fieldset key={key} className="flex flex-col gap-3 rounded-lg border p-4">
@@ -151,6 +172,33 @@ export function TennisPricingForm({ intro, prices }: { intro: string; prices: Te
                   />
                 )}
               </Field>
+              <EnglishFields open={hasEnglish(labelEn, unitEn, descriptionEn)}>
+                <EnglishField
+                  id={`${idPrefix}-label-en`}
+                  name={tennisPriceFieldName(key, "labelEn")}
+                  label="Name"
+                  maxLength={TENNIS_PRICING_LIMITS.label}
+                  defaultValue={labelEn}
+                  error={error("labelEn")}
+                />
+                <EnglishField
+                  id={`${idPrefix}-unit-en`}
+                  name={tennisPriceFieldName(key, "unitEn")}
+                  label="Caption under the price (e.g. “1 hour”)"
+                  maxLength={TENNIS_PRICING_LIMITS.unit}
+                  defaultValue={unitEn}
+                  error={error("unitEn")}
+                />
+                <EnglishField
+                  id={`${idPrefix}-description-en`}
+                  name={tennisPriceFieldName(key, "descriptionEn")}
+                  label="Description"
+                  maxLength={TENNIS_PRICING_LIMITS.description}
+                  multiline
+                  defaultValue={descriptionEn}
+                  error={error("descriptionEn")}
+                />
+              </EnglishFields>
             </fieldset>
           );
         })}

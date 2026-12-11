@@ -1,6 +1,6 @@
 import { PencilIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import { notFound } from "next/navigation";
 
 import { PhotoUploadDialog } from "@/components/admin/photo-upload-dialog";
@@ -14,6 +14,10 @@ import { TournamentTiesSection } from "@/components/tournament-ties-section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDateUTC } from "@/lib/date-format";
+import { localizedOptionalText, tournamentName } from "@/lib/i18n/content";
+import { ogLocale } from "@/lib/i18n/locale";
+import { localeAlternates } from "@/lib/i18n/seo";
+import { getTranslator } from "@/lib/i18n/server";
 import { hasFinalMatch, isPlayoffRound } from "@/lib/playoff-rounds";
 import { isDomainAdmin } from "@/lib/permissions";
 import { countLabel, MATCH_FORMS, PARTICIPANT_FORMS } from "@/lib/pluralize";
@@ -31,11 +35,11 @@ import { shareCardPath } from "@/lib/share/card-path";
 import { getTournamentStandingsRows } from "@/lib/tournament-standings";
 import { getTeamTieStandings } from "@/lib/tournament-ties";
 import {
-  COURT_SURFACE_LABEL,
   COURT_SURFACE_VARIANT,
-  TOURNAMENT_FORMAT_LABEL,
-  TOURNAMENT_STATUS_LABEL,
+  courtSurfaceLabel,
   TOURNAMENT_STATUS_VARIANT,
+  tournamentFormatLabel,
+  tournamentStatusLabel,
 } from "@/lib/validation/tournament";
 
 export async function generateMetadata({
@@ -44,8 +48,8 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const tournament = await getTournamentById(id);
-  if (!tournament) return { title: "Турнір" };
+  const [tournament, { locale, t }] = await Promise.all([getTournamentById(id), getTranslator()]);
+  if (!tournament) return { title: t("Турнір", "Tournament") };
 
   // Same card the "Поділитися" button on this page generates (see
   // TournamentStandingsSection) - reused here so a plain link to this page
@@ -53,18 +57,22 @@ export async function generateMetadata({
   // real standings-card preview instead of the site-wide default. 404s
   // itself (no image shown, not a broken page) until the tournament has at
   // least one decided placement - see /api/share/tournament/[id]/route.tsx.
-  const description = tournament.description || `Результати та турнірна таблиця — ${tournament.name}`;
+  const name = tournamentName(tournament, locale);
+  const description =
+    localizedOptionalText(tournament.description, tournament.descriptionEn, locale) ||
+    t(`Результати та турнірна таблиця — ${name}`, `Results and standings — ${name}`);
   const image = shareCardPath({ kind: "tournament", id });
   return {
-    title: tournament.name,
+    title: name,
     description,
-    alternates: { canonical: `/tournaments/${id}` },
+    alternates: localeAlternates(`/tournaments/${id}`, locale),
     openGraph: {
-      title: tournament.name,
+      locale: ogLocale(locale),
+      title: name,
       description,
-      images: [{ url: image, width: 1200, height: 630, alt: tournament.name }],
+      images: [{ url: image, width: 1200, height: 630, alt: name }],
     },
-    twitter: { card: "summary_large_image", title: tournament.name, description, images: [image] },
+    twitter: { card: "summary_large_image", title: name, description, images: [image] },
   };
 }
 
@@ -76,6 +84,9 @@ export default async function TournamentDetailPage({
   const { id } = await params;
   const tournament = await getTournamentById(id);
   if (!tournament) notFound();
+  const { locale, t } = await getTranslator();
+  const name = tournamentName(tournament, locale);
+  const description = localizedOptionalText(tournament.description, tournament.descriptionEn, locale);
 
   // A women-only tournament's own participants may only ever have a rating
   // in the women's pool (see docs/RATING.md) - querying the general pool here
@@ -120,36 +131,36 @@ export default async function TournamentDetailPage({
     <div className="flex flex-col gap-8">
       <ScrollToTopOnMount resetKey={id} />
       <Link href="/tournaments" className="text-sm text-foreground/80 hover:text-foreground">
-        ← Усі турніри
+        {t("← Усі турніри", "← All tournaments")}
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
-              {tournament.name}
+              {name}
             </h1>
-            {tournament.isWomensOnly && <Badge variant="accent">Жіночий</Badge>}
+            {tournament.isWomensOnly && <Badge variant="accent">{t("Жіночий", "Women's")}</Badge>}
             <Badge variant={TOURNAMENT_STATUS_VARIANT[tournament.status]}>
-              {TOURNAMENT_STATUS_LABEL[tournament.status]}
+              {tournamentStatusLabel(tournament.status, locale)}
             </Badge>
             <Badge variant={COURT_SURFACE_VARIANT[tournament.surface]}>
-              {COURT_SURFACE_LABEL[tournament.surface]}
+              {courtSurfaceLabel(tournament.surface, locale)}
             </Badge>
             {standings.formatRulesKind && (
               <FormatRulesButton kind={standings.formatRulesKind} format={tournament.format} />
             )}
           </div>
           <p className="mt-1 text-sm text-foreground/80">
-            {TOURNAMENT_FORMAT_LABEL[tournament.format]} · {formatDateUTC(new Date(tournament.startDate))} –{" "}
+            {tournamentFormatLabel(tournament.format, locale)} · {formatDateUTC(new Date(tournament.startDate))} –{" "}
             {formatDateUTC(new Date(tournament.endDate))}
           </p>
-          {tournament.description && <p className="mt-3 max-w-xl text-sm">{tournament.description}</p>}
+          {description && <p className="mt-3 max-w-xl text-sm">{description}</p>}
         </div>
         {isAdmin && (
           <div className="flex flex-wrap gap-2">
             <PhotoUploadDialog tournamentId={tournament.id} />
             <Button variant="outline" render={<Link href={`/admin/tournaments/${tournament.id}`} />}>
-              <PencilIcon /> Керувати
+              <PencilIcon /> {t("Керувати", "Manage")}
             </Button>
           </div>
         )}
@@ -164,39 +175,45 @@ export default async function TournamentDetailPage({
           ties={teamTieStandings.ties}
           standingsRows={teamTieStandings.rows}
           roundRobinDone={teamTieStandings.roundRobinDone}
+          locale={locale}
         />
       )}
 
       <div>
         <h2 className="mb-3 text-lg font-semibold">
-          {countLabel(tournament.participants.length, PARTICIPANT_FORMS)}
+          {countLabel(tournament.participants.length, PARTICIPANT_FORMS, locale)}
         </h2>
         <TournamentStandingsSection
           standings={standings}
           showWinner={tournament.status === "COMPLETED"}
           hasPlayoffFinal={tournamentHasFinal}
           tournamentId={tournament.id}
-          tournamentName={tournament.name}
+          tournamentName={name}
+          locale={locale}
           emptyMessage={
-            tournament.format === "DOUBLES" ? "Пар ще не сформовано." : "Учасників ще не додано."
+            tournament.format === "DOUBLES"
+              ? t("Пар ще не сформовано.", "No pairs formed yet.")
+              : t("Учасників ще не додано.", "No participants added yet.")
           }
         />
       </div>
 
       <TournamentPlayoffs
         matches={matches}
+        locale={locale}
         singlesRankById={singlesRankById}
         doublesRankById={doublesRankById}
       />
 
       <div>
-        <h2 className="mb-3 text-lg font-semibold">{countLabel(groupStageMatches.length, MATCH_FORMS)}</h2>
+        <h2 className="mb-3 text-lg font-semibold">{countLabel(groupStageMatches.length, MATCH_FORMS, locale)}</h2>
         <div className="flex flex-col gap-2">
           {groupStageMatches.map((match) => (
             <MatchSummary
               key={match.id}
               match={match}
               showTournament={false}
+              locale={locale}
               preview={
                 match.status === "SCHEDULED"
                   ? buildMatchPreview(
@@ -213,12 +230,12 @@ export default async function TournamentDetailPage({
             />
           ))}
           {groupStageMatches.length === 0 && (
-            <p className="text-sm text-foreground/80">Матчів ще не заплановано.</p>
+            <p className="text-sm text-foreground/80">{t("Матчів ще не заплановано.", "No matches scheduled yet.")}</p>
           )}
         </div>
       </div>
 
-      <TournamentGallery tournamentId={tournament.id} canManage={isAdmin} />
+      <TournamentGallery tournamentId={tournament.id} canManage={isAdmin} locale={locale} />
     </div>
   );
 }

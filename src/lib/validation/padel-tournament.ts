@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { englishText } from "@/lib/validation/english";
 import { tournamentFormatValues, tournamentStatusValues } from "@/lib/validation/tournament";
 
 export type { TournamentFormat, TournamentStatus } from "@/lib/validation/tournament";
@@ -14,6 +15,8 @@ export const padelTournamentFormSchema = z
       .union([z.literal(""), z.string().trim().max(2000)])
       .optional()
       .transform((value) => value || null),
+    nameEn: englishText(150),
+    descriptionEn: englishText(2000),
     format: z.enum(tournamentFormatValues),
     status: z.enum(tournamentStatusValues),
     // Same coercion as tournamentFormSchema.isWomensOnly (boolean from the mobile JSON body,

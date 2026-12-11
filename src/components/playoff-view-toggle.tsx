@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 /**
@@ -13,6 +14,7 @@ import { cn } from "@/lib/utils";
  * (зміна URL), тут перемикання суто локальне, без переходу.
  */
 export function PlayoffViewToggle({ list, bracket }: { list: ReactNode; bracket: ReactNode | null }) {
+  const t = useT();
   const [view, setView] = useState<"list" | "bracket">("list");
 
   if (!bracket) return <>{list}</>;
@@ -29,7 +31,7 @@ export function PlayoffViewToggle({ list, bracket }: { list: ReactNode; bracket:
             view === "list" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
           )}
         >
-          Список
+          {t("Список", "List")}
         </button>
         <button
           type="button"
@@ -40,7 +42,7 @@ export function PlayoffViewToggle({ list, bracket }: { list: ReactNode; bracket:
             view === "bracket" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
           )}
         >
-          Сітка
+          {t("Сітка", "Bracket")}
         </button>
       </div>
       {view === "list" ? list : bracket}

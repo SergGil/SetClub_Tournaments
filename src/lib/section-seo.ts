@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 
+import { localizePath, ogLocale } from "@/lib/i18n/locale";
+import type { Locale } from "@/lib/i18n/locale";
+import { localeAlternates } from "@/lib/i18n/seo";
 import { SITE_NAME, SITE_PHONE } from "@/lib/site";
 import { TENNIS_COACHES } from "@/lib/tennis-coaches";
-import { DEFAULT_TENNIS_PRICES, shortPrice } from "@/lib/tennis-pricing";
+import { DEFAULT_TENNIS_PRICES, localizedPriceItem, shortPrice } from "@/lib/tennis-pricing";
 import type { TennisPrices } from "@/lib/tennis-pricing";
 
 export type SectionSeo = {
@@ -20,7 +23,14 @@ export type SectionSeo = {
  * labels: "ґрунтового корту" is the search phrase, and the four positions are
  * fixed anyway. shortPrice writes "/год" only for an hourly unit.
  */
-export function pricingSeoDescription(prices: TennisPrices): string {
+export function pricingSeoDescription(prices: TennisPrices, locale: Locale = "uk"): string {
+  if (locale === "en") {
+    const price = (key: keyof TennisPrices) => shortPrice(localizedPriceItem(prices[key], locale), locale);
+    return (
+      `Clay court rental — ${price("COURT_RENTAL")}, equipment rental — ${price("EQUIPMENT_RENTAL")}, ` +
+      `ball basket — ${price("BALL_BASKET")}, ball machine — ${price("BALL_MACHINE")}. Booking: ${SITE_PHONE}.`
+    );
+  }
   return (
     `Оренда ґрунтового корту — ${shortPrice(prices.COURT_RENTAL)}, ` +
     `прокат інвентаря — ${shortPrice(prices.EQUIPMENT_RENTAL)}, ` +
@@ -84,6 +94,60 @@ export const SECTION_SEO = {
   },
 } satisfies Record<string, SectionSeo>;
 
+export type SectionKey = keyof typeof SECTION_SEO;
+
+/**
+ * SECTION_SEO for the English version (docs/I18N.md): the same pages, worded
+ * the way a visitor searches in English ("tennis court rental Pivdenne"),
+ * within the same length limits (tests/lib/section-seo.test.ts).
+ */
+export const SECTION_SEO_EN = {
+  tennis: {
+    path: "/tennis",
+    title: "Tennis club in Pivdenne: courts, tournaments, rating",
+    description:
+      `${SITE_NAME} tennis club in Pivdenne, Odesa region: clay courts, singles, doubles and mixed tournaments, ` +
+      "player ratings, match results and club news.",
+  },
+  pricing: {
+    path: "/tennis/pricing",
+    title: "Tennis court rental in Pivdenne — prices",
+    description: pricingSeoDescription(DEFAULT_TENNIS_PRICES, "en"),
+  },
+  school: {
+    path: "/tennis/school",
+    title: "Tennis school for kids in Pivdenne",
+    description:
+      `The ${SITE_NAME} tennis school in Pivdenne takes children from 4 years old. Groups are formed by age; ` +
+      `sign up by phone ${SITE_PHONE}.`,
+  },
+  coaches: {
+    path: "/tennis/coaches",
+    title: "Tennis coaches in Pivdenne",
+    description:
+      `${SITE_NAME} coaches: ${TENNIS_COACHES.map((coach) => coach.nameEn).join(", ")}. ` +
+      `Sessions for players of any level, sign up by phone ${SITE_PHONE}.`,
+  },
+  tournaments: {
+    path: "/tournaments",
+    title: "Tennis tournaments in Pivdenne: results",
+    description:
+      `${SITE_NAME} tennis tournaments in Pivdenne: singles, doubles and mixed formats, draws, ` +
+      "match scores and final placings of every tournament.",
+  },
+  coffee: {
+    path: "/coffee",
+    title: "Café in Pivdenne: coffee, tea and a matcha menu",
+    description:
+      `The ${SITE_NAME} tennis club café in Pivdenne: coffee, tea, signature drinks and a big ` +
+      "matcha menu. Current menu with prices.",
+  },
+} satisfies Record<SectionKey, SectionSeo>;
+
+export function sectionSeo(key: SectionKey, locale: Locale): SectionSeo {
+  return (locale === "en" ? SECTION_SEO_EN : SECTION_SEO)[key];
+}
+
 /** The site-wide share image (src/app/api/share/default) - also the root layout's default. */
 export const DEFAULT_SHARE_IMAGE = { url: "/api/share/default", width: 1200, height: 630, alt: SITE_NAME };
 
@@ -93,17 +157,18 @@ export const DEFAULT_SHARE_IMAGE = { url: "/api/share/default", width: 1200, hei
  * Next merges metadata shallowly per top-level key, so setting any of it here
  * would otherwise drop the layout's site name, locale and image.
  */
-export function sectionPageMetadata({ path, title, description }: SectionSeo): Metadata {
+export function sectionPageMetadata({ path, title, description }: SectionSeo, locale: Locale = "uk"): Metadata {
   const fullTitle = `${title} · ${SITE_NAME}`;
+  const alternates = localeAlternates(path, locale);
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates,
     openGraph: {
       type: "website",
       siteName: SITE_NAME,
-      locale: "uk_UA",
-      url: path,
+      locale: ogLocale(locale),
+      url: localizePath(path, locale),
       title: fullTitle,
       description,
       images: [DEFAULT_SHARE_IMAGE],

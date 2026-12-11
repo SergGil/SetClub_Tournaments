@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { signIn } from "@/lib/auth";
+import type { Locale } from "@/lib/i18n/locale";
 import { safeCallbackPath } from "@/lib/safe-redirect";
 
 /**
@@ -12,7 +13,7 @@ import { safeCallbackPath } from "@/lib/safe-redirect";
  * індексування"). A form field comes from the browser, so it goes through
  * safeCallbackPath, just like /login's query string.
  */
-export function SignInButton({ callbackUrl }: { callbackUrl?: string }) {
+export function SignInButton({ callbackUrl, locale = "uk" }: { callbackUrl?: string; locale?: Locale }) {
   return (
     <form
       action={async (formData: FormData) => {
@@ -22,7 +23,7 @@ export function SignInButton({ callbackUrl }: { callbackUrl?: string }) {
       }}
     >
       <input type="hidden" name="callbackUrl" value={callbackUrl ?? "/"} />
-      <Button type="submit">Увійти через Google</Button>
+      <Button type="submit">{locale === "en" ? "Sign in with Google" : "Увійти через Google"}</Button>
     </form>
   );
 }

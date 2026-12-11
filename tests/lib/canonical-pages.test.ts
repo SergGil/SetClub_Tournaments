@@ -45,13 +45,15 @@ describe("canonical URL on every public page", () => {
     expect(pages.length).toBeGreaterThan(20);
   });
 
+  // localeAlternates (src/lib/i18n/seo.ts) sets the canonical for the page's
+  // own language plus the uk / en / x-default hreflang set (docs/I18N.md).
   it.each(pages)("$route", ({ route, source }) => {
-    const sectionKey = source.match(/sectionPageMetadata\(\{?\s*(?:\.\.\.)?SECTION_SEO\.(\w+)/)?.[1];
+    const sectionKey = source.match(/sectionPageMetadata\(\s*\{?\s*(?:\.\.\.)?sectionSeo\("(\w+)"/)?.[1];
     if (sectionKey) {
       expect(SECTION_SEO[sectionKey as keyof typeof SECTION_SEO].path).toBe(route);
       return;
     }
     const quote = route.includes("${") ? "`" : '"';
-    expect(source).toContain(`canonical: ${quote}${route}${quote}`);
+    expect(source).toContain(`localeAlternates(${quote}${route}${quote}, locale)`);
   });
 });

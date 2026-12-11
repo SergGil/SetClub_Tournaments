@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { EnglishField, EnglishFields, hasEnglish } from "@/components/admin/english-fields";
 import { MenuPhotoField } from "@/components/admin/menu-photo-field";
 import { RequiredMark } from "@/components/admin/required-mark";
 import { Button } from "@/components/ui/button";
@@ -48,6 +49,8 @@ type MenuItemDialogProps = {
     name: string;
     price: number;
     description: string | null;
+    nameEn?: string | null;
+    descriptionEn?: string | null;
     sortOrder: number;
     photoUrl?: string | null;
   };
@@ -181,6 +184,26 @@ export function MenuItemDialog({ trigger, sections, defaultSectionId, item }: Me
               </p>
             )}
           </div>
+
+          <EnglishFields open={hasEnglish(item?.nameEn, item?.descriptionEn)}>
+            <EnglishField
+              id="item-name-en"
+              name="nameEn"
+              label="Name"
+              maxLength={80}
+              defaultValue={item?.nameEn}
+              error={fieldErrors.nameEn}
+            />
+            <EnglishField
+              id="item-description-en"
+              name="descriptionEn"
+              label="Description"
+              maxLength={200}
+              multiline
+              defaultValue={item?.descriptionEn}
+              error={fieldErrors.descriptionEn}
+            />
+          </EnglishFields>
 
           <MenuPhotoField initialPhotoUrl={item?.photoUrl} />
 

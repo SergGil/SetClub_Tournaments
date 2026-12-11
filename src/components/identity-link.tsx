@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useRoutePathname } from "@/lib/i18n/client";
+import Link from "@/components/localized-link";
 
 /**
  * The signed-in member's avatar/name in the header: links to their own profile - the Padel
@@ -16,7 +16,7 @@ export function IdentityLink({
   player: { id: string } | null;
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
+  const pathname = useRoutePathname();
   if (!player) {
     return <div className="flex items-center gap-2">{children}</div>;
   }

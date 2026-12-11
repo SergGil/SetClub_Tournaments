@@ -1,10 +1,11 @@
-import Link from "next/link";
+import Link from "@/components/localized-link";
 
 import { RankTrendArrow } from "@/components/rank-trend-arrow";
 import { RatingHistoryChart } from "@/components/rating-history-chart";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { pluralizeUk, POINT_FORMS } from "@/lib/pluralize";
+import { type Locale, translator } from "@/lib/i18n/locale";
+import { pluralize, POINT_FORMS } from "@/lib/pluralize";
 import type { RatingCardData } from "@/lib/rating/player-rating-cards";
 import type { RatingHistoryPoint } from "@/lib/rating/ratings-data";
 
@@ -26,12 +27,15 @@ export function RatingClubSection({
   section,
   poolParam,
   basePath = "/rating",
+  locale = "uk",
 }: {
   title: string;
   section: PlayerRatingBlock;
   poolParam?: "women";
   basePath?: string;
+  locale?: Locale;
 }) {
+  const t = translator(locale);
   const { singlesCard, doublesCard, singlesHistory, doublesHistory } = section;
   if (!singlesCard && !doublesCard) return null;
   return (
@@ -41,24 +45,26 @@ export function RatingClubSection({
         {singlesCard && (
           <RatingCard
             format="singles"
-            label="Одиночний"
+            label={t("Одиночний рейтинг", "Singles rating")}
             badgeVariant="accent"
             badgeLabel="Glicko-2"
             history={singlesHistory}
             poolParam={poolParam}
             basePath={basePath}
+            locale={locale}
             {...singlesCard}
           />
         )}
         {doublesCard && (
           <RatingCard
             format="doubles"
-            label="Парний"
+            label={t("Парний рейтинг", "Doubles rating")}
             badgeVariant="teal"
             badgeLabel="OpenSkill"
             history={doublesHistory}
             poolParam={poolParam}
             basePath={basePath}
+            locale={locale}
             {...doublesCard}
           />
         )}
@@ -82,6 +88,7 @@ function RatingCard({
   history,
   poolParam,
   basePath,
+  locale,
 }: {
   format: "singles" | "doubles";
   label: string;
@@ -91,7 +98,9 @@ function RatingCard({
   /** "women" links through to /rating pre-filtered to the women's pool - see docs/RATING.md. */
   poolParam?: "women";
   basePath: string;
+  locale: Locale;
 } & RatingCardData) {
+  const t = translator(locale);
   const ratingHref = poolParam
     ? `${basePath}?format=${format}&pool=${poolParam}`
     : `${basePath}?format=${format}`;
@@ -99,7 +108,7 @@ function RatingCard({
     <Card>
       <CardContent className="flex flex-col gap-3 p-4">
         <Link href={ratingHref} className="flex flex-col gap-3 transition hover:opacity-90">
-          <p className="text-sm font-medium text-muted-foreground">{label} рейтинг</p>
+          <p className="text-sm font-medium text-muted-foreground">{label}</p>
 
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -108,10 +117,10 @@ function RatingCard({
                 <span className="ml-1 text-sm font-normal text-muted-foreground">±{spread}</span>
               </p>
               {isProvisional ? (
-                <p className="text-sm text-muted-foreground">Рейтинг ще формується</p>
+                <p className="text-sm text-muted-foreground">{t("Рейтинг ще формується", "Rating still settling")}</p>
               ) : (
                 <p className="text-sm tabular-nums text-muted-foreground">
-                  <span className="font-medium text-foreground"># {rank}</span> з {total} гравців
+                  <span className="font-medium text-foreground"># {rank}</span> {t(`з ${total} гравців`, `of ${total} players`)}
                   <RankTrendArrow delta={rankDelta} />
                 </p>
               )}
@@ -125,12 +134,12 @@ function RatingCard({
                 <p className="text-lg font-semibold tabular-nums">
                   {setClub.points}
                   <span className="ml-1 text-xs font-normal text-muted-foreground">
-                    {pluralizeUk(setClub.points, POINT_FORMS)}
+                    {pluralize(setClub.points, POINT_FORMS, locale)}
                   </span>
                 </p>
                 <p className="text-sm tabular-nums text-muted-foreground">
-                  <span className="font-medium text-foreground"># {setClub.rank}</span> з {setClub.total}{" "}
-                  гравців
+                  <span className="font-medium text-foreground"># {setClub.rank}</span>{" "}
+                  {t(`з ${setClub.total} гравців`, `of ${setClub.total} players`)}
                   <RankTrendArrow delta={setClub.rankDelta} />
                 </p>
               </div>
@@ -141,7 +150,7 @@ function RatingCard({
 
         {history.length >= 2 && (
           <div className="border-t pt-3">
-            <p className="mb-1.5 text-xs font-medium text-muted-foreground">Рейтинг у часі</p>
+            <p className="mb-1.5 text-xs font-medium text-muted-foreground">{t("Рейтинг у часі", "Rating over time")}</p>
             <RatingHistoryChart points={history} />
           </div>
         )}

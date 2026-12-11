@@ -39,6 +39,8 @@ export async function createNewsPostAction(
   const parsed = newsPostFormSchema.safeParse({
     title: formData.get("title"),
     body: formData.get("body"),
+    titleEn: formData.get("titleEn"),
+    bodyEn: formData.get("bodyEn"),
   });
   if (!parsed.success) {
     return {
@@ -67,6 +69,8 @@ export async function updateNewsPostAction(
   const parsed = newsPostFormSchema.safeParse({
     title: formData.get("title"),
     body: formData.get("body"),
+    titleEn: formData.get("titleEn"),
+    bodyEn: formData.get("bodyEn"),
   });
   if (!parsed.success) {
     return {

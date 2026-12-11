@@ -1,5 +1,7 @@
 import { TrophyIcon } from "lucide-react";
 
+import { translateLabel } from "@/lib/i18n/data-labels";
+import type { Locale } from "@/lib/i18n/locale";
 import type { BracketNode, BracketTree } from "@/lib/playoff-bracket-tree";
 import { displayName } from "@/lib/player-display";
 import type { MatchWithDetails } from "@/lib/queries/matches";
@@ -29,15 +31,15 @@ function sideNames(match: MatchWithDetails, side: "A" | "B"): string {
   return players.map((p) => displayName(p.player)).join(" / ");
 }
 
-function sideScore(match: MatchWithDetails, side: "A" | "B"): string {
+function sideScore(match: MatchWithDetails, side: "A" | "B", locale: Locale): string {
   // "тех." marks the side that lost by technical default (walkover) - the
   // opponent won a real, awarded match, not a "тех." result of their own.
-  if (match.walkover) return side === match.winnerSide ? "" : "тех.";
+  if (match.walkover) return side === match.winnerSide ? "" : locale === "en" ? "w/o" : "тех.";
   if (match.sets.length === 0) return "";
   return match.sets.map((s) => (side === "A" ? s.sideAGames : s.sideBGames)).join(" ");
 }
 
-function MatchBox({ match }: { match: MatchWithDetails }) {
+function MatchBox({ match, locale }: { match: MatchWithDetails; locale: Locale }) {
   const winnerSide = match.winnerSide;
   return (
     <div
@@ -56,7 +58,7 @@ function MatchBox({ match }: { match: MatchWithDetails }) {
           <span className="min-w-0 truncate" title={sideNames(match, side)}>
             {sideNames(match, side)}
           </span>
-          <span className="shrink-0 tabular-nums text-muted-foreground">{sideScore(match, side)}</span>
+          <span className="shrink-0 tabular-nums text-muted-foreground">{sideScore(match, side, locale)}</span>
         </div>
       ))}
     </div>
@@ -71,7 +73,7 @@ function MatchBox({ match }: { match: MatchWithDetails }) {
  * centered on its resolved children) instead of hardcoded pixels, so it
  * works for whatever size bracket a real tournament actually has.
  */
-export function TournamentBracket({ tree }: { tree: BracketTree }) {
+export function TournamentBracket({ tree, locale = "uk" }: { tree: BracketTree; locale?: Locale }) {
   const yById = new Map<string, number>();
   const shallow = tree.columns[0];
   shallow.nodes.forEach((node, i) => {
@@ -131,7 +133,7 @@ export function TournamentBracket({ tree }: { tree: BracketTree }) {
             className="absolute top-0 text-[0.65rem] font-semibold tracking-wide text-muted-foreground uppercase"
             style={{ left: ci * (BOX_WIDTH + COL_GAP), width: BOX_WIDTH }}
           >
-            {col.round}
+            {translateLabel(col.round, locale)}
           </p>
         ))}
 
@@ -171,7 +173,7 @@ export function TournamentBracket({ tree }: { tree: BracketTree }) {
                   width: BOX_WIDTH,
                 }}
               >
-                <MatchBox match={node.match} />
+                <MatchBox match={node.match} locale={locale} />
               </div>
             ))}
           </div>
@@ -187,9 +189,9 @@ export function TournamentBracket({ tree }: { tree: BracketTree }) {
             }}
           >
             <p className="mb-1 text-[0.65rem] font-semibold tracking-wide text-muted-foreground uppercase">
-              За 3 місце
+              {translateLabel("За 3 місце", locale)}
             </p>
-            <MatchBox match={tree.bronze} />
+            <MatchBox match={tree.bronze} locale={locale} />
           </div>
         )}
 

@@ -1,7 +1,8 @@
-import Link from "next/link";
+import Link from "@/components/localized-link";
 
-import { HOME_INTRO, HOME_TITLE, isExternalHref } from "@/lib/home-about";
+import { homeIntro, homeTitle, isExternalHref } from "@/lib/home-about";
 import type { HomeFaqItem } from "@/lib/home-about";
+import type { Locale } from "@/lib/i18n/locale";
 
 const LINK_CLASS = "mt-auto text-sm font-semibold text-home-accent hover:underline";
 
@@ -21,7 +22,7 @@ const LINK_CLASS = "mt-auto text-sm font-semibold text-home-accent hover:underli
  * `faq` comes from buildHomeFaq(prices) in page.tsx - the same array its
  * FAQPage JSON-LD is built from.
  */
-export function HomeAbout({ faq }: { faq: readonly HomeFaqItem[] }) {
+export function HomeAbout({ faq, locale = "uk" }: { faq: readonly HomeFaqItem[]; locale?: Locale }) {
   return (
     <section className="border-t border-white/10 bg-neutral-950 px-8 py-16 text-white sm:px-14">
       <div className="mx-auto max-w-6xl">
@@ -29,9 +30,9 @@ export function HomeAbout({ faq }: { faq: readonly HomeFaqItem[] }) {
           className="max-w-4xl text-3xl leading-tight font-extrabold sm:text-5xl"
           style={{ fontFamily: "var(--font-display)" }}
         >
-          {HOME_TITLE}
+          {homeTitle(locale)}
         </h1>
-        <p className="mt-5 max-w-3xl text-base leading-relaxed text-white/70 sm:text-lg">{HOME_INTRO}</p>
+        <p className="mt-5 max-w-3xl text-base leading-relaxed text-white/70 sm:text-lg">{homeIntro(locale)}</p>
 
         <div className="mt-12 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
           {faq.map((item) => (

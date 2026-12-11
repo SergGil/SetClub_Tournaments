@@ -1,6 +1,7 @@
 import type { ActionState } from "@/lib/actions/matches";
 import { TieCard } from "@/components/tie-card";
 import { TournamentStandings } from "@/components/tournament-standings";
+import type { Locale } from "@/lib/i18n/locale";
 import { countLabel, TIE_FORMS } from "@/lib/pluralize";
 import type { StandingsRow } from "@/lib/standings-sort";
 import type { TournamentTieWithRubbers } from "@/lib/tournament-ties";
@@ -32,6 +33,7 @@ export function TournamentTiesSection({
   deleteTieAction,
   rubberAction,
   sport = "TENNIS",
+  locale = "uk",
 }: {
   tournamentId: string;
   ties: TournamentTieWithRubbers[];
@@ -45,6 +47,8 @@ export function TournamentTiesSection({
   rubberAction?: (prevState: ActionState, formData: FormData) => Promise<ActionState>;
   /** Forwarded to each TieCard/MatchSummary - see MatchSummary's own `sport` doc. Defaults to TENNIS for every existing call site. */
   sport?: "TENNIS" | "PADEL";
+  /** The page's language (docs/I18N.md). */
+  locale?: Locale;
 }) {
   // Public page: stay fully invisible until at least one tie exists - same
   // "invisible until the admin opts in" precedent as placedTable/custom
@@ -55,18 +59,18 @@ export function TournamentTiesSection({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-semibold">{countLabel(ties.length, TIE_FORMS)}</h2>
+        <h2 className="text-base font-semibold">{countLabel(ties.length, TIE_FORMS, locale)}</h2>
         {canManage && CreateTieDialogComponent && (
           <CreateTieDialogComponent tournamentId={tournamentId} teams={teams} />
         )}
       </div>
 
       {standingsRows.length > 0 && (
-        <TournamentStandings rows={standingsRows} showWinner={false} roundRobinDone={roundRobinDone} />
+        <TournamentStandings rows={standingsRows} showWinner={false} roundRobinDone={roundRobinDone} locale={locale} />
       )}
 
       {ties.length === 0 ? (
-        <p className="text-sm text-foreground/80">Зустрічей ще не створено.</p>
+        <p className="text-sm text-foreground/80">{locale === "en" ? "No ties yet." : "Зустрічей ще не створено."}</p>
       ) : (
         <div className="flex flex-col gap-3">
           {ties.map((tie) => (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_PRICING_INTRO, DEFAULT_TENNIS_PRICES, TENNIS_PRICE_KEYS } from "@/lib/tennis-pricing";
+import { DEFAULT_PRICING_INTRO, DEFAULT_PRICING_INTRO_EN, DEFAULT_TENNIS_PRICES, TENNIS_PRICE_KEYS } from "@/lib/tennis-pricing";
 import {
   readTennisPricingForm,
   tennisPriceFieldName,
@@ -13,12 +13,16 @@ import { fieldErrorsFromZod } from "@/lib/zod-errors";
 function pricingForm(overrides: Record<string, string> = {}): FormData {
   const data = new FormData();
   data.set("intro", DEFAULT_PRICING_INTRO);
+  data.set("introEn", DEFAULT_PRICING_INTRO_EN);
   for (const key of TENNIS_PRICE_KEYS) {
     const item = DEFAULT_TENNIS_PRICES[key];
     data.set(tennisPriceFieldName(key, "label"), item.label);
     data.set(tennisPriceFieldName(key, "price"), String(item.price));
     data.set(tennisPriceFieldName(key, "unit"), item.unit);
     data.set(tennisPriceFieldName(key, "description"), item.description);
+    data.set(tennisPriceFieldName(key, "labelEn"), item.labelEn ?? "");
+    data.set(tennisPriceFieldName(key, "unitEn"), item.unitEn ?? "");
+    data.set(tennisPriceFieldName(key, "descriptionEn"), item.descriptionEn ?? "");
   }
   for (const [name, value] of Object.entries(overrides)) data.set(name, value);
   return data;
@@ -34,6 +38,18 @@ describe("tennisPricingFormSchema", () => {
     expect(result.success).toBe(true);
     expect(result.data?.prices.COURT_RENTAL.price).toBe(450);
     expect(result.data?.prices.BALL_MACHINE).toEqual(DEFAULT_TENNIS_PRICES.BALL_MACHINE);
+  });
+
+  // English fields (docs/I18N.md): a missing field keeps what's stored, an
+  // emptied one clears it, so the page falls back to the Ukrainian text.
+  it("keeps the English texts, clearing an emptied one and leaving a missing one alone", () => {
+    const form = pricingForm({ "prices.BALL_BASKET.labelEn": "  ", introEn: " New intro " });
+    form.delete("prices.BALL_MACHINE.unitEn");
+    const result = parse(form);
+    expect(result.data?.introEn).toBe("New intro");
+    expect(result.data?.prices.COURT_RENTAL.labelEn).toBe("Court rental");
+    expect(result.data?.prices.BALL_BASKET.labelEn).toBeNull();
+    expect(result.data?.prices.BALL_MACHINE.unitEn).toBeUndefined();
   });
 
   it("trims the texts", () => {

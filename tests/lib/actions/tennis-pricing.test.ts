@@ -26,18 +26,22 @@ vi.mock("next/server", () => ({ after: vi.fn((task: () => unknown) => task()) })
 
 import { updateTennisPricingAction, updateTennisPricingImageAction } from "@/lib/actions/tennis-pricing";
 import { TENNIS_PRICING_SETTINGS_ID } from "@/lib/queries/tennis-pricing";
-import { DEFAULT_PRICING_INTRO, DEFAULT_TENNIS_PRICES, TENNIS_PRICE_KEYS } from "@/lib/tennis-pricing";
+import { DEFAULT_PRICING_INTRO, DEFAULT_PRICING_INTRO_EN, DEFAULT_TENNIS_PRICES, TENNIS_PRICE_KEYS } from "@/lib/tennis-pricing";
 import { tennisPriceFieldName } from "@/lib/validation/tennis-pricing";
 
 function pricingForm(overrides: Record<string, string> = {}): FormData {
   const data = new FormData();
   data.set("intro", DEFAULT_PRICING_INTRO);
+  data.set("introEn", DEFAULT_PRICING_INTRO_EN);
   for (const key of TENNIS_PRICE_KEYS) {
     const item = DEFAULT_TENNIS_PRICES[key];
     data.set(tennisPriceFieldName(key, "label"), item.label);
     data.set(tennisPriceFieldName(key, "price"), String(item.price));
     data.set(tennisPriceFieldName(key, "unit"), item.unit);
     data.set(tennisPriceFieldName(key, "description"), item.description);
+    data.set(tennisPriceFieldName(key, "labelEn"), item.labelEn ?? "");
+    data.set(tennisPriceFieldName(key, "unitEn"), item.unitEn ?? "");
+    data.set(tennisPriceFieldName(key, "descriptionEn"), item.descriptionEn ?? "");
   }
   for (const [name, value] of Object.entries(overrides)) data.set(name, value);
   return data;
@@ -96,8 +100,8 @@ describe("updateTennisPricingAction", () => {
     }
     expect(prismaMock.tennisPricingSettings.upsert).toHaveBeenCalledWith({
       where: { id: TENNIS_PRICING_SETTINGS_ID },
-      create: { id: TENNIS_PRICING_SETTINGS_ID, intro: "Новий вступ" },
-      update: { intro: "Новий вступ" },
+      create: { id: TENNIS_PRICING_SETTINGS_ID, intro: "Новий вступ", introEn: DEFAULT_PRICING_INTRO_EN },
+      update: { intro: "Новий вступ", introEn: DEFAULT_PRICING_INTRO_EN },
     });
     expectPricingPathsRevalidated();
   });

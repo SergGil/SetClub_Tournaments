@@ -110,7 +110,7 @@ export function PadelTournamentMatches({
       completedAt: null,
       createdAt: now,
       updatedAt: now,
-      tournament: { id: tournamentId, name: "" },
+      tournament: { id: tournamentId, name: "", nameEn: null },
       sets: [],
       // A freshly-created match is never a bracket-randomizer placeholder
       // (those are only ever created by the randomizer's own commit action,

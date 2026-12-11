@@ -37,6 +37,9 @@ vi.mock("next/navigation", () => ({
   usePathname: usePathnameMock,
   useSearchParams: useSearchParamsMock,
 }));
+// Nav reads the page language from the request headers (src/lib/i18n/server.ts) -
+// no request here, so an empty header set: the default Ukrainian version.
+vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("@/components/theme-toggle", () => ({
   ThemeToggle: () => <div>stub-theme-toggle</div>,
 }));

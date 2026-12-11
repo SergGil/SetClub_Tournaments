@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { useT } from "@/lib/i18n/client";
 import type { DistributionPoint } from "@/lib/rating-distribution";
 import { layoutStripPlot } from "@/lib/rating-distribution";
 
@@ -20,6 +21,7 @@ const STRIP_BASELINE_OFFSET = 24;
  * `title` attribute never fires on touch.
  */
 export function RatingDistributionChart({ title, points }: { title: string; points: DistributionPoint[] }) {
+  const t = useT();
   const [activeId, setActiveId] = useState<string | null>(null);
 
   if (points.length < 2) return null;
@@ -76,7 +78,8 @@ export function RatingDistributionChart({ title, points }: { title: string; poin
         </div>
       </div>
       <p className="text-xs text-muted-foreground">
-        Розрив топ↔низ: <span className="font-medium text-foreground">{max - min}</span> пунктів
+        {t("Розрив топ↔низ:", "Top↔bottom gap:")} <span className="font-medium text-foreground">{max - min}</span>{" "}
+          {t("пунктів", "points")}
       </p>
     </div>
   );

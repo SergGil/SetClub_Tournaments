@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { toast } from "sonner";
 
+import { EnglishField, EnglishFields, hasEnglish } from "@/components/admin/english-fields";
 import { RequiredMark } from "@/components/admin/required-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,7 +24,17 @@ function SubmitButton() {
   );
 }
 
-export function CoffeeHeroForm({ heroTitle, heroSubtitle }: { heroTitle: string; heroSubtitle: string }) {
+export function CoffeeHeroForm({
+  heroTitle,
+  heroSubtitle,
+  heroTitleEn,
+  heroSubtitleEn,
+}: {
+  heroTitle: string;
+  heroSubtitle: string;
+  heroTitleEn?: string | null;
+  heroSubtitleEn?: string | null;
+}) {
   const [state, formAction] = useActionState(updateCoffeePageSettingsAction, initialState);
   const fieldErrors = state.fieldErrors ?? {};
   const [titleLength, setTitleLength] = useState(heroTitle.length);
@@ -93,6 +104,26 @@ export function CoffeeHeroForm({ heroTitle, heroSubtitle }: { heroTitle: string;
           </p>
         )}
       </div>
+
+      <EnglishFields open={hasEnglish(heroTitleEn, heroSubtitleEn)}>
+        <EnglishField
+          id="hero-title-en"
+          name="heroTitleEn"
+          label="Title"
+          maxLength={60}
+          defaultValue={heroTitleEn}
+          error={fieldErrors.heroTitleEn}
+        />
+        <EnglishField
+          id="hero-subtitle-en"
+          name="heroSubtitleEn"
+          label="Subtitle"
+          maxLength={200}
+          multiline
+          defaultValue={heroSubtitleEn}
+          error={fieldErrors.heroSubtitleEn}
+        />
+      </EnglishFields>
 
       {state.error && <p className="text-sm text-destructive">{state.error}</p>}
 

@@ -1,6 +1,6 @@
 import { PencilIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import { notFound } from "next/navigation";
 
 import { PadelPhotoUploadDialog } from "@/components/admin/padel-photo-upload-dialog";
@@ -14,6 +14,10 @@ import { TournamentTiesSection } from "@/components/tournament-ties-section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDateUTC } from "@/lib/date-format";
+import { localizedOptionalText, tournamentName } from "@/lib/i18n/content";
+import { ogLocale } from "@/lib/i18n/locale";
+import { localeAlternates } from "@/lib/i18n/seo";
+import { getTranslator } from "@/lib/i18n/server";
 import { getPadelTeamTieStandings } from "@/lib/padel-tournament-ties";
 import { getPadelTournamentStandingsRows } from "@/lib/padel-tournament-standings";
 import { isDomainAdmin } from "@/lib/permissions";
@@ -31,9 +35,9 @@ import {
 } from "@/lib/rating/padel-ratings-data";
 import { shareCardPath } from "@/lib/share/card-path";
 import {
-  TOURNAMENT_FORMAT_LABEL,
-  TOURNAMENT_STATUS_LABEL,
   TOURNAMENT_STATUS_VARIANT,
+  tournamentFormatLabel,
+  tournamentStatusLabel,
 } from "@/lib/validation/tournament";
 
 export async function generateMetadata({
@@ -42,25 +46,29 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const tournament = await getPadelTournamentById(id);
-  if (!tournament) return { title: "Турнір (Падел)" };
+  const [tournament, { locale, t }] = await Promise.all([getPadelTournamentById(id), getTranslator()]);
+  if (!tournament) return { title: t("Турнір (Падел)", "Tournament (Padel)") };
 
   // Padel twin of tournaments/[id]/page.tsx's generateMetadata - see its
   // comment for the full rationale.
-  const description = tournament.description || `Результати та турнірна таблиця (Падел) — ${tournament.name}`;
+  const name = tournamentName(tournament, locale);
+  const description =
+    localizedOptionalText(tournament.description, tournament.descriptionEn, locale) ||
+    t(`Результати та турнірна таблиця (Падел) — ${name}`, `Results and standings (Padel) — ${name}`);
   const image = shareCardPath({ kind: "padel-tournament", id });
   return {
-    title: tournament.name,
+    title: name,
     description,
-    alternates: { canonical: `/padel/tournaments/${id}` },
+    alternates: localeAlternates(`/padel/tournaments/${id}`, locale),
     openGraph: {
-      title: tournament.name,
+      locale: ogLocale(locale),
+      title: name,
       description,
-      images: [{ url: image, width: 1200, height: 630, alt: tournament.name }],
+      images: [{ url: image, width: 1200, height: 630, alt: name }],
     },
     twitter: {
       card: "summary_large_image",
-      title: tournament.name,
+      title: name,
       description,
       images: [image],
     },
@@ -75,6 +83,9 @@ export default async function PadelTournamentDetailPage({
   const { id } = await params;
   const tournament = await getPadelTournamentById(id);
   if (!tournament) notFound();
+  const { locale, t } = await getTranslator();
+  const name = tournamentName(tournament, locale);
+  const description = localizedOptionalText(tournament.description, tournament.descriptionEn, locale);
 
   // A women-only tournament's own participants may only ever have a rating in the
   // women's pool (see docs/RATING.md) - querying the general pool here regardless
@@ -112,33 +123,33 @@ export default async function PadelTournamentDetailPage({
     <div className="flex flex-col gap-8">
       <ScrollToTopOnMount resetKey={id} />
       <Link href="/padel/tournaments" className="text-sm text-foreground/80 hover:text-foreground">
-        ← Усі турніри
+        {t("← Усі турніри", "← All tournaments")}
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
-              {tournament.name}
+              {name}
             </h1>
-            {tournament.isWomensOnly && <Badge variant="accent">Жіночий</Badge>}
+            {tournament.isWomensOnly && <Badge variant="accent">{t("Жіночий", "Women's")}</Badge>}
             <Badge variant={TOURNAMENT_STATUS_VARIANT[tournament.status]}>
-              {TOURNAMENT_STATUS_LABEL[tournament.status]}
+              {tournamentStatusLabel(tournament.status, locale)}
             </Badge>
             {standings.formatRulesKind && (
               <FormatRulesButton kind={standings.formatRulesKind} format={tournament.format} />
             )}
           </div>
           <p className="mt-1 text-sm text-foreground/80">
-            {TOURNAMENT_FORMAT_LABEL[tournament.format]} · {formatDateUTC(new Date(tournament.startDate))} –{" "}
+            {tournamentFormatLabel(tournament.format, locale)} · {formatDateUTC(new Date(tournament.startDate))} –{" "}
             {formatDateUTC(new Date(tournament.endDate))}
           </p>
-          {tournament.description && <p className="mt-3 max-w-xl text-sm">{tournament.description}</p>}
+          {description && <p className="mt-3 max-w-xl text-sm">{description}</p>}
         </div>
         {isAdmin && (
           <div className="flex flex-wrap gap-2">
             <PadelPhotoUploadDialog tournamentId={tournament.id} />
             <Button variant="outline" render={<Link href={`/admin/padel/tournaments/${tournament.id}`} />}>
-              <PencilIcon /> Керувати
+              <PencilIcon /> {t("Керувати", "Manage")}
             </Button>
           </div>
         )}
@@ -153,22 +164,26 @@ export default async function PadelTournamentDetailPage({
           ties={teamTieStandings.ties}
           standingsRows={teamTieStandings.rows}
           roundRobinDone={teamTieStandings.roundRobinDone}
+          locale={locale}
           sport="PADEL"
         />
       )}
 
       <div>
         <h2 className="mb-3 text-lg font-semibold">
-          {countLabel(tournament.participants.length, PARTICIPANT_FORMS)}
+          {countLabel(tournament.participants.length, PARTICIPANT_FORMS, locale)}
         </h2>
         <TournamentStandingsSection
           standings={standings}
           showWinner={tournament.status === "COMPLETED"}
           hasPlayoffFinal={tournamentHasFinal}
           tournamentId={tournament.id}
-          tournamentName={tournament.name}
+          tournamentName={name}
+          locale={locale}
           emptyMessage={
-            tournament.format === "DOUBLES" ? "Пар ще не сформовано." : "Учасників ще не додано."
+            tournament.format === "DOUBLES"
+              ? t("Пар ще не сформовано.", "No pairs formed yet.")
+              : t("Учасників ще не додано.", "No participants added yet.")
           }
           sport="PADEL"
         />
@@ -176,19 +191,21 @@ export default async function PadelTournamentDetailPage({
 
       <TournamentPlayoffs
         matches={matches}
+        locale={locale}
         singlesRankById={singlesRankById}
         doublesRankById={doublesRankById}
         sport="PADEL"
       />
 
       <div>
-        <h2 className="mb-3 text-lg font-semibold">{countLabel(groupStageMatches.length, MATCH_FORMS)}</h2>
+        <h2 className="mb-3 text-lg font-semibold">{countLabel(groupStageMatches.length, MATCH_FORMS, locale)}</h2>
         <div className="flex flex-col gap-2">
           {groupStageMatches.map((match) => (
             <MatchSummary
               key={match.id}
               match={match}
               showTournament={false}
+              locale={locale}
               sport="PADEL"
               preview={
                 match.status === "SCHEDULED"
@@ -206,12 +223,12 @@ export default async function PadelTournamentDetailPage({
             />
           ))}
           {groupStageMatches.length === 0 && (
-            <p className="text-sm text-foreground/80">Матчів ще не заплановано.</p>
+            <p className="text-sm text-foreground/80">{t("Матчів ще не заплановано.", "No matches scheduled yet.")}</p>
           )}
         </div>
       </div>
 
-      <PadelTournamentGallery tournamentId={tournament.id} canManage={isAdmin} />
+      <PadelTournamentGallery tournamentId={tournament.id} canManage={isAdmin} locale={locale} />
     </div>
   );
 }

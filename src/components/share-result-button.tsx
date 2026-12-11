@@ -13,6 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { useT } from "@/lib/i18n/client";
 import { shareCardPath } from "@/lib/share/card-path";
 import type { ShareCard } from "@/lib/share/card-path";
 
@@ -83,6 +84,7 @@ export function ShareResultButton({
   shareText: string;
 }) {
   const imageUrl = shareCardPath(card);
+  const t = useT();
   const [pending, setPending] = useState<"download" | "share" | null>(null);
   const canShareFiles = useSyncExternalStore(
     subscribeNever,
@@ -101,7 +103,7 @@ export function ShareResultButton({
       link.click();
       URL.revokeObjectURL(objectUrl);
     } catch {
-      toast.error("Не вдалося завантажити картку");
+      toast.error(t("Не вдалося завантажити картку", "Couldn't download the card"));
     } finally {
       setPending(null);
     }
@@ -114,7 +116,7 @@ export function ShareResultButton({
       await navigator.share({ files: [file], text: shareText });
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") return;
-      toast.error("Не вдалося поділитися карткою");
+      toast.error(t("Не вдалося поділитися карткою", "Couldn't share the card"));
     } finally {
       setPending(null);
     }
@@ -123,7 +125,7 @@ export function ShareResultButton({
   return (
     <Dialog>
       <DialogTrigger
-        render={<Button variant="ghost" size="icon-sm" aria-label="Поділитися" title="Поділитися" />}
+        render={<Button variant="ghost" size="icon-sm" aria-label={t("Поділитися", "Share")} title={t("Поділитися", "Share")} />}
       >
         <Share2Icon />
       </DialogTrigger>
@@ -136,12 +138,12 @@ export function ShareResultButton({
         <DialogFooter>
           <Button variant="outline" disabled={pending !== null} onClick={() => void handleDownload()}>
             {pending === "download" ? <Loader2Icon className="animate-spin" /> : <DownloadIcon />}
-            Завантажити
+            {t("Завантажити", "Download")}
           </Button>
           {canShareFiles && (
             <Button disabled={pending !== null} onClick={() => void handleShare()}>
               {pending === "share" ? <Loader2Icon className="animate-spin" /> : <Share2Icon />}
-              Поділитися…
+              {t("Поділитися…", "Share…")}
             </Button>
           )}
         </DialogFooter>

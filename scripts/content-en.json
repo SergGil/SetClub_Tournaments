@@ -1,0 +1,942 @@
+{
+  "newsPost": [
+    {
+      "where": {
+        "id": "cms49hbv6000004lb1e5s98g6"
+      },
+      "fields": {
+        "titleEn": {
+          "sourceSha": "7b54ae957db454aa",
+          "value": "The website is live!"
+        },
+        "bodyEn": {
+          "sourceSha": "35ce2f30ac9dce68",
+          "value": "This is the first post, but not the last)"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cms8p21a5000004kv2u266b2u"
+      },
+      "fields": {
+        "titleEn": {
+          "sourceSha": "cafca527653ff85d",
+          "value": "🎾 A 2×2 doubles tournament this Saturday!"
+        },
+        "bodyEn": {
+          "sourceSha": "b1c9ce1f5669931e",
+          "value": "This Saturday our club becomes the arena for thrilling tennis battles — a 2×2 doubles tournament is on! 💥\r\n\r\n🕘 Start at 9:00\r\n\r\nAhead of us: brilliant rallies, tense matches, real teamwork and plenty of emotion. The players are ready to take the court, and we invite all fans to come and support their favourites and spend the morning in a great sporting atmosphere.\r\n\r\nSee you on the courts! 🎾🙌"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsadl8wd000004l2ab79bc4a"
+      },
+      "fields": {
+        "titleEn": {
+          "sourceSha": "4fb1fda511c0d170",
+          "value": "2×2 doubles tournament results 🎾"
+        },
+        "bodyEn": {
+          "sourceSha": "e9abddd2af56777d",
+          "value": "Today, 1 August, our club hosted a 2×2 doubles tournament that gave players and fans plenty of brilliant rallies, tense matches and sporting emotion.\r\n\r\n12 players took part, forming 6 pairs. Over the day each team played 5 matches, showing character, teamwork and the will to win.\r\n\r\n🏆 The winners were Illia Terekhov and Hanna Terekhova, with 4 wins out of 5 and the best game difference (30:14).\r\n\r\n🥈 Second place went to Serhii Hilchenko and Denys Iohanov — also 4 wins out of 5, with a game difference of 27:17.\r\n\r\n🥉 Third place was taken by Oleh Matushevskyi and Olena Matushevska, who finished with 4 wins and a game difference of 30:23.\r\n\r\nCongratulations to the winners, and thank you to every player for the fair play, the great atmosphere and the love of tennis! See you at the next tournaments! 🎾👏"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsegoaw8000004kz6dtupew9"
+      },
+      "fields": {
+        "titleEn": {
+          "sourceSha": "5f9ad49f6c3a9d10",
+          "value": "🎾 A tennis weekend at the club: two days, two tournaments!"
+        },
+        "bodyEn": {
+          "sourceSha": "9bf1e80cd8f97409",
+          "value": "This weekend is no exception — our club once again brings tennis lovers together for exciting competition!\r\n\r\n📅 On Saturday, 8 August, there is a women's doubles tournament. The format may change slightly depending on the final line-up, but the competitive spirit, brilliant rallies and great atmosphere on court will stay the same.\r\n\r\n📅 On Sunday, 9 August, a singles tournament with 12 players awaits. A packed day of play lies ahead, where every match will count in the fight for the win.\r\n\r\n🕒 All matches of both tournaments will be played in the afternoon, so we invite all club members and fans to come to the courts, support the players and enjoy quality tennis.\r\n\r\nWe wish all players good matches, fair play and memorable wins! 🎾🏆"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsn2onnc000004lao0i1gcb9"
+      },
+      "fields": {
+        "titleEn": {
+          "sourceSha": "c2e9e9501407dabe",
+          "value": "Double Faults, Double Drama"
+        },
+        "bodyEn": {
+          "sourceSha": "66615b05ff2db8d2",
+          "value": "Emotions, anger, a thrown racket and a retirement — yesterday's tournament at SET.Club had it all.\r\n\r\nOn Sunday the third singles tournament of the season took place, and although it brought no big surprises to the final standings, players and fans will remember it for a long time.\r\n\r\nThe very first match in group B was a fierce battle, but sadly composure won out over emotion — proof once again that tennis is not just about sport but also about stress and pressure.\r\n\r\nAnd while the favourites confidently made their way to the semifinals, the fiercest fight and a whirlwind of emotions broke out in the battle for places 7–10, which in the end led to one of the players retiring from a match.\r\n\r\nSo the tennis season is in full swing, both literally and figuratively — stay with us, and see you next time."
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsvs7vdf000004l2zgsvxkz1"
+      },
+      "fields": {
+        "titleEn": {
+          "sourceSha": "a174be4916a1620a",
+          "value": "🎾 Women's doubles today!"
+        },
+        "bodyEn": {
+          "sourceSha": "898692226c8c7553",
+          "value": "Today at 16:40 a women's doubles tennis tournament gets under way.\r\n\r\nExpect beautiful rallies, a fight for every last ball and, of course, a great mood! 🔥\r\n\r\n📅 16 August\r\n⏰ Start — 16:40\r\n\r\nGet your rackets ready and gear up for a real tennis battle! 💪🎾"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsycjjha000004l4w99chc7f"
+      },
+      "fields": {
+        "titleEn": {
+          "sourceSha": "a32255cf51cfb652",
+          "value": "Without a single defeat: how the two Hannas conquered the tournament"
+        },
+        "bodyEn": {
+          "sourceSha": "51badfaf8f0d259e",
+          "value": "On 16 August a doubles tennis tournament was held with four pairs competing. Matches were played on two courts in a round robin - every pair played all of its opponents.\r\n\r\nThe stars of the day were Hanna Terekhova and Hanna Kim, who played a flawless tournament: three wins in three matches (3–0) and not a single defeat. Their toughest match was against Krystyna and Olesia, which went to a tie-break - 7:6.\r\n\r\nSecond place went to Ihor + Kseniia with 2 wins and 1 defeat, losing only to the future champions (1:6).\r\n\r\nSvitlana and Larysa completed the podium (1 win, 2 defeats), and fourth place went to Krystyna and Olesia, who did not manage a win this time.\r\n\r\nFinal standings:\r\n🥇1st place - Hanna Terekhova + Hanna Kim (3–0)\r\n🥈2nd place - Ihor + Kseniia (2–1)\r\n🥉3rd place - Svitlana + Larysa (1–2)\r\n     4th place - Krystyna + Olesia (0–3)"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmt78oicn000004jlzi5dn0d5"
+      },
+      "fields": {
+        "titleEn": {
+          "sourceSha": "b68c59f4ee25affd",
+          "value": "The Iohanov brothers win the Ukrainian Independence Day doubles tournament"
+        },
+        "bodyEn": {
+          "sourceSha": "8c51da86c02fd16b",
+          "value": "On 23 August 2026 the clay courts hosted a festive doubles tennis tournament dedicated to Ukraine's Independence Day. 18 players competed for the win — nine pairs in a 2×2 format.\r\nThe main trophy went to the duo of Denys and Maksym Iohanov, who went through the whole event without a single defeat.\r\nHow the tournament went\r\nIn the first stage the nine pairs were split into three groups of three. After the round-robin matches the group winners were:\r\n\t•\tGroup A — Illia Terekhov / Hanna Terekhova (2 wins out of 2)\r\n\t•\tGroup B — Andrii Petrovskyi / Serhii Nizhelskyi\r\n\t•\tGroup C — Denys Iohanov / Maksym Iohanov (2 wins out of 2)\r\nThe pairs then moved on to final groups for specific places — 1–3, 4–6 and 7–9 — where a new round of matches decided the final results.\r\nThe fight for the medals\r\nIn the deciding group for places 1–3 the Iohanov brothers gave their opponents no chance, winning both matches. Second place went to the Terekhovs, with Petrovskyi and Nizhelskyi third.\r\nThe final podium\r\n🥇 Denys Iohanov / Maksym Iohanov\r\n🥈 Illia Terekhov / Hanna Terekhova\r\n🥉 Andrii Petrovskyi / Serhii Nizhelskyi\r\nPlaces 4–9\r\n\t4.\tOleh Matushevskyi / Olena Matushevska\r\n\t5.\tLina Chaura / Oleksandr Ocheretenko\r\n\t6.\tTaras Demianishyn / Viktor Terebizh\r\n\t7.\tOleksandr Khishchenko / Svitlana Sokolova\r\n\t8.\tIryna Kulesh / Olha Lukiantseva\r\n\t9.\tEugene / Olesia Kormasova\r\nThe tournament turned out remarkably even: in the groups for places 4–6 and 7–9 every pair won one match, and the positions were decided by head-to-head results. Thank you to all the players for the great tennis and the festive mood — see you on court again!"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmtxb1drs000004kywuk876yv"
+      },
+      "fields": {
+        "titleEn": {
+          "sourceSha": "711129a8d1f158f1",
+          "value": "SETclub turns 2 — join the celebration!"
+        },
+        "bodyEn": {
+          "sourceSha": "6296c2522d74f8cf",
+          "value": "In the morning, at 9:00, the White Tournament kicks off — a doubles tournament that opens the celebration. It's a great chance to get on court, compete in a friendly atmosphere and feel the real thrill of the game. The traditional all-white dress code will add a special touch of elegance to the event.\r\n\r\nAnd in the evening, at 18:00, we'll get together off the court. A buffet, music, gifts and a great mood await — everything to celebrate this small but important club anniversary the way it deserves.\r\n\r\nWho's invited:\r\n\r\n\t•\tSETclub members +1\r\n\t•\tour young tennis players and their parents\r\n\r\nTwo years is only the beginning. Thank you to everyone who has been with us all the way — we'll be glad to see you at the party!\r\n\r\nSave the date — 12 September. It's going to be bright! 🎾"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmtyfxpao000704jo0fc1b70b"
+      },
+      "fields": {
+        "titleEn": {
+          "sourceSha": "04a91d4e2d18c776",
+          "value": "The White Tournament is over — congratulations to the winners! And tonight we meet again"
+        },
+        "bodyEn": {
+          "sourceSha": "6c7a9e5b8b5892bc",
+          "value": "The celebration of SET.club's second anniversary started on the courts. In the morning the White Tournament (the Andrii Zhdanov Tournament) took place — a 2×2 doubles tournament with 16 players. The players were split into two groups, and the best pairs went on to the playoff.\r\n\r\nIt was a full and truly sporting day: close scores, a stubborn fight in every game and a great atmosphere, with the traditional all-white dress code adding a special touch of elegance.\r\n\r\nThe medallists:\r\n\r\n🥇 Denys Iohanov / Olena Matushevska — a confident win with 4 victories in 5 matches and the best game difference (29:18)\r\n\r\n🥈 Andrii Petrovskyi / Serhii Nizhelskyi — a well-earned silver after a tense fight\r\n\r\n🥉 Oleh Matushevskyi / Maksym Iohanov — the bronze medals\r\n\r\nCongratulations to the winners, and thank you to every pair who took the court today and gave us a brilliant day of sport! 🎾\r\n\r\nAnd the celebration isn't over yet! A reminder that tonight at 18:00 we meet again — this time off the court. A buffet, music, gifts and a great mood await. Come and celebrate two years of SETclub together!\r\n\r\nSee you at 18:00! 🎉"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmu8sg220000004l742cifyux"
+      },
+      "fields": {
+        "titleEn": {
+          "sourceSha": "c52057b105753737",
+          "value": "When the apprentice almost became a Jedi — but Yoda isn't giving up yet"
+        },
+        "bodyEn": {
+          "sourceSha": "5e7ac727bf58cb57",
+          "value": "On Saturday SET.club hosted a men's singles tournament. Although there were only 6 players, the fierce competition kept the tournament going almost until evening.\r\n\r\nWhile there was not much of a fight for first place, second and third were decided in a duel between Oleh Matushevskyi and Oleksandr Ocheretenko, which the latter won.\r\n\r\nBut the highlight of the tournament was the last match, where the young challenger took on his mentor, as if he had saved all his strength for this very duel. Despite all his efforts, experience prevailed over ambition, and with a 7–5 score Denys Iohanov took first place in the tournament without a single defeat (did anyone have doubts?)\r\n\r\nSee you at new tournaments at SET.club.\r\nMay the ace be with you!"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmuodbzru000004l52pqjnotg"
+      },
+      "fields": {
+        "titleEn": {
+          "sourceSha": "2de5571723c289a6",
+          "value": "Women's doubles tournament: a confident win and a real fight on court"
+        },
+        "bodyEn": {
+          "sourceSha": "3bb28101ac55ae1f",
+          "value": "On 27 September the SETclub courts hosted a 2×2 women's doubles tournament with 12 players. Six pairs competed in a round robin — each played five matches, and the level of play kept everyone on edge until the very last game.\r\n\r\nThe main story of the day was the flawless play of Marharyta Korotkova / Lina Chaura, who went through the tournament without a single defeat.\r\n\r\nFinal results:\r\n\r\n🥇 Marharyta Korotkova / Lina Chaura — 5 wins out of 5, 100% and the best game difference (30:9)\r\n\r\n🥈 Svitlana Sokolova / Olena Drahan — 3 wins, silver after a tense fight\r\n\r\n🥉 Olena Matushevska / Kseniia Ling — 3 wins, bronze\r\n\r\nPlaces four to six were contested by Iryna Kulesh / Hanna Nedbas, Krystyna Moisieienko / Hanna Kim and Olesia Karmasova / Hanna Kokh.\r\n\r\nThe fight for second place deserves a special mention: Svitlana Sokolova / Olena Drahan and Olena Matushevska / Kseniia Ling finished level on points (6 each), and silver was decided by their head-to-head match, which Sokolova / Drahan won 6:3.\r\n\r\nCongratulations to the winners, and thank you to all the players for the great tennis, the competitive spirit and the wonderful atmosphere! 🎾"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmuu0juj0000004la4nui3j6c"
+      },
+      "fields": {
+        "titleEn": {
+          "sourceSha": "ae1d5ace56df8eae",
+          "value": "The rematch they won"
+        },
+        "bodyEn": {
+          "sourceSha": "e65286c04fcb2cd3",
+          "value": "This Sunday our courts hosted a doubles tournament with two groups and a playoff, won by the Iohanov–Hilchenko pair.\r\n\r\nAt ten in the morning the teams were split into two groups and began their road to the playoff. While the first group saw no fierce fight for the top two places, in the second group Illia and Hanna took second place from the experienced players with a 7-6 score. They then beat the Matushevskyis in the semifinal without trouble and waited for the winner of the other semifinal, which went down to the wire.\r\nTaras and Eugene, despite having a set point, could not beat Denys and Serhii. In the final, the latter — remembering their painful defeat at the previous tournament — wore down their opponents in a thrilling match.\r\nIn the third-place match, family teamwork beat ambition and experience.\r\n\r\nWe hope the tennis gods will be kind to us and the weather will let us play a few more tournaments this season.\r\n\r\nSee you at SET.club."
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmv2norqk000006ld8h6lwf2g"
+      },
+      "fields": {
+        "titleEn": {
+          "sourceSha": "0bb0100f65025bb7",
+          "value": "The stars aligned"
+        },
+        "bodyEn": {
+          "sourceSha": "0231794014d27d19",
+          "value": "Literally and figuratively — this Saturday SET.club hosted a truly star-studded tournament. Almost all of the club's star boys, more than six hours of play, walkovers, a tie-break and, of course, beautiful tennis and incredible emotions.\r\n\r\nThe players were split into 4 groups and from the very start played on every court of the club. While Mykhailo was practising with his opponents in group A and Viktor was trying to save face in his group D, this time the group of death was group B, where the quarterfinal spots were decided on game difference, and Khishchenko's tie-break win sadly didn't save him from dropping into the group for places 9–12.\r\n\r\nThe only real fight in the quarterfinals came in the Matushevskyi — Kotov match, and while the spectators had their eyes on the main playoff draw, the real tennis was happening on court four, where the players threw a proper party — two matches at 7-5 and even Viktor's withdrawal from the tournament, which cut the schedule a little short.\r\n\r\nDespite the organiser's scheming with the draw, Denys Iohanov won yet another tournament. Second place and the prize beer went to Mykhailo, and third to Oleh Matushevskyi.\r\n\r\nThank you for having us. See you tomorrow at the women's tournament at SET.club"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmv4w9lua000006jyi12az6ha"
+      },
+      "fields": {
+        "titleEn": {
+          "sourceSha": "060ac9999a4fcb88",
+          "value": "Mastery and discipLINA"
+        },
+        "bodyEn": {
+          "sourceSha": "f221185f9fd54ab1",
+          "value": "Three tie-breaks, incredible comebacks and the first women's singles tournament in a long time.\r\n\r\nThe next day the club's Star Queens took over the baton from Saturday's men's event, and the battle on the SET.club courts began first thing in the morning. The first matches showed this would be no walk in the park — in both groups the matches went to a tie-break, and Lina won one of them after trailing 2-5. The surprises didn't end there: in her second group match Hanna Terekhova also decided to come back, from 0-4, which in the end meant the group places were decided on tie-break criteria.\r\n\r\nOne of the semifinals went to a tie-break again — and once again Lina showed her skill and her ability to get back into the game from any score. The final was not as drawn out, but Hanna did not give it away without a fight.\r\n\r\nIn the group for places 5–8 the matches ended without surprises, but the real highlight of the tournament was that Olesia spent her birthday on the SET.club courts in a wonderful atmosphere, and we join all the warm wishes in her honour.\r\n\r\n\r\nThe third-place match will be finished later due to circumstances, but however it ends, we all know tennis was the winner."
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmvceml7i000007l8era1tf0b"
+      },
+      "fields": {
+        "titleEn": {
+          "sourceSha": "751bbfff519ebe87",
+          "value": "tRAINing season's over"
+        },
+        "bodyEn": {
+          "sourceSha": "3b0a236639c91593",
+          "value": "SET.club players play in any weather — on Saturday our club hosted another tournament, this time doubles, and newcomers joined in too.\r\n\r\nEight pairs were split into two groups and started the fight under Pivdenne's grey sky. While in the second group the only contest was for second place, in the first the intrigue held for first place too — the Matushevskyi/Ling pair beat Terekhov/Andrieiev 7-6 to reach the semifinal from the top of the group. In group B, after a fierce fight, family teamwork and experience prevailed over a less settled pair.\r\n\r\nThe semifinals ended with more modest scores, and Oleh and Ihor had apparently spent all their strength on the way to the final, failing to take a single game from Denys and Hanna, who didn't notice anyone on their way to victory.\r\n\r\nWe'd also like to mention the restraint of the experienced players who were paired with newcomers and coached the younger generation throughout the tournament — so today not a single racket or court was harmed (almost)."
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmw8ei83h000008l3isb4em85"
+      },
+      "fields": {
+        "titleEn": {
+          "sourceSha": "eddec099fbb1cc5b",
+          "value": "Worth the wait"
+        },
+        "bodyEn": {
+          "sourceSha": "bff541227a8db77c",
+          "value": "SET.club members finally got their season-closing tournament, held this Sunday.\r\n\r\nThe field was small but promising. 12 brave players, undeterred by the weather, were paired up in a round-robin format and competed for the coveted medals of the season 🥇\r\n\r\nThe weather still had its say, though, and the tournament began with just one match — but what a match: a tie-break, and the only win of the tournament for the M. Iohanov/Korotkova pair.\r\nLater, when the courts had dried and some players' hopes of a cancellation had evaporated, the fight for the podium began.\r\n\r\nDespite losing their first match, the Ocheretenko/Matushevska pair managed to take second place overall, and the remarkably well-matched Andrieiev/Ling pair took bronze by a margin of one set.\r\n\r\nToday's gold medals went, deservedly, to Eugene and Hanna. Despite certain difficulties and imperfections, the pair found a balance between pragmatism and style and went through the tournament without a single defeat.\r\n\r\nMany more tournaments and wins lie ahead — but next season.\r\n\r\nThank you for having us 🎾❤️"
+        }
+      }
+    }
+  ],
+  "menuSection": [
+    {
+      "where": {
+        "id": "cmsrf9yro0000potdrflyoap2"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "cfa6b433445e2abd",
+          "value": "Coffee"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrf9ztt000dpotdzzlaobxd"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "6618bddc112f8a22",
+          "value": "Tea"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrf9zyz000gpotdn9vpq9j8"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "3926f9612225e512",
+          "value": "Matcha"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrfa048000jpotdyap3qnw7"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "e6510ad6c762a948",
+          "value": "Other"
+        }
+      }
+    }
+  ],
+  "menuItem": [
+    {
+      "where": {
+        "id": "cmsrf9zvi000epotdlphb3wol"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "4ba894b69e669698",
+          "value": "Loose-leaf tea"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrf9z5q0001potdz1u6w4h6"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "83cc676202d2351a",
+          "value": "Espresso"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrfa2hk000wpotdcaartex6"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "e9ac5aec1b012cee",
+          "value": "Mango matcha"
+        },
+        "descriptionEn": {
+          "sourceSha": "5b57b542e36b61b4",
+          "value": "matcha with mango purée"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrfa0s3000ppotd2w11vf5x"
+      },
+      "fields": {
+        "descriptionEn": {
+          "sourceSha": "b939099f60842ffa",
+          "value": "lemonade with a creamy cherry flavour and blue curaçao"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrfa05w000kpotdl0d5zzt3"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "87df8c0177637549",
+          "value": "Milkshake"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrfa00p000hpotdg0zp6m74"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "ead49db6ecb566a8",
+          "value": "Matcha latte"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrfa07i000lpotdhq6107hy"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "206522bddd15b213",
+          "value": "Cocoa"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrf9zxa000fpotdrwri2pxg"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "b08f939e96154826",
+          "value": "Tea bag (fruit purée)"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrfa02e000ipotdzijart8j"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "842247d261c4e686",
+          "value": "Iced matcha"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrf9z9e0002potdox2h1kp9"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "969b4954d7709545",
+          "value": "Doppio"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrfa122000qpotdo5au9fa9"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "15eb3a90a8cf99e6",
+          "value": "Orange chocolate"
+        },
+        "descriptionEn": {
+          "sourceSha": "1a67fe4e7368eb0c",
+          "value": "orange iced latte with chocolate"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrfa2tz000xpotdk7hqyycx"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "c0b4bfdcbc3f8291",
+          "value": "Coconut matcha"
+        },
+        "descriptionEn": {
+          "sourceSha": "63193e137350b781",
+          "value": "iced matcha with coconut cold foam"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrfa1dv000rpotd01asg8ev"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "4cfbc6d8d30227aa",
+          "value": "Iced tiramisu"
+        },
+        "descriptionEn": {
+          "sourceSha": "32e28c881bb9c921",
+          "value": "iced cocoa with a creamy tiramisu flavour"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrfa09c000mpotdnicdn1kz"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "0080bb9e2bd65e24",
+          "value": "Iced cocoa"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrf9zb50003potd5cqcei58"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "fa46ca5481fe6210",
+          "value": "Americano"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrfa32t000ypotdcp71cc2f"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "f303e24f5ff08048",
+          "value": "Strawberry matcha"
+        },
+        "descriptionEn": {
+          "sourceSha": "7610543f1e4d248a",
+          "value": "iced matcha with strawberry syrup"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrfa1mx000spotdkctj4c4b"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "bd9d0bec04965f0d",
+          "value": "Coco fizz"
+        },
+        "descriptionEn": {
+          "sourceSha": "e293856101d25c41",
+          "value": "refreshing coconut lemonade"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrfa3bs000zpotd3v42u2c5"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "15cba03316a6de76",
+          "value": "Orange matcha"
+        },
+        "descriptionEn": {
+          "sourceSha": "3cc0d613fa07e3ec",
+          "value": "matcha with orange juice"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrfa0b0000npotdxquuqkre"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "acd50d3759c03bff",
+          "value": "Lemonade"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrf9zd10004potdu43gagv1"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "8735e394ebd095f0",
+          "value": "Double americano"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrfa1vy000tpotdb3dj3t4n"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "2ee7ae95b59e1878",
+          "value": "Tropic brew"
+        },
+        "descriptionEn": {
+          "sourceSha": "47052e4c88a3a112",
+          "value": "espresso with a creamy lime-coconut Sprite"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrfa3k90010potdk6f7ofc4"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "b83dbc3946412727",
+          "value": "Raspberry matcha soda"
+        },
+        "descriptionEn": {
+          "sourceSha": "821614d29423d019",
+          "value": "raspberry purée, a shot of matcha and sparkling water"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrf9zf20005potdtzqdxpsq"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "137fe21ae6ccae15",
+          "value": "Flat white"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrfa3t50011potdi4vp1ol4"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "90a4da0e87770f5a",
+          "value": "Raspberry matcha"
+        },
+        "descriptionEn": {
+          "sourceSha": "ff61bda51f45b279",
+          "value": "iced matcha with raspberry purée"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrf9zgx0006potd3142k95m"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "0190c819546c7f38",
+          "value": "Cappuccino"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrfa26f000upotdbdw3wof6"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "56449fe057060e4f",
+          "value": "Gingerbread iced latte"
+        },
+        "descriptionEn": {
+          "sourceSha": "d006fb8e690bbc69",
+          "value": "gingerbread iced latte with creamy foam"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrf9zj10007potdvihhhvsd"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "26e7091cff4b7aa6",
+          "value": "Latte"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrf9zkx0008potd6v8x778b"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "23c92dcb7d2bc066",
+          "value": "Mocha"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrf9zmy0009potd2ei97ae8"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "ab086a082d271526",
+          "value": "Frappé"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrf9zon000apotdsl3lbjg8"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "fa33394950b89bcb",
+          "value": "Iced latte"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrf9zqc000bpotd5jrjsixt"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "064752671d77b4c1",
+          "value": "Bumble"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsrf9zs1000cpotdtjbvllx4"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "c8b88190664c51be",
+          "value": "Espresso tonic"
+        }
+      }
+    }
+  ],
+  "coffeePageSettings": [
+    {
+      "where": {
+        "id": "coffee-hero"
+      },
+      "fields": {
+        "heroTitleEn": {
+          "sourceSha": "122f7176502656be",
+          "value": "Menu"
+        },
+        "heroSubtitleEn": {
+          "sourceSha": "4fbdc166c1c13ebe",
+          "value": "Coffee, tea and matcha in the club's cosy space."
+        }
+      }
+    }
+  ],
+  "homePanelSettings": [
+    {
+      "where": {
+        "key": "TENNIS"
+      },
+      "fields": {
+        "eyebrowEn": {
+          "sourceSha": "766cd7c4f59ce56f",
+          "value": "Club"
+        },
+        "titleEn": {
+          "sourceSha": "3b326de3f939a1ad",
+          "value": "TENNIS"
+        },
+        "descriptionEn": {
+          "sourceSha": "f0bd86254d88e71e",
+          "value": "Clay courts and experienced coaches — tournaments, rating, training."
+        }
+      }
+    },
+    {
+      "where": {
+        "key": "PADEL"
+      },
+      "fields": {
+        "eyebrowEn": {
+          "sourceSha": "84fc3377880310af",
+          "value": "Under construction"
+        },
+        "titleEn": {
+          "sourceSha": "d394e39f41951536",
+          "value": "PADEL"
+        },
+        "descriptionEn": {
+          "sourceSha": "139565a85727932e",
+          "value": "Opening soon. Construction of the modern courts is in full swing."
+        }
+      }
+    },
+    {
+      "where": {
+        "key": "COFFEE"
+      },
+      "fields": {
+        "titleEn": {
+          "sourceSha": "7357c414f86d8739",
+          "value": "COFFEE"
+        },
+        "descriptionEn": {
+          "sourceSha": "e63c4580408a41bc",
+          "value": "Coffee and treats in the club's cosy space."
+        }
+      }
+    }
+  ],
+  "tournament": [
+    {
+      "where": {
+        "id": "cmsnlnl6h000004lbnonqnkpn"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "aad3fc2f304c2f93",
+          "value": "Team tournament (27.10.2024)"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmukx6crs000004jtyee5sbqb"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "faff21d74a52e933",
+          "value": "Women's doubles tournament (14.06.2026)"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmukxpajw00ct04jvcpp3c1tm"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "01fd9dc8f7a0a350",
+          "value": "Women's doubles tournament (04.07.2026)"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cms37eo8e0002hgtdbop2o98w"
+      },
+      "fields": {
+        "descriptionEn": {
+          "sourceSha": "2f667aeddb708aff",
+          "value": "Doubles tournament with 5 teams"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsd9dpod000004l7ccanbjc2"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "c2f98615bea050a2",
+          "value": "Singles tournament (09.08.2026)"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsde6q4k000404ldt064kovy"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "6fc5f4b3625ca04f",
+          "value": "Women's tournament (16.08.2026)"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsyak19y00f604l44nzbzgkw"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "be336d27afa0f73d",
+          "value": "Ukrainian Independence Day tournament"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmsyam9d7000004jmdsfbt4f3"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "ee0bee842c839bdf",
+          "value": "Andrii Zhdanov Tournament"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmu76ufus000004k0n9ypmeuv"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "722ec4f119fde55a",
+          "value": "Men's singles mini-tournament"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmugnmnvo000004l3g0m6g8p1"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "4e1f4e929f2217d9",
+          "value": "Women's doubles tournament (27.09.2026)"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmuodgbr4000004jug98ez9lu"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "e35d08fc96b2b2a4",
+          "value": "Doubles tournament 04.10.2026"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmuweourb000004kzvuj05rz2"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "4a4cf09abf577d9d",
+          "value": "Star men's singles tournament 10.10.2026"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmv3ekn8i000006le2fsetma3"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "9a1d1d17b44be38d",
+          "value": "October women's singles tournament 11.10.2026"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmv98kgbe000006jvfnoxjrnl"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "b947a8c2f959f75c",
+          "value": "Doubles tournament 17.10.2026"
+        }
+      }
+    },
+    {
+      "where": {
+        "id": "cmw64sms4000008jssc3q3ik9"
+      },
+      "fields": {
+        "nameEn": {
+          "sourceSha": "61f6f4d185d969bb",
+          "value": "Season closing 2026"
+        }
+      }
+    }
+  ]
+}

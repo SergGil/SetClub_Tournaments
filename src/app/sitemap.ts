@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { localizePath } from "@/lib/i18n/locale";
 import { getTournamentsWithPhotosAcrossSports } from "@/lib/queries/photos";
 import { playsSport } from "@/lib/player-sport";
 import { getPlayers } from "@/lib/queries/players";
@@ -45,6 +46,23 @@ const STATIC_ROUTES: { path: string; changeFrequency: MetadataRoute.Sitemap[numb
   { path: "/padel/players", changeFrequency: "weekly", priority: 0.5 },
 ];
 
+/**
+ * Every page in both languages (docs/I18N.md): the Ukrainian URL and its /en
+ * twin, each listing the pair as hreflang alternates - the same uk / en /
+ * x-default set the pages' own <link rel="alternate"> tags carry
+ * (localeAlternates), so Google finds the English pages straight away.
+ */
+function withEnglish(entries: MetadataRoute.Sitemap, siteUrl: string): MetadataRoute.Sitemap {
+  return entries.flatMap((entry) => {
+    const path = entry.url.slice(siteUrl.length) || "/";
+    const languages = { uk: entry.url, en: `${siteUrl}${localizePath(path, "en")}`, "x-default": entry.url };
+    return [
+      { ...entry, alternates: { languages } },
+      { ...entry, url: languages.en, alternates: { languages } },
+    ];
+  });
+}
+
 function isPadelPath(path: string): boolean {
   return path === "/padel" || path.startsWith("/padel/");
 }
@@ -64,7 +82,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes = PADEL_IS_PUBLIC ? STATIC_ROUTES : STATIC_ROUTES.filter(({ path }) => !isPadelPath(path));
 
-  return [
+  const entries: MetadataRoute.Sitemap = [
     ...staticRoutes.map(({ path, changeFrequency, priority }) => ({
       url: url(path),
       changeFrequency,
@@ -106,4 +124,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.3,
     })),
   ];
+  return withEnglish(entries, siteUrl);
 }

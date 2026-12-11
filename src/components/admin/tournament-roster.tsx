@@ -401,7 +401,7 @@ function WithdrawParticipantButton({
             <AlertDialogTitle>Зняти «{playerName}» з турніру?</AlertDialogTitle>
             <AlertDialogDescription>
               {scheduledMatchCount > 0
-                ? `${scheduledMatchCount} ${pluralizeUk(scheduledMatchCount, ["запланований", "заплановані", "запланованих"])} ${pluralizeUk(scheduledMatchCount, MATCH_FORMS)} автоматично ${pluralizeUk(scheduledMatchCount, ["закриється", "закриються", "закриються"])} технічною поразкою на користь суперників. `
+                ? `${scheduledMatchCount} ${pluralizeUk(scheduledMatchCount, ["запланований", "заплановані", "запланованих"])} ${pluralizeUk(scheduledMatchCount, MATCH_FORMS.uk)} автоматично ${pluralizeUk(scheduledMatchCount, ["закриється", "закриються", "закриються"])} технічною поразкою на користь суперників. `
                 : ""}
               Учасник лишиться в турнірі (з позначкою «Знявся»), його вже зіграні матчі та
               рейтинг не зміняться.

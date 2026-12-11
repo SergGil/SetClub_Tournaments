@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import { useLayoutEffect, useRef, useState } from "react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateKyiv } from "@/lib/date-format";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 export function NewsCard({
@@ -15,6 +16,7 @@ export function NewsCard({
   post: { id: string; title: string; body: string; createdAt: Date; photoUrl?: string | null };
   authorLabel?: string | null;
 }) {
+  const t = useT();
   const [expanded, setExpanded] = useState(false);
   // Whether the clamped body actually overflows - only known once the real
   // (post-hydration) layout runs, so the toggle stays hidden for a post
@@ -75,7 +77,7 @@ export function NewsCard({
             onClick={() => setExpanded((v) => !v)}
             className="self-start text-sm font-medium text-foreground/80 hover:text-foreground hover:underline"
           >
-            {expanded ? "Згорнути" : "Читати повністю"}
+            {expanded ? t("Згорнути", "Show less") : t("Читати повністю", "Read more")}
           </button>
         )}
       </CardContent>

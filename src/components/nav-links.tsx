@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useRoutePathname } from "@/lib/i18n/client";
+import Link from "@/components/localized-link";
+import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
@@ -15,7 +16,7 @@ type SectionLinksProps = {
   padelLinks: readonly NavLink[];
 };
 
-/** A link's own path, ignoring any `?hub=...` marker (see useSectionLinks) - usePathname() never includes the query string, so comparing against the full href would never match. */
+/** A link's own path, ignoring any `?hub=...` marker (see useSectionLinks) - useRoutePathname() never includes the query string, so comparing against the full href would never match. */
 function hrefPathname(href: string): string {
   return href.split("?")[0];
 }
@@ -26,7 +27,7 @@ function hrefPathname(href: string): string {
 // active alongside whichever specific subpage is actually current, same
 // reasoning as admin-nav.tsx's "/admin" special case.
 function useIsActive(href: string, exact?: boolean) {
-  const pathname = usePathname();
+  const pathname = useRoutePathname();
   const path = hrefPathname(href);
   return exact ? pathname === path : pathname.startsWith(path);
 }
@@ -47,7 +48,7 @@ function useSectionLinks(
   coffeeLinks: readonly NavLink[],
   padelLinks: readonly NavLink[],
 ) {
-  const pathname = usePathname();
+  const pathname = useRoutePathname();
   const searchParams = useSearchParams();
   if (pathname.startsWith("/coffee")) return coffeeLinks;
   if (pathname.startsWith("/padel")) return padelLinks;

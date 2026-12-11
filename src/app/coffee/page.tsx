@@ -1,10 +1,13 @@
+import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Image from "next/image";
 
+import { localizedOptionalText, localizedText } from "@/lib/i18n/content";
+import { getLocale, getTranslator } from "@/lib/i18n/server";
 import { getCoffeePageSettings } from "@/lib/queries/coffee-settings";
 import { getActiveMenuSections } from "@/lib/queries/menu";
 import { publicPhotoUrl } from "@/lib/r2";
-import { sectionPageMetadata, SECTION_SEO } from "@/lib/section-seo";
+import { sectionPageMetadata, sectionSeo } from "@/lib/section-seo";
 
 // Self-hosted, already subset to Latin + Cyrillic (src/app/fonts/README.md).
 // Identifiers are unique across the app (not `display`/`body`): next/font/local derives the CSS
@@ -27,10 +30,17 @@ const coffeeBody = localFont({
   adjustFontFallback: "Times New Roman",
 });
 
-export const metadata = sectionPageMetadata(SECTION_SEO.coffee);
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return sectionPageMetadata(sectionSeo("coffee", locale), locale);
+}
 
 export default async function CoffeePage() {
-  const [sections, heroSettings] = await Promise.all([getActiveMenuSections(), getCoffeePageSettings()]);
+  const [sections, heroSettings, { locale, t }] = await Promise.all([
+    getActiveMenuSections(),
+    getCoffeePageSettings(),
+    getTranslator(),
+  ]);
   const listSections = sections.filter((s) => s.layout === "LIST");
   const cardSections = sections.filter((s) => s.layout === "CARDS");
 
@@ -41,14 +51,18 @@ export default async function CoffeePage() {
     >
       <div className="mx-auto max-w-3xl">
         <div className="text-center">
-          <p className="text-xs font-medium tracking-[0.2em] text-coffee-accent uppercase">Кав&apos;ярня SET.club</p>
+          <p className="text-xs font-medium tracking-[0.2em] text-coffee-accent uppercase">
+            {t("Кав'ярня SET.club", "SET.club café")}
+          </p>
           <h1
             className="mt-3 text-5xl font-bold tracking-tight sm:text-6xl"
             style={{ fontFamily: "var(--font-coffee-display)" }}
           >
-            {heroSettings.heroTitle}
+            {localizedText(heroSettings.heroTitle, heroSettings.heroTitleEn, locale)}
           </h1>
-          <p className="mx-auto mt-4 max-w-md text-coffee-ink/70">{heroSettings.heroSubtitle}</p>
+          <p className="mx-auto mt-4 max-w-md text-coffee-ink/70">
+            {localizedText(heroSettings.heroSubtitle, heroSettings.heroSubtitleEn, locale)}
+          </p>
         </div>
 
         {listSections.length > 0 && (
@@ -57,7 +71,7 @@ export default async function CoffeePage() {
               className="text-center text-2xl font-bold tracking-tight"
               style={{ fontFamily: "var(--font-coffee-display)" }}
             >
-              Напої
+              {t("Напої", "Drinks")}
             </h2>
             <div className="mx-auto mt-2 h-px w-16 bg-coffee-accent/40" />
 
@@ -65,14 +79,16 @@ export default async function CoffeePage() {
               {listSections.map((section) => (
                 <div key={section.id}>
                   <h3 className="text-sm font-bold tracking-[0.14em] text-coffee-accent uppercase">
-                    {section.name}
+                    {localizedText(section.name, section.nameEn, locale)}
                   </h3>
                   <ul className="mt-4 flex flex-col gap-2.5">
                     {section.items.map((item) => (
                       <li key={item.id} className="flex items-baseline justify-between gap-3 text-coffee-ink">
-                        <span>{item.name}</span>
+                        <span>{localizedText(item.name, item.nameEn, locale)}</span>
                         <span className="h-px flex-1 translate-y-[-4px] border-b border-dotted border-coffee-ink/25" />
-                        <span className="whitespace-nowrap text-coffee-ink/70">{item.price} грн</span>
+                        <span className="whitespace-nowrap text-coffee-ink/70">
+                          {item.price} {t("грн", "UAH")}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -87,7 +103,7 @@ export default async function CoffeePage() {
             <div className="text-center">
               {section.tagline && (
                 <span className="inline-block rounded-full border border-coffee-accent/40 px-4 py-1 text-xs text-coffee-accent italic">
-                  {section.tagline}
+                  {localizedOptionalText(section.tagline, section.taglineEn, locale)}
                 </span>
               )}
               <h2
@@ -96,7 +112,7 @@ export default async function CoffeePage() {
                 }`}
                 style={{ fontFamily: "var(--font-coffee-display)" }}
               >
-                {section.name}
+                {localizedText(section.name, section.nameEn, locale)}
               </h2>
             </div>
 
@@ -104,11 +120,12 @@ export default async function CoffeePage() {
               {section.items.map((item) => (
                 <MenuCard
                   key={item.id}
-                  name={item.name}
-                  description={item.description}
+                  name={localizedText(item.name, item.nameEn, locale)}
+                  description={localizedOptionalText(item.description, item.descriptionEn, locale)}
                   price={item.price}
                   photoKey={item.photoKey}
                   accent={section.name.toLowerCase().includes("matcha")}
+                  currency={t("грн", "UAH")}
                 />
               ))}
             </div>
@@ -125,12 +142,14 @@ function MenuCard({
   price,
   photoKey,
   accent,
+  currency,
 }: {
   name: string;
   description: string | null;
   price: number;
   photoKey: string | null;
   accent?: boolean;
+  currency: string;
 }) {
   return (
     <div className="text-center">
@@ -152,7 +171,9 @@ function MenuCard({
         {name}
       </h3>
       {description && <p className="mx-auto mt-1 max-w-[26ch] text-sm text-coffee-ink/70">{description}</p>}
-      <p className="mt-2 text-coffee-ink/85">{price} грн</p>
+      <p className="mt-2 text-coffee-ink/85">
+        {price} {currency}
+      </p>
     </div>
   );
 }

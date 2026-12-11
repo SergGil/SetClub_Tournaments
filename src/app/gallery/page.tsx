@@ -1,17 +1,24 @@
+import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 
 import { LoadMore } from "@/components/load-more";
 import { SearchInput } from "@/components/search-input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateUTC } from "@/lib/date-format";
+import { tournamentName } from "@/lib/i18n/content";
+import { localeAlternates } from "@/lib/i18n/seo";
+import { getTranslator } from "@/lib/i18n/server";
 import { parseShowParam } from "@/lib/load-more";
 import { countLabel, PHOTO_FORMS, TOURNAMENT_FORMS } from "@/lib/pluralize";
 import { getTournamentsWithPhotosAcrossSports } from "@/lib/queries/photos";
 import { publicPhotoUrl } from "@/lib/r2";
 
-export const metadata = { title: "Фото", alternates: { canonical: "/gallery" } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getTranslator();
+  return { title: t("Фото", "Photos"), alternates: localeAlternates("/gallery", locale) };
+}
 
 const PAGE_SIZE = 24;
 
@@ -31,25 +38,31 @@ export default async function GalleryPage({
 }) {
   const { show: showParam, q: query } = await searchParams;
   const shown = parseShowParam(showParam, PAGE_SIZE);
-  const { tournaments, total } = await getTournamentsWithPhotosAcrossSports(shown, query);
+  const [{ tournaments, total }, { locale, t }] = await Promise.all([
+    getTournamentsWithPhotosAcrossSports(shown, query),
+    getTranslator(),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
-          Фото
+          {t("Фото", "Photos")}
         </h1>
-        <SearchInput placeholder="Пошук турніру…" defaultValue={query} />
+        <SearchInput placeholder={t("Пошук турніру…", "Search tournaments…")} defaultValue={query} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-        {tournaments.map((t) => (
-          <Link key={`${t.sport}-${t.id}`} href={t.sport === "TENNIS" ? `/gallery/${t.id}` : `/gallery/padel/${t.id}`}>
+        {tournaments.map((tournament) => (
+          <Link
+            key={`${tournament.sport}-${tournament.id}`}
+            href={tournament.sport === "TENNIS" ? `/gallery/${tournament.id}` : `/gallery/padel/${tournament.id}`}
+          >
             <Card className="h-full transition-colors hover:border-primary">
               <div className="relative aspect-video">
                 <Image
-                  src={publicPhotoUrl(t.coverKey)}
-                  alt={t.name}
+                  src={publicPhotoUrl(tournament.coverKey)}
+                  alt={tournamentName(tournament, locale)}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
                   className="object-cover"
@@ -57,24 +70,26 @@ export default async function GalleryPage({
               </div>
               <CardHeader>
                 <div className="flex items-center gap-2">
-                  <CardTitle className="text-base">{t.name}</CardTitle>
-                  <Badge variant={t.sport === "TENNIS" ? "secondary" : "teal"}>
-                    {t.sport === "TENNIS" ? "Теніс" : "Падел"}
+                  <CardTitle className="text-base">{tournamentName(tournament, locale)}</CardTitle>
+                  <Badge variant={tournament.sport === "TENNIS" ? "secondary" : "teal"}>
+                    {tournament.sport === "TENNIS" ? t("Теніс", "Tennis") : t("Падел", "Padel")}
                   </Badge>
                 </div>
               </CardHeader>
               <CardContent className="flex flex-col gap-1 text-sm text-muted-foreground">
                 <p>
-                  {formatDateUTC(t.startDate)} – {formatDateUTC(t.endDate)}
+                  {formatDateUTC(tournament.startDate)} – {formatDateUTC(tournament.endDate)}
                 </p>
-                <p>{countLabel(t.photoCount, PHOTO_FORMS)}</p>
+                <p>{countLabel(tournament.photoCount, PHOTO_FORMS, locale)}</p>
               </CardContent>
             </Card>
           </Link>
         ))}
         {tournaments.length === 0 && (
           <p className="text-foreground/80">
-            {query ? `Нічого не знайдено за запитом «${query}».` : "Ще немає фото жодного турніру."}
+            {query
+              ? t(`Нічого не знайдено за запитом «${query}».`, `Nothing found for “${query}”.`)
+              : t("Ще немає фото жодного турніру.", "No tournament photos yet.")}
           </p>
         )}
       </div>
@@ -82,7 +97,10 @@ export default async function GalleryPage({
         shown={tournaments.length}
         total={total}
         href={buildHref(shown + PAGE_SIZE, query)}
-        label={`Показано ${tournaments.length} з ${countLabel(total, TOURNAMENT_FORMS)}`}
+        label={t(
+          `Показано ${tournaments.length} з ${countLabel(total, TOURNAMENT_FORMS)}`,
+          `Showing ${tournaments.length} of ${countLabel(total, TOURNAMENT_FORMS, locale)}`,
+        )}
       />
     </div>
   );

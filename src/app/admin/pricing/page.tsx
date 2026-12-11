@@ -12,7 +12,7 @@ export default async function AdminPricingPage() {
     redirect("/admin");
   }
 
-  const { intro, prices, image } = await getTennisPricing();
+  const { intro, introEn, prices, image } = await getTennisPricing();
 
   return (
     <div className="flex flex-col gap-6">
@@ -23,7 +23,7 @@ export default async function AdminPricingPage() {
         </Link>{" "}
         розділу Теніс: чотири позиції прайсу, текст під заголовком і картинка-прайс.
       </p>
-      <TennisPricingForm intro={intro} prices={prices} />
+      <TennisPricingForm intro={intro} introEn={introEn} prices={prices} />
       <TennisPricingImageCard image={image} />
     </div>
   );

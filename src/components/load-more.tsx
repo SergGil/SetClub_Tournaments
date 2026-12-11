@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useLocalizedRouter, useT } from "@/lib/i18n/client";
+import Link from "@/components/localized-link";
+
 import { useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -28,7 +29,8 @@ export function LoadMore({
   href: string;
   label: string;
 }) {
-  const router = useRouter();
+  const router = useLocalizedRouter();
+  const t = useT();
   const sentinelRef = useRef<HTMLDivElement>(null);
   // Read through a ref rather than an effect dependency, so the single
   // observer created below (attached once) always sees the latest href/done
@@ -78,7 +80,7 @@ export function LoadMore({
     <div ref={sentinelRef} className="flex flex-col items-center gap-2 pt-2">
       <p className="text-sm text-muted-foreground">{label}</p>
       <Button variant="outline" render={<Link href={href} scroll={false} />}>
-        Завантажити ще
+        {t("Завантажити ще", "Load more")}
       </Button>
     </div>
   );

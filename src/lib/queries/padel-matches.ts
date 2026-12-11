@@ -3,7 +3,7 @@ import { loadNewestFirst, matchCalendarDayWhere, sortMatchesNewestFirst } from "
 import { seededFirstMatches } from "@/lib/seeded-match-players";
 
 export const padelMatchWithDetailsInclude = {
-  tournament: { select: { id: true, name: true } },
+  tournament: { select: { id: true, name: true, nameEn: true } },
   players: {
     include: {
       player: {

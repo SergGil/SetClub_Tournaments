@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { signOutAction } from "@/lib/actions/auth";
+import { useT } from "@/lib/i18n/client";
 
 function isRedirectError(error: unknown): boolean {
   return (
@@ -25,6 +26,7 @@ function isRedirectError(error: unknown): boolean {
 }
 
 export function SignOutButton() {
+  const t = useT();
   const [pending, setPending] = useState(false);
 
   async function handleSignOut() {
@@ -37,21 +39,21 @@ export function SignOutButton() {
       // the navigation still happens; only a genuine failure gets a toast.
       if (isRedirectError(error)) throw error;
       setPending(false);
-      toast.error("Не вдалося вийти з акаунту");
+      toast.error(t("Не вдалося вийти з акаунту", "Couldn't sign out"));
     }
   }
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="ghost" size="sm" />}>Вийти</AlertDialogTrigger>
+      <AlertDialogTrigger render={<Button variant="ghost" size="sm" />}>{t("Вийти", "Sign out")}</AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Вийти з акаунту?</AlertDialogTitle>
+          <AlertDialogTitle>{t("Вийти з акаунту?", "Sign out of your account?")}</AlertDialogTitle>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Скасувати</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>{t("Скасувати", "Cancel")}</AlertDialogCancel>
           <AlertDialogAction onClick={() => void handleSignOut()} disabled={pending}>
-            {pending ? "Вихід…" : "Вийти"}
+            {pending ? t("Вихід…", "Signing out…") : t("Вийти", "Sign out")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

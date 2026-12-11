@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { toast } from "sonner";
 
+import { EnglishField, EnglishFields, hasEnglish } from "@/components/admin/english-fields";
 import { RequiredMark } from "@/components/admin/required-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,9 +30,20 @@ type HomePanelFormProps = {
   eyebrow: string | null;
   title: string;
   description: string | null;
+  eyebrowEn?: string | null;
+  titleEn?: string | null;
+  descriptionEn?: string | null;
 };
 
-export function HomePanelForm({ panelKey, eyebrow, title, description }: HomePanelFormProps) {
+export function HomePanelForm({
+  panelKey,
+  eyebrow,
+  title,
+  description,
+  eyebrowEn,
+  titleEn,
+  descriptionEn,
+}: HomePanelFormProps) {
   const [state, formAction] = useActionState(updateHomePanelSettingsAction, initialState);
   const fieldErrors = state.fieldErrors ?? {};
   const idPrefix = `home-panel-${panelKey.toLowerCase()}`;
@@ -119,6 +131,34 @@ export function HomePanelForm({ panelKey, eyebrow, title, description }: HomePan
           </p>
         )}
       </div>
+
+      <EnglishFields open={hasEnglish(eyebrowEn, titleEn, descriptionEn)}>
+        <EnglishField
+          id={`${idPrefix}-eyebrow-en`}
+          name="eyebrowEn"
+          label="Eyebrow"
+          maxLength={30}
+          defaultValue={eyebrowEn}
+          error={fieldErrors.eyebrowEn}
+        />
+        <EnglishField
+          id={`${idPrefix}-title-en`}
+          name="titleEn"
+          label="Title"
+          maxLength={20}
+          defaultValue={titleEn}
+          error={fieldErrors.titleEn}
+        />
+        <EnglishField
+          id={`${idPrefix}-description-en`}
+          name="descriptionEn"
+          label="Description"
+          maxLength={160}
+          multiline
+          defaultValue={descriptionEn}
+          error={fieldErrors.descriptionEn}
+        />
+      </EnglishFields>
 
       {state.error && <p className="text-sm text-destructive">{state.error}</p>}
 

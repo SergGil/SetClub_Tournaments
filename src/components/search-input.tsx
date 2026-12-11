@@ -1,8 +1,9 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { useLocalizedRouter, useRoutePathname } from "@/lib/i18n/client";
 import { Input } from "@/components/ui/input";
 
 /**
@@ -25,8 +26,8 @@ export function SearchInput({
   placeholder: string;
   defaultValue?: string;
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
+  const router = useLocalizedRouter();
+  const pathname = useRoutePathname();
   const searchParams = useSearchParams();
   const [value, setValue] = useState(defaultValue ?? "");
 

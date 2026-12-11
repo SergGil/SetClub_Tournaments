@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import { notFound } from "next/navigation";
 
 import { MatchSummary } from "@/components/match-summary";
@@ -8,6 +8,9 @@ import { PlayerMatchHistory, PlayerProfileHeader, PlayerStatCards } from "@/comp
 import { RatingClubSection } from "@/components/player-rating-section";
 import { Card, CardContent } from "@/components/ui/card";
 import { findBestPartner } from "@/lib/best-partner";
+import { localizeAchievement } from "@/lib/i18n/achievements";
+import { localeAlternates } from "@/lib/i18n/seo";
+import { getTranslator } from "@/lib/i18n/server";
 import { loadPlayerAchievements } from "@/lib/player-achievements-data";
 import { fullDisplayName } from "@/lib/player-display";
 import { buildProfileView } from "@/lib/player-profile";
@@ -84,9 +87,9 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const player = await getPlayerById(id);
-  if (!player) return { title: "Гравець" };
-  return { title: fullDisplayName(player), alternates: { canonical: `/players/${id}` } };
+  const [player, { locale, t }] = await Promise.all([getPlayerById(id), getTranslator()]);
+  if (!player) return { title: t("Гравець", "Player") };
+  return { title: fullDisplayName(player), alternates: localeAlternates(`/players/${id}`, locale) };
 }
 
 export default async function PlayerProfilePage({
@@ -100,6 +103,7 @@ export default async function PlayerProfilePage({
   const query = await searchParams;
   const player = await getPlayerById(id);
   if (!player) notFound();
+  const { locale, t } = await getTranslator();
 
   const [stats, matches, generalSection, womensOnlyTournamentIds] = await Promise.all([
     getPlayerStats(id),
@@ -125,7 +129,7 @@ export default async function PlayerProfilePage({
   ]);
 
   const bestPartner = findBestPartner(matches, id);
-  const view = buildProfileView(matches, id, query, `/players/${id}`);
+  const view = buildProfileView(matches, id, query, `/players/${id}`, locale);
   const visibleMatches = view.visibleMatches;
 
   return (
@@ -134,25 +138,33 @@ export default async function PlayerProfilePage({
         player={player}
         stats={stats}
         backHref="/players"
-        backLabel="← Усі гравці"
-        noMatchesLabel="Ще немає жодного матчу"
+        backLabel={t("← Усі гравці", "← All players")}
+        noMatchesLabel={t("Ще немає жодного матчу", "No matches yet")}
+        locale={locale}
       />
 
-      <PlayerAchievements achievements={achievements} />
+      <PlayerAchievements achievements={achievements.map((achievement) => localizeAchievement(achievement, locale))} />
 
-      <PlayerStatCards stats={stats} view={view} />
+      <PlayerStatCards stats={stats} view={view} locale={locale} />
 
-      <RatingClubSection title="Рейтинг клубу" section={generalSection} />
+      <RatingClubSection title={t("Рейтинг клубу", "Club rating")} section={generalSection} locale={locale} />
       {/* Only rendered when the player actually has a rating in the women's
           pool (see RatingClubSection) - most players never will, since it's
           scoped to isWomensOnly tournaments only. */}
-      <RatingClubSection title="Жіночий рейтинг клубу" section={womenSection} poolParam="women" />
+      <RatingClubSection
+        title={t("Жіночий рейтинг клубу", "Club women's rating")}
+        section={womenSection}
+        poolParam="women"
+        locale={locale}
+      />
 
       {bestPartner && (
         <Card>
           <CardContent className="flex items-center justify-between gap-3 p-4">
             <div>
-              <p className="text-sm font-medium text-muted-foreground">Найкращий партнер (парні)</p>
+              <p className="text-sm font-medium text-muted-foreground">
+                {t("Найкращий партнер (парні)", "Best partner (doubles)")}
+              </p>
               <Link href={`/players/${bestPartner.partnerId}`} className="text-lg font-semibold hover:underline">
                 {bestPartner.name}
               </Link>
@@ -164,7 +176,7 @@ export default async function PlayerProfilePage({
         </Card>
       )}
 
-      <PlayerMatchHistory player={player} view={view} visibleCount={visibleMatches.length}>
+      <PlayerMatchHistory player={player} view={view} visibleCount={visibleMatches.length} locale={locale}>
         {visibleMatches.map((match) => {
           // Each match's SET.club rank badge reads whichever pool that
           // match's OWN tournament actually belongs to (docs/RATING.md) -
@@ -176,6 +188,7 @@ export default async function PlayerProfilePage({
               key={match.id}
               match={match}
               perspectivePlayerId={id}
+              locale={locale}
               singlesRankById={section.singlesRankById}
               doublesRankById={section.doublesRankById}
             />

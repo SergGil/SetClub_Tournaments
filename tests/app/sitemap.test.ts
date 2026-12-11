@@ -36,6 +36,24 @@ describe("sitemap", () => {
     expect(list).not.toContain("/players/padel-only");
   });
 
+  // docs/I18N.md: every page is offered in both languages, each entry naming
+  // both versions, so Google finds the English pages straight away.
+  it("lists every page in English too, each with its language pair", async () => {
+    const entries = await sitemap();
+    const list = entries.map((entry) => new URL(entry.url).pathname);
+    expect(list).toEqual(expect.arrayContaining(["/en", "/en/tennis/pricing", "/en/tournaments/t1", "/en/news/n1"]));
+    expect(list.filter((path) => path === "/en" || path.startsWith("/en/"))).toHaveLength(entries.length / 2);
+
+    const pricing = entries.filter((entry) => entry.url.endsWith("/tennis/pricing"));
+    expect(pricing).toHaveLength(2);
+    for (const entry of pricing) {
+      const languages = entry.alternates?.languages as Record<string, string>;
+      expect(new URL(languages.uk).pathname).toBe("/tennis/pricing");
+      expect(new URL(languages.en).pathname).toBe("/en/tennis/pricing");
+      expect(languages["x-default"]).toBe(languages.uk);
+    }
+  });
+
   // Padel is closed to visitors - its pages are noindex (src/app/padel/layout.tsx)
   // and must not be offered to search engines here either.
   it.runIf(!PADEL_IS_PUBLIC)("leaves out every /padel page while padel is closed", async () => {

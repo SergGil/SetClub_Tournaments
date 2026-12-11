@@ -4,6 +4,7 @@ import { MoonIcon } from "lucide-react";
 import { useSyncExternalStore } from "react";
 
 import { Switch } from "@/components/ui/switch";
+import { useT } from "@/lib/i18n/client";
 
 const STORAGE_KEY = "setclub:theme";
 const HTML_CLASS = "dark";
@@ -38,15 +39,16 @@ function setDarkTheme(next: boolean) {
 }
 
 export function ThemeToggle() {
+  const t = useT();
   const checked = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   return (
     <label
       className="flex min-h-11 min-w-11 items-center justify-center gap-1.5"
-      title="Темна тема"
+      title={t("Темна тема", "Dark theme")}
     >
       <MoonIcon className="size-4 text-muted-foreground" />
-      <Switch checked={checked} onCheckedChange={setDarkTheme} aria-label="Темна тема" />
+      <Switch checked={checked} onCheckedChange={setDarkTheme} aria-label={t("Темна тема", "Dark theme")} />
     </label>
   );
 }

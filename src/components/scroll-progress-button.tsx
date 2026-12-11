@@ -3,6 +3,7 @@
 import { ChevronUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // Ring geometry in SVG user units - the viewBox matches the button's 48px
@@ -35,6 +36,7 @@ function readScrollProgress(): number {
  * grows without a scroll (LoadMore appending a page of results).
  */
 export function ScrollProgressButton() {
+  const t = useT();
   const ringRef = useRef<SVGCircleElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -74,7 +76,7 @@ export function ScrollProgressButton() {
     <button
       type="button"
       onClick={scrollToTop}
-      aria-label="Прокрутити нагору"
+      aria-label={t("Прокрутити нагору", "Scroll to top")}
       data-state={visible ? "visible" : "hidden"}
       className={cn(
         "fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 grid size-12 place-items-center rounded-full bg-background/80 text-primary shadow-md shadow-black/5 backdrop-blur-sm",

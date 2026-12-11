@@ -22,12 +22,20 @@ export function getPadelTournamentsWithPhotos(query?: string) {
   return prisma.padelTournament.findMany({
     where: {
       photos: { some: {} },
-      ...(query ? { name: { contains: query, mode: "insensitive" } } : {}),
+      ...(query
+        ? {
+            OR: [
+              { name: { contains: query, mode: "insensitive" as const } },
+              { nameEn: { contains: query, mode: "insensitive" as const } },
+            ],
+          }
+        : {}),
     },
     orderBy: { startDate: "desc" },
     select: {
       id: true,
       name: true,
+      nameEn: true,
       startDate: true,
       endDate: true,
       photos: { orderBy: [{ isCover: "desc" }, { createdAt: "desc" }], take: 1, select: { key: true } },

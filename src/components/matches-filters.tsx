@@ -1,9 +1,10 @@
 "use client";
 
 import { XIcon } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
+
 import { useState } from "react";
 
+import { useLocalizedRouter, useRoutePathname, useT } from "@/lib/i18n/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,12 +22,6 @@ const ALL = "ALL";
 /** "ALL" ("Усі статуси") is also the page's default when no status filter is chosen. */
 export type StatusFilterSelection = MatchStatusFilterValue | "ALL";
 
-const STATUS_LABEL: Record<string, string> = {
-  [ALL]: "Усі статуси",
-  SCHEDULED: "Заплановані",
-  COMPLETED: "Завершені",
-};
-
 export function MatchesFilters({
   players,
   selectedPlayerId,
@@ -38,11 +33,17 @@ export function MatchesFilters({
   selectedDate?: string;
   selectedStatus: StatusFilterSelection;
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
+  const router = useLocalizedRouter();
+  const pathname = useRoutePathname();
+  const t = useT();
+  const statusLabel: Record<string, string> = {
+    [ALL]: t("Усі статуси", "All statuses"),
+    SCHEDULED: t("Заплановані", "Scheduled"),
+    COMPLETED: t("Завершені", "Completed"),
+  };
   const [playerSearch, setPlayerSearch] = useState("");
   const items = {
-    [ALL]: "Усі гравці",
+    [ALL]: t("Усі гравці", "All players"),
     ...Object.fromEntries(players.map((p) => [p.id, p.name])),
   };
   const normalizedPlayerSearch = playerSearch.trim().toLowerCase();
@@ -76,7 +77,7 @@ export function MatchesFilters({
           if (!open) setPlayerSearch("");
         }}
       >
-        <SelectTrigger size="lg" className="w-full sm:w-56" aria-label="Фільтр за гравцем">
+        <SelectTrigger size="lg" className="w-full sm:w-56" aria-label={t("Фільтр за гравцем", "Filter by player")}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent
@@ -85,25 +86,25 @@ export function MatchesFilters({
               autoFocus
               value={playerSearch}
               onChange={(e) => setPlayerSearch(e.target.value)}
-              placeholder="Пошук…"
+              placeholder={t("Пошук…", "Search…")}
               className="h-7"
             />
           }
         >
-          <SelectItem value={ALL}>Усі гравці</SelectItem>
+          <SelectItem value={ALL}>{t("Усі гравці", "All players")}</SelectItem>
           {filteredPlayers.map((player) => (
             <SelectItem key={player.id} value={player.id}>
               {player.name}
             </SelectItem>
           ))}
           {filteredPlayers.length === 0 && (
-            <p className="px-2 py-1.5 text-xs text-muted-foreground">Нічого не знайдено</p>
+            <p className="px-2 py-1.5 text-xs text-muted-foreground">{t("Нічого не знайдено", "Nothing found")}</p>
           )}
         </SelectContent>
       </Select>
 
       <Select
-        items={STATUS_LABEL}
+        items={statusLabel}
         value={selectedStatus}
         onValueChange={(value) =>
           pushFilters({
@@ -113,19 +114,19 @@ export function MatchesFilters({
           })
         }
       >
-        <SelectTrigger size="lg" className="w-full sm:w-44" aria-label="Фільтр за статусом">
+        <SelectTrigger size="lg" className="w-full sm:w-44" aria-label={t("Фільтр за статусом", "Filter by status")}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ALL}>Усі статуси</SelectItem>
-          <SelectItem value="SCHEDULED">Заплановані</SelectItem>
-          <SelectItem value="COMPLETED">Завершені</SelectItem>
+          <SelectItem value={ALL}>{statusLabel[ALL]}</SelectItem>
+          <SelectItem value="SCHEDULED">{statusLabel.SCHEDULED}</SelectItem>
+          <SelectItem value="COMPLETED">{statusLabel.COMPLETED}</SelectItem>
         </SelectContent>
       </Select>
 
       <div className="flex w-full items-center gap-2 sm:w-auto">
         <Label htmlFor="matches-date-filter" className="text-sm text-muted-foreground">
-          Дата:
+          {t("Дата:", "Date:")}
         </Label>
         <Input
           id="matches-date-filter"
@@ -144,7 +145,7 @@ export function MatchesFilters({
 
       {hasFilter && (
         <Button type="button" variant="ghost" size="sm" onClick={() => router.push(pathname)}>
-          <XIcon /> Скинути фільтри
+          <XIcon /> {t("Скинути фільтри", "Clear filters")}
         </Button>
       )}
     </div>

@@ -1,9 +1,10 @@
 import { MenuIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 
 import { SignInButton } from "@/components/auth-buttons";
 import { BackgroundToggle } from "@/components/background-toggle";
 import { IdentityLink } from "@/components/identity-link";
+import { LanguageSwitch } from "@/components/language-switch";
 import { Logo } from "@/components/logo";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import {
@@ -25,11 +26,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { auth } from "@/lib/auth";
+import { getTranslator } from "@/lib/i18n/server";
 import { getAdminScope } from "@/lib/permissions";
 import { getPlayerByUserId } from "@/lib/queries/players";
 import {
   ADMIN_NAV_LINK,
   COFFEE_NAV_LINKS,
+  localizeNavLinks,
   NAV_LINKS,
   PADEL_NAV_LINKS,
   SITE_NAME,
@@ -41,6 +44,7 @@ export async function Nav() {
   // `cacheComponents` comment and docs/CACHE_COMPONENTS.md for why that's
   // investigated-and-reverted rather than fixed.
   const session = await auth();
+  const { locale, t } = await getTranslator();
   const user = session?.user;
   const player = user ? await getPlayerByUserId(user.id) : null;
   const displayName = player?.name ?? user?.name;
@@ -52,15 +56,18 @@ export async function Nav() {
   // it publicly yet, so only a superadmin or a PADEL-domain admin gets a nav
   // entry point at all; everyone else gets an empty link list while there.
   const hasPadelAdminAccess = isSuperAdmin || domains.includes("PADEL");
-  const defaultLinks = hasAdminAccess
-    ? [...NAV_LINKS, ADMIN_NAV_LINK]
-    : NAV_LINKS;
-  const coffeeLinks = hasCoffeeAdminAccess
-    ? [...COFFEE_NAV_LINKS, ADMIN_NAV_LINK]
-    : COFFEE_NAV_LINKS;
-  const padelLinks = hasPadelAdminAccess
-    ? [...PADEL_NAV_LINKS, ADMIN_NAV_LINK]
-    : [];
+  const defaultLinks = localizeNavLinks(
+    hasAdminAccess ? [...NAV_LINKS, ADMIN_NAV_LINK] : NAV_LINKS,
+    locale,
+  );
+  const coffeeLinks = localizeNavLinks(
+    hasCoffeeAdminAccess ? [...COFFEE_NAV_LINKS, ADMIN_NAV_LINK] : COFFEE_NAV_LINKS,
+    locale,
+  );
+  const padelLinks = localizeNavLinks(
+    hasPadelAdminAccess ? [...PADEL_NAV_LINKS, ADMIN_NAV_LINK] : [],
+    locale,
+  );
 
   return (
     <>
@@ -130,7 +137,7 @@ export async function Nav() {
                 href="/admin"
                 className="text-sm whitespace-nowrap text-muted-foreground hover:text-foreground"
               >
-                Адмін-панель
+                {t("Адмін-панель", "Admin panel")}
               </Link>
             </ShowOnHomeIfAuthorized>
             {/*
@@ -153,7 +160,7 @@ export async function Nav() {
                 href="/tennis"
                 className="hidden text-sm whitespace-nowrap text-muted-foreground hover:text-foreground sm:inline"
               >
-                Теніс
+                {t("Теніс", "Tennis")}
               </Link>
             </ShowOnAdminIfAuthorized>
             <ShowOnAdminIfAuthorized authorized={hasCoffeeAdminAccess}>
@@ -161,7 +168,7 @@ export async function Nav() {
                 href="/coffee"
                 className="hidden text-sm whitespace-nowrap text-muted-foreground hover:text-foreground sm:inline"
               >
-                Кава
+                {t("Кава", "Coffee")}
               </Link>
             </ShowOnAdminIfAuthorized>
             <ShowOnAdminIfAuthorized authorized={hasPadelAdminAccess}>
@@ -169,25 +176,26 @@ export async function Nav() {
                 href="/padel"
                 className="hidden text-sm whitespace-nowrap text-muted-foreground hover:text-foreground sm:inline"
               >
-                Падел
+                {t("Падел", "Padel")}
               </Link>
             </ShowOnAdminIfAuthorized>
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+            <LanguageSwitch />
             <ThemeToggle />
             <HideOnHubPages>
               <BackgroundToggle
                 storageKey="setclub:bg-photo"
                 htmlClass="bg-photo"
-                label="Фото корту як фон сайту"
+                label={t("Фото корту як фон сайту", "Court photo as site background")}
               />
             </HideOnHubPages>
             <ShowOnPadelIfAuthorized authorized={hasPadelAdminAccess}>
               <BackgroundToggle
                 storageKey="setclub:bg-photo-padel"
                 htmlClass="bg-photo-padel"
-                label="Фото падел-корту як фон сайту"
+                label={t("Фото падел-корту як фон сайту", "Padel court photo as site background")}
               />
             </ShowOnPadelIfAuthorized>
             <HideOnHome>
@@ -226,7 +234,7 @@ export async function Nav() {
                   }
                 >
                   <MenuIcon />
-                  <span className="sr-only">Меню</span>
+                  <span className="sr-only">{t("Меню", "Menu")}</span>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <NavLinksDropdownItems
@@ -260,14 +268,14 @@ export async function Nav() {
                       variant="accent"
                       className="hidden min-[1400px]:inline-flex"
                     >
-                      {isSuperAdmin ? "Суперадмін" : "Адмін"}
+                      {isSuperAdmin ? t("Суперадмін", "Superadmin") : t("Адмін", "Admin")}
                     </Badge>
                   )}
                 </IdentityLink>
                 <SignOutButton />
               </>
             ) : (
-              <SignInButton />
+              <SignInButton locale={locale} />
             )}
           </div>
         </div>

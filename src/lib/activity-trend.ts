@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/i18n/locale";
+
 const MONTH_LABELS = [
   "Січ",
   "Лют",
@@ -13,15 +15,18 @@ const MONTH_LABELS = [
   "Гру",
 ] as const;
 
+const MONTH_LABELS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
+
 export type MonthlyCount = { key: string; label: string; count: number };
 
 function monthKey(date: Date): string {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
-function monthLabel(key: string): string {
+/** "2026-07" -> "Лип 2026" / "Jul 2026". `label` on MonthlyCount is the Ukrainian one (the API returns it); pages re-label with the page's locale. */
+export function monthLabel(key: string, locale: Locale = "uk"): string {
   const [year, month] = key.split("-");
-  return `${MONTH_LABELS[Number(month) - 1]} ${year}`;
+  return `${(locale === "en" ? MONTH_LABELS_EN : MONTH_LABELS)[Number(month) - 1]} ${year}`;
 }
 
 function nextMonthKey(key: string): string {

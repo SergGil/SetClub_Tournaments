@@ -1,7 +1,8 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
+import { useRoutePathname } from "@/lib/i18n/client";
 
 const CLASSES = {
   coffee: "coffee-route",
@@ -16,7 +17,7 @@ const CLASSES = {
  * photo rule in globals.css win by default.
  */
 function useSection(): "coffee" | "padel" | null {
-  const pathname = usePathname();
+  const pathname = useRoutePathname();
   const searchParams = useSearchParams();
   if (pathname.startsWith("/coffee")) return "coffee";
   if (pathname.startsWith("/padel")) return "padel";

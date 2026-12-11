@@ -2,7 +2,7 @@ import { cache } from "react";
 
 import { prisma } from "@/lib/db";
 import { publicPhotoUrl } from "@/lib/r2";
-import { DEFAULT_PRICING_IMAGE, DEFAULT_PRICING_INTRO, mergeTennisPrices } from "@/lib/tennis-pricing";
+import { DEFAULT_PRICING_IMAGE, DEFAULT_PRICING_INTRO, DEFAULT_PRICING_INTRO_EN, mergeTennisPrices } from "@/lib/tennis-pricing";
 import type { TennisPrices } from "@/lib/tennis-pricing";
 
 /** Fixed id for the TennisPricingSettings singleton row - see prisma/schema.prisma. */
@@ -16,6 +16,8 @@ export type TennisPricingImage =
 
 export type TennisPricing = {
   intro: string;
+  /** The English intro (docs/I18N.md); null when an admin rewrote the Ukrainian one without adding English. */
+  introEn: string | null;
   prices: TennisPrices;
   image: TennisPricingImage;
 };
@@ -44,6 +46,9 @@ export const getTennisPricing = cache(async (): Promise<TennisPricing> => {
 
   return {
     intro: settings?.intro ?? DEFAULT_PRICING_INTRO,
+    introEn:
+      settings?.introEn ||
+      (!settings || settings.intro === DEFAULT_PRICING_INTRO ? DEFAULT_PRICING_INTRO_EN : null),
     prices: mergeTennisPrices(rows),
     image,
   };

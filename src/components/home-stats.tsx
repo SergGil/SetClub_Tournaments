@@ -1,8 +1,9 @@
 import { homeStatItems } from "@/lib/home-stat-items";
+import type { Locale } from "@/lib/i18n/locale";
 import type { HomeStats as HomeStatsData } from "@/lib/queries/home-stats";
 
-export function HomeStats({ stats }: { stats: HomeStatsData }) {
-  const items = homeStatItems(stats);
+export function HomeStats({ stats, locale = "uk" }: { stats: HomeStatsData; locale?: Locale }) {
+  const items = homeStatItems(stats, locale);
 
   return (
     // The dark backdrop lives on its own wrapper, never on the animated

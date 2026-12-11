@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/i18n/locale";
+
 type NamedPlayer = { name: string; nickname?: string | null };
 
 /** Nickname if set, else the real name - the default everywhere in public UI. */
@@ -72,14 +74,16 @@ type GenderedPlayer = { gender?: "MALE" | "FEMALE" | null };
  * GENDER_LABEL leaves it unset rather than guessing). A doubles pair retires
  * together, so it gets the plural "Знялися з матчу" - same rule as wonVerb.
  */
-export function retiredLabel(retiringSide: GenderedPlayer[]): string {
+export function retiredLabel(retiringSide: GenderedPlayer[], locale: Locale = "uk"): string {
+  if (locale === "en") return "Retired";
   if (retiringSide.length > 1) return "Знялися з матчу";
   if (retiringSide[0]?.gender === "FEMALE") return "Знялась з матчу";
   return "Знявся з матчу";
 }
 
 /** "переміг"/"перемогла" for a single winner, agreeing with their recorded gender (unknown -> masculine), and plural "перемогли" for a doubles pair ("Іван / Петро перемогли ..." - the subject is two people, whatever their genders). */
-export function wonVerb(winningSide: GenderedPlayer[]): string {
+export function wonVerb(winningSide: GenderedPlayer[], locale: Locale = "uk"): string {
+  if (locale === "en") return "beat";
   if (winningSide.length > 1) return "перемогли";
   if (winningSide[0]?.gender === "FEMALE") return "перемогла";
   return "переміг";

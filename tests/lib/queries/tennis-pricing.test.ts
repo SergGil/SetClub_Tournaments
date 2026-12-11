@@ -10,7 +10,12 @@ vi.mock("@/lib/db", () => ({ prisma: prismaMock }));
 vi.mock("@/lib/r2", () => ({ publicPhotoUrl: (key: string) => `https://photos.example.test/${key}` }));
 
 import { getTennisPrices, getTennisPricing, TENNIS_PRICING_SETTINGS_ID } from "@/lib/queries/tennis-pricing";
-import { DEFAULT_PRICING_IMAGE, DEFAULT_PRICING_INTRO, DEFAULT_TENNIS_PRICES } from "@/lib/tennis-pricing";
+import {
+  DEFAULT_PRICING_IMAGE,
+  DEFAULT_PRICING_INTRO,
+  DEFAULT_PRICING_INTRO_EN,
+  DEFAULT_TENNIS_PRICES,
+} from "@/lib/tennis-pricing";
 
 const COURT_ROW = {
   key: "COURT_RENTAL",
@@ -31,6 +36,7 @@ describe("getTennisPricing", () => {
   it("is the shipped page until a Tennis admin saves anything", async () => {
     expect(await getTennisPricing()).toEqual({
       intro: DEFAULT_PRICING_INTRO,
+      introEn: DEFAULT_PRICING_INTRO_EN,
       prices: DEFAULT_TENNIS_PRICES,
       image: { kind: "default", url: DEFAULT_PRICING_IMAGE },
     });
@@ -44,16 +50,23 @@ describe("getTennisPricing", () => {
     prismaMock.tennisPricingSettings.findUnique.mockResolvedValue({
       id: TENNIS_PRICING_SETTINGS_ID,
       intro: "Новий вступ",
+      introEn: null,
       imageKey: null,
       imageHidden: false,
     });
     const pricing = await getTennisPricing();
     expect(pricing.intro).toBe("Новий вступ");
+    // A rewritten Ukrainian intro without English: the English page shows the Ukrainian one.
+    expect(pricing.introEn).toBeNull();
+    // English twins: the shipped one where the Ukrainian is still the shipped text.
     expect(pricing.prices.COURT_RENTAL).toEqual({
       label: "Оренда корту",
       price: 450,
       unit: "1 година",
       description: "Новий опис",
+      labelEn: "Court rental",
+      unitEn: "1 hour",
+      descriptionEn: null,
     });
     expect(pricing.prices.BALL_BASKET).toEqual(DEFAULT_TENNIS_PRICES.BALL_BASKET);
   });

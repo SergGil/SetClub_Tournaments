@@ -1,13 +1,29 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
+
+import { hasEnPrefix } from "@/lib/i18n/locale";
+
+function noopSubscribe() {
+  return () => {};
+}
+
 export default function GlobalError({
   unstable_retry,
 }: {
   error: Error & { digest?: string };
   unstable_retry: () => void;
 }) {
+  // No I18nProvider here - this boundary replaces the root layout - so the
+  // language comes straight from the URL (/en/...). The server snapshot is
+  // Ukrainian; an English page switches right after hydration.
+  const en = useSyncExternalStore(
+    noopSubscribe,
+    () => hasEnPrefix(window.location.pathname),
+    () => false,
+  );
   return (
-    <html lang="uk">
+    <html lang={en ? "en" : "uk"}>
       <head>
         {/*
           Same anti-flash script as layout.tsx - global-error replaces the
@@ -45,12 +61,14 @@ export default function GlobalError({
           html.dark body { background: #0a0a0a !important; color: #fafafa !important; }
           html.dark button { background: #3f7a5c !important; color: #fafafa !important; }
         `}</style>
-        <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>Щось пішло не так</h1>
+        <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>{en ? "Something went wrong" : "Щось пішло не так"}</h1>
         {/* #52525b, not the lighter #6b7280 used elsewhere for muted text - on white this
             is the one screen where ~7.8:1 contrast matters more than matching the app's usual
             (lighter, ~3.2:1) muted-text tone. Dark mode is unaffected: the `html.dark body`
             rule below already overrides this to #fafafa via `!important`. */}
-        <p style={{ color: "#52525b" }}>Сталася неочікувана помилка. Спробуйте ще раз.</p>
+        <p style={{ color: "#52525b" }}>
+          {en ? "An unexpected error occurred. Please try again." : "Сталася неочікувана помилка. Спробуйте ще раз."}
+        </p>
         <div style={{ marginTop: "0.5rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
           <button
             onClick={() => unstable_retry()}
@@ -64,7 +82,7 @@ export default function GlobalError({
               cursor: "pointer",
             }}
           >
-            Спробувати ще раз
+            {en ? "Try again" : "Спробувати ще раз"}
           </button>
           {/*
             Plain <a>, not next/link's Link: this file replaces the whole
@@ -74,9 +92,8 @@ export default function GlobalError({
             override of its own - it already tracks the `html.dark body`
             color rule above.
           */}
-          {/* oxlint-disable-next-line nextjs/no-html-link-for-pages -- next/link needs App Router context, unavailable in this replaced-<html> boundary */}
           <a
-            href="/"
+            href={en ? "/en" : "/"}
             style={{
               padding: "0.5rem 1rem",
               borderRadius: "0.5rem",
@@ -86,7 +103,7 @@ export default function GlobalError({
               textDecoration: "none",
             }}
           >
-            На головну
+            {en ? "Back to home" : "На головну"}
           </a>
         </div>
       </body>

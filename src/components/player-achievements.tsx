@@ -7,6 +7,7 @@ import { MoonBallIcon } from "@/components/moon-ball-icon";
 import { Button } from "@/components/ui/button";
 import type { Achievement } from "@/lib/achievements";
 import { formatDateKyiv } from "@/lib/date-format";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 /** Per-viewer UI preference, not shared data - see the localStorage guidance in docs/ACHIEVEMENTS.md. Scoped to this player's own achievements block; other profiles aren't affected. */
@@ -48,6 +49,7 @@ function subscribeToHiddenPreference(listener: () => void) {
 }
 
 export function PlayerAchievements({ achievements }: { achievements: Achievement[] }) {
+  const t = useT();
   const hidden = useSyncExternalStore(subscribeToHiddenPreference, readHiddenPreference, () => false);
 
   const earnedCount = achievements.filter((a) => a.earned).length;
@@ -56,9 +58,9 @@ export function PlayerAchievements({ achievements }: { achievements: Achievement
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">
-          Досягнення{" "}
+          {t("Досягнення", "Achievements")}{" "}
           <span className="text-sm font-normal text-muted-foreground">
-            ({earnedCount} з {achievements.length})
+            ({earnedCount} {t("з", "of")} {achievements.length})
           </span>
         </h2>
         <Button
@@ -67,7 +69,7 @@ export function PlayerAchievements({ achievements }: { achievements: Achievement
           size="sm"
           onClick={() => writeHiddenPreference(!hidden)}
         >
-          {hidden ? "Показати" : "Сховати"}
+          {hidden ? t("Показати", "Show") : t("Сховати", "Hide")}
         </Button>
       </div>
       {!hidden && (
@@ -82,6 +84,7 @@ export function PlayerAchievements({ achievements }: { achievements: Achievement
 }
 
 function AchievementChip({ achievement }: { achievement: Achievement }) {
+  const t = useT();
   // formatDateKyiv, not toLocaleDateString: earnedAt mixes a UTC-midnight
   // date-only value (scheduledDate) with genuine timestamps (completedAt/
   // createdAt) - see AchievementMatchInput.playedAt. formatDateKyiv is safe
@@ -89,7 +92,9 @@ function AchievementChip({ achievement }: { achievement: Achievement }) {
   // previous day) and hydration-safe (fixed timezone, not the visitor's or
   // server's) - toLocaleDateString is neither, see date-format.ts.
   const earnedDate = achievement.earnedAt ? formatDateKyiv(new Date(achievement.earnedAt)) : undefined;
-  const title = earnedDate ? `${achievement.description} — здобуто ${earnedDate}` : achievement.description;
+  const title = earnedDate
+    ? `${achievement.description} — ${t("здобуто", "earned")} ${earnedDate}`
+    : achievement.description;
 
   return (
     <div

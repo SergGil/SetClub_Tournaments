@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useRoutePathname } from "@/lib/i18n/client";
 
 /**
  * `/` (the triple-split homepage, docs/HOMEPAGE.md) and `/admin/*` are both
@@ -22,7 +22,7 @@ export function isGenericPage(pathname: string): boolean {
  * shown everywhere else (incl. /tennis and its sub-pages).
  */
 export function HideOnHome({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = useRoutePathname();
   if (isGenericPage(pathname)) return null;
   return <>{children}</>;
 }
@@ -36,7 +36,7 @@ export function HideOnHome({ children }: { children: React.ReactNode }) {
  * ShowOnPadelIfAuthorized below.
  */
 export function HideOnHubPages({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = useRoutePathname();
   if (isGenericPage(pathname) || pathname.startsWith("/coffee") || pathname.startsWith("/padel")) return null;
   return <>{children}</>;
 }
@@ -55,7 +55,7 @@ export function ShowOnPadelIfAuthorized({
   authorized: boolean;
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
+  const pathname = useRoutePathname();
   if (!authorized || !pathname.startsWith("/padel")) return null;
   return <>{children}</>;
 }
@@ -76,7 +76,7 @@ export function ShowOnHomeIfAuthorized({
   authorized: boolean;
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
+  const pathname = useRoutePathname();
   if (!authorized || !isGenericPage(pathname)) return null;
   return <>{children}</>;
 }
@@ -102,7 +102,7 @@ export function ShowOnAdminIfAuthorized({
   authorized: boolean;
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
+  const pathname = useRoutePathname();
   if (!authorized || !pathname.startsWith("/admin")) return null;
   return <>{children}</>;
 }

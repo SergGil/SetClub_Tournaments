@@ -27,6 +27,8 @@ export async function createTournamentCore(session: Awaited<ReturnType<typeof re
     data: {
       name: data.name,
       description: data.description,
+      nameEn: data.nameEn,
+      descriptionEn: data.descriptionEn,
       format: data.format,
       status: data.status,
       surface: data.surface,
@@ -78,6 +80,8 @@ export async function updateTournamentCore(
       data: {
         name: data.name,
         description: data.description,
+        nameEn: data.nameEn,
+        descriptionEn: data.descriptionEn,
         format: data.format,
         status: data.status,
         surface: data.surface,

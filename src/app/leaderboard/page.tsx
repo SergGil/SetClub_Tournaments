@@ -1,4 +1,6 @@
-import Link from "next/link";
+import type { Metadata } from "next";
+
+import Link from "@/components/localized-link";
 
 import { HorizontalScroller } from "@/components/horizontal-scroller";
 import { PageHeroGlow } from "@/components/page-hero-glow";
@@ -14,12 +16,16 @@ import {
   TableRowHeader,
 } from "@/components/ui/table";
 import { buildHeadToHeadMatrix, headToHeadCell } from "@/lib/head-to-head";
+import { type Locale, pick, translator } from "@/lib/i18n/locale";
+import { localeAlternates } from "@/lib/i18n/seo";
+import { getTranslator } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils";
 import { getSession } from "@/lib/permissions";
 import { displayName } from "@/lib/player-display";
 import { getPlayerByUserId, getPlayers } from "@/lib/queries/players";
 import { RANK_STYLE } from "@/lib/rank-style";
 import { getAllPlayerStats, getHeadToHeadMatchRows, getMonthlyActivity, getResultYears } from "@/lib/stats";
+import { monthLabel } from "@/lib/activity-trend";
 import type { MonthlyCount } from "@/lib/activity-trend";
 
 const HEAD_TO_HEAD_SIZE = 8;
@@ -43,14 +49,15 @@ function firstName(name: string) {
  * actually happened. A horizontal carousel (see HorizontalScroller) covers
  * the case where the remaining active months still don't fit the container.
  */
-function MonthlyBarChart({ title, data }: { title: string; data: MonthlyCount[] }) {
+function MonthlyBarChart({ title, data, locale }: { title: string; data: MonthlyCount[]; locale: Locale }) {
+  const t = translator(locale);
   const active = data.filter((d) => d.count > 0);
   const max = Math.max(1, ...active.map((d) => d.count));
   return (
     <div className="flex flex-col gap-2 rounded-xl border bg-card p-4">
       <p className="text-sm font-medium text-muted-foreground">{title}</p>
       {active.length === 0 ? (
-        <p className="text-sm text-foreground/80">Ще немає активності.</p>
+        <p className="text-sm text-foreground/80">{t("Ще немає активності.", "No activity yet.")}</p>
       ) : (
         <HorizontalScroller scrollStepPx={CHART_COLUMN_WIDTH_PX * 4} initialScroll="end">
           <div className="flex flex-col gap-2">
@@ -59,7 +66,7 @@ function MonthlyBarChart({ title, data }: { title: string; data: MonthlyCount[] 
                 <div
                   key={d.key}
                   className="flex w-14 shrink-0 flex-col items-center gap-1.5"
-                  title={`${d.label}: ${d.count}`}
+                  title={`${monthLabel(d.key, locale)}: ${d.count}`}
                 >
                   <span className="text-xs font-medium tabular-nums">{d.count}</span>
                   <div
@@ -75,7 +82,7 @@ function MonthlyBarChart({ title, data }: { title: string; data: MonthlyCount[] 
                   key={d.key}
                   className="w-14 shrink-0 text-center text-xs whitespace-nowrap text-muted-foreground"
                 >
-                  {d.label}
+                  {monthLabel(d.key, locale)}
                 </span>
               ))}
             </div>
@@ -86,18 +93,21 @@ function MonthlyBarChart({ title, data }: { title: string; data: MonthlyCount[] 
   );
 }
 
-export const metadata = { title: "Статистика", alternates: { canonical: "/leaderboard" } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getTranslator();
+  return { title: t("Статистика", "Stats"), alternates: localeAlternates("/leaderboard", locale) };
+}
 
 const TYPE_FILTERS = [
-  { value: undefined, label: "Усі матчі" },
-  { value: "SINGLES", label: "Одиночні (1×1)" },
-  { value: "DOUBLES", label: "Парні (2×2)" },
+  { value: undefined, label: { uk: "Усі матчі", en: "All matches" } },
+  { value: "SINGLES", label: { uk: "Одиночні (1×1)", en: "Singles (1×1)" } },
+  { value: "DOUBLES", label: { uk: "Парні (2×2)", en: "Doubles (2×2)" } },
 ] as const;
 
 const GENDER_FILTERS = [
-  { value: undefined, label: "Усі" },
-  { value: "MALE", label: "Чоловіки" },
-  { value: "FEMALE", label: "Жінки" },
+  { value: undefined, label: { uk: "Усі", en: "All" } },
+  { value: "MALE", label: { uk: "Чоловіки", en: "Men" } },
+  { value: "FEMALE", label: { uk: "Жінки", en: "Women" } },
 ] as const;
 
 function exactWinRatio(row: { wins: number; matchesPlayed: number }) {
@@ -119,6 +129,7 @@ export default async function LeaderboardPage({
   searchParams: Promise<{ type?: string; year?: string; gender?: string }>;
 }) {
   const { type, year, gender } = await searchParams;
+  const { locale, t } = await getTranslator();
   const activeType = type === "SINGLES" || type === "DOUBLES" ? type : undefined;
   const activeGender = gender === "MALE" || gender === "FEMALE" ? gender : undefined;
 
@@ -179,39 +190,41 @@ export default async function LeaderboardPage({
 
       <div>
         <h1 className="text-2xl font-bold tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
-          Загальна статистика
+          {t("Загальна статистика", "Overall stats")}
         </h1>
         <p className="text-sm text-foreground/80">
-          {activeYear ? `Результати за ${activeYear} рік.` : "Результати за всю історію клубу."}
+          {activeYear
+            ? t(`Результати за ${activeYear} рік.`, `Results for ${activeYear}.`)
+            : t("Результати за всю історію клубу.", "Results for the club's whole history.")}
         </p>
       </div>
 
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-muted-foreground">Формат:</span>
+          <span className="text-sm text-muted-foreground">{t("Формат:", "Format:")}</span>
           <PillFilterGroup>
             {TYPE_FILTERS.map((filter) => (
               <PillFilterLink
-                key={filter.label}
+                key={filter.value ?? "all"}
                 href={buildHref(filter.value, activeYear, activeGender)}
                 active={filter.value === activeType}
               >
-                {filter.label}
+                {pick(filter.label, locale)}
               </PillFilterLink>
             ))}
           </PillFilterGroup>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-muted-foreground">Стать:</span>
+          <span className="text-sm text-muted-foreground">{t("Стать:", "Gender:")}</span>
           <PillFilterGroup>
             {GENDER_FILTERS.map((filter) => (
               <PillFilterLink
-                key={filter.label}
+                key={filter.value ?? "all"}
                 href={buildHref(activeType, activeYear, filter.value)}
                 active={filter.value === activeGender}
               >
-                {filter.label}
+                {pick(filter.label, locale)}
               </PillFilterLink>
             ))}
           </PillFilterGroup>
@@ -219,10 +232,10 @@ export default async function LeaderboardPage({
 
         {resultYears.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-muted-foreground">Рік:</span>
+            <span className="text-sm text-muted-foreground">{t("Рік:", "Year:")}</span>
             <PillFilterGroup>
               <PillFilterLink href={buildHref(activeType, undefined, activeGender)} active={!activeYear}>
-                Усі роки
+                {t("Усі роки", "All years")}
               </PillFilterLink>
               {resultYears.map((y) => (
                 <PillFilterLink
@@ -244,13 +257,13 @@ export default async function LeaderboardPage({
           <TableHeader>
             <TableRow>
               <TableHead className="w-12">#</TableHead>
-              <TableHead className="sticky left-0 z-10 bg-card">Гравець</TableHead>
-              <TableHead className="text-right">Турнірів</TableHead>
-              <TableHead className="text-right">Матчів</TableHead>
-              <TableHead className="text-right">Перемог</TableHead>
-              <TableHead className="text-right">Поразок</TableHead>
-              <TableHead className={cn("text-right", HIDDEN_ON_MOBILE)}>Геймів</TableHead>
-              <TableHead className="w-40">% перемог</TableHead>
+              <TableHead className="sticky left-0 z-10 bg-card">{t("Гравець", "Player")}</TableHead>
+              <TableHead className="text-right">{t("Турнірів", "Tournaments")}</TableHead>
+              <TableHead className="text-right">{t("Матчів", "Matches")}</TableHead>
+              <TableHead className="text-right">{t("Перемог", "Wins")}</TableHead>
+              <TableHead className="text-right">{t("Поразок", "Losses")}</TableHead>
+              <TableHead className={cn("text-right", HIDDEN_ON_MOBILE)}>{t("Геймів", "Games")}</TableHead>
+              <TableHead className="w-40">{t("% перемог", "Win %")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -314,7 +327,9 @@ export default async function LeaderboardPage({
             {rows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
-                  {hasFilter ? "Немає гравців за цим фільтром." : "Ще ніхто не зіграв жодного матчу."}
+                  {hasFilter
+                    ? t("Немає гравців за цим фільтром.", "No players match this filter.")
+                    : t("Ще ніхто не зіграв жодного матчу.", "No one has played a match yet.")}
                 </TableCell>
               </TableRow>
             )}
@@ -325,11 +340,12 @@ export default async function LeaderboardPage({
       {topPlayers.length >= 2 && (
         <div className="flex flex-col gap-3">
           <div>
-            <h2 className="text-lg font-semibold">Хто кого обігравав</h2>
+            <h2 className="text-lg font-semibold">{t("Хто кого обігравав", "Who beat whom")}</h2>
             <p className="text-sm text-foreground/80">
-              Особисті зустрічі топ-{topPlayers.length} за перемогами
-              {activeYear ? ` у ${activeYear} році` : ""}. У клітинці — рахунок гравця в рядку проти
-              гравця в стовпці.
+              {t(
+                `Особисті зустрічі топ-${topPlayers.length} за перемогами${activeYear ? ` у ${activeYear} році` : ""}. У клітинці — рахунок гравця в рядку проти гравця в стовпці.`,
+                `Head-to-head record of the top ${topPlayers.length} by wins${activeYear ? ` in ${activeYear}` : ""}. Each cell is the row player's score against the column player.`,
+              )}
             </p>
           </div>
 
@@ -406,11 +422,11 @@ export default async function LeaderboardPage({
           <p className="flex items-center gap-4 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <span className="inline-block size-2 rounded-full" style={{ backgroundColor: "var(--primary)" }} />
-              частіше вигравав
+              {t("частіше вигравав", "won more often")}
             </span>
             <span className="flex items-center gap-1.5">
               <span className="inline-block size-2 rounded-full" style={{ backgroundColor: "var(--destructive)" }} />
-              частіше програвав
+              {t("частіше програвав", "lost more often")}
             </span>
           </p>
         </div>
@@ -418,12 +434,16 @@ export default async function LeaderboardPage({
 
       {(monthlyActivity.matches.length > 0 || monthlyActivity.tournaments.length > 0) && (
         <div className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold">Активність клубу</h2>
+          <h2 className="text-lg font-semibold">{t("Активність клубу", "Club activity")}</h2>
           {/* scroll-reveal (globals.css, same pattern as home-stats.tsx) - progressive
               enhancement via `animation-timeline: view()`, no JS fallback needed. */}
           <div className="scroll-reveal grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <MonthlyBarChart title="Матчів по місяцях" data={monthlyActivity.matches} />
-            <MonthlyBarChart title="Турнірів по місяцях" data={monthlyActivity.tournaments} />
+            <MonthlyBarChart title={t("Матчів по місяцях", "Matches per month")} data={monthlyActivity.matches} locale={locale} />
+            <MonthlyBarChart
+              title={t("Турнірів по місяцях", "Tournaments per month")}
+              data={monthlyActivity.tournaments}
+              locale={locale}
+            />
           </div>
         </div>
       )}

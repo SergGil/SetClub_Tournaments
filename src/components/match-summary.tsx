@@ -1,11 +1,14 @@
 import { TrophyIcon } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
 
+import Link from "@/components/localized-link";
 import { ShareResultButton } from "@/components/share-result-button";
 import { Badge } from "@/components/ui/badge";
 import { formatDateUTC, formatTimeKyiv } from "@/lib/date-format";
-import { emptySlotLabel, MATCH_TYPE_LABEL, normalizeRoundLabel } from "@/lib/match-display";
+import { tournamentName } from "@/lib/i18n/content";
+import { translator } from "@/lib/i18n/locale";
+import type { Locale, Translate } from "@/lib/i18n/locale";
+import { emptySlotLabel, MATCH_TYPE_LABEL, normalizeRoundLabel, roundLabel } from "@/lib/match-display";
 import type { MatchAdvancementInfo } from "@/lib/match-display";
 import { displayName, retiredLabel, wonVerb } from "@/lib/player-display";
 import type { MatchWithDetails } from "@/lib/queries/matches";
@@ -45,9 +48,15 @@ function formatSide(players: MatchWithDetails["players"], side: "A" | "B") {
  * one detail (how close the breaker actually was) a recipient can't
  * recover from the final score alone.
  */
-export function matchShareCaption(match: MatchWithDetails, sideAName: string, sideBName: string): string {
+export function matchShareCaption(
+  match: MatchWithDetails,
+  sideAName: string,
+  sideBName: string,
+  locale: Locale = "uk",
+): string {
   const winnerSide = match.winnerSide;
-  if (!winnerSide) return `${sideAName} — ${sideBName} (${match.tournament.name})`;
+  const tournament = tournamentName(match.tournament, locale);
+  if (!winnerSide) return `${sideAName} — ${sideBName} (${tournament})`;
 
   const winnerName = winnerSide === "A" ? sideAName : sideBName;
   const loserName = winnerSide === "A" ? sideBName : sideAName;
@@ -63,7 +72,7 @@ export function matchShareCaption(match: MatchWithDetails, sideAName: string, si
     })
     .join(", ");
 
-  return `${winnerName} ${wonVerb(winnerPlayers)} ${loserName}${score ? ` ${score}` : ""} (${match.tournament.name})`;
+  return `${winnerName} ${wonVerb(winnerPlayers, locale)} ${loserName}${score ? ` ${score}` : ""} (${tournament})`;
 }
 
 type SidePlayer = { playerId: string; player: { name: string; nickname: string | null } };
@@ -155,6 +164,7 @@ function SideRow({
   rankByPlayerId,
   emptyLabel,
   profileBasePath,
+  t,
 }: {
   players: SidePlayer[];
   numbers: { value: number; won: boolean | null; tiebreak: number | null }[];
@@ -169,6 +179,7 @@ function SideRow({
   emptyLabel?: string;
   /** See SideNames. */
   profileBasePath: string;
+  t: Translate;
 }) {
   return (
     <>
@@ -185,7 +196,7 @@ function SideRow({
           emptyLabel={emptyLabel}
           profileBasePath={profileBasePath}
         />
-        {trophy && <TrophyIcon className="size-3.5 shrink-0 text-amber-500" aria-label="Переможець турніру" />}
+        {trophy && <TrophyIcon className="size-3.5 shrink-0 text-amber-500" aria-label={t("Переможець турніру", "Tournament winner")} />}
       </div>
       <div
         className={cn(
@@ -258,6 +269,17 @@ const PAST_FAVORITE_WORD: Record<Agreement, Record<Intensity, string>> = {
 const WAS: Record<Agreement, string> = { masculine: "був", feminine: "була", plural: "були" };
 const WON: Record<Agreement, string> = { masculine: "переміг", feminine: "перемогла", plural: "перемогли" };
 
+/** English has no gender agreement - only a pair (plural) changes the words. */
+const FAVORITE_WORD_EN: Record<"one" | "many", Record<Intensity, string>> = {
+  one: { slight: "slight favourite", plain: "favourite", clear: "clear favourite", heavy: "heavy favourite" },
+  many: { slight: "slight favourites", plain: "favourites", clear: "clear favourites", heavy: "heavy favourites" },
+};
+const PAST_FAVORITE_WORD_EN: Record<"one" | "many", Record<Intensity, string>> = {
+  one: { slight: "a slight favourite", plain: "the favourite", clear: "a clear favourite", heavy: "a heavy favourite" },
+  many: { slight: "slight favourites", plain: "the favourites", clear: "clear favourites", heavy: "heavy favourites" },
+};
+const englishNumber = (agreement: Agreement) => (agreement === "plural" ? "many" : "one");
+
 /**
  * Wording gradation for the prediction caption - `favPct` is always ≥50 by
  * construction (it's whichever side's probability is higher), so the bands
@@ -266,7 +288,23 @@ const WON: Record<Agreement, string> = { masculine: "переміг", feminine: 
  * raw jargon like "62% модель вважає...") so it reads like a sentence a club
  * member would actually say out loud.
  */
-function predictionCaption(favPct: number, favName: string, favAgreement: Agreement) {
+function predictionCaption(favPct: number, favName: string, favAgreement: Agreement, locale: Locale) {
+  if (locale === "en") {
+    if (favPct === 50) return "Even odds (50/50)";
+    if (favPct < 53) {
+      return (
+        <>
+          Nearly even odds — <span className="font-medium text-foreground">{favName}</span> slightly ahead ({favPct}%)
+        </>
+      );
+    }
+    return (
+      <>
+        <span className="font-medium text-foreground">{favName}</span> —{" "}
+        {FAVORITE_WORD_EN[englishNumber(favAgreement)][intensityFor(favPct)]} by current rating ({favPct}%)
+      </>
+    );
+  }
   // Exactly 50 means the bar itself renders as a visual tie (both segments
   // show "50%") - naming either side as "trochy poperedu" would contradict
   // what's on screen, even though the underlying unrounded probability does
@@ -305,6 +343,7 @@ function pastPredictionCaption({
   underdogName,
   underdogAgreement,
   favoriteWon,
+  locale,
 }: {
   favPct: number;
   favName: string;
@@ -312,7 +351,33 @@ function pastPredictionCaption({
   underdogName: string;
   underdogAgreement: Agreement;
   favoriteWon: boolean;
+  locale: Locale;
 }) {
+  if (locale === "en") {
+    const was = favAgreement === "plural" ? "were" : "was";
+    if (favPct === 50) return "Before the match the odds were even (50/50)";
+    if (favPct < 53) {
+      return (
+        <>
+          Before the match the odds were nearly even — <span className="font-medium text-foreground">{favName}</span>{" "}
+          {was} slightly ahead ({favPct}%)
+        </>
+      );
+    }
+    return (
+      <>
+        Before the match <span className="font-medium text-foreground">{favName}</span> {was}{" "}
+        {PAST_FAVORITE_WORD_EN[englishNumber(favAgreement)][intensityFor(favPct)]} ({favPct}%)
+        {favoriteWon ? (
+          <> — and won</>
+        ) : (
+          <>
+            , but <span className="font-medium text-foreground">{underdogName}</span> won
+          </>
+        )}
+      </>
+    );
+  }
   if (favPct === 50) {
     return "Перед матчем шанси були рівні (50/50)";
   }
@@ -348,6 +413,7 @@ function PredictionBar({
   agreementA,
   agreementB,
   winnerSide,
+  locale,
 }: {
   probA: number;
   probB: number;
@@ -358,6 +424,7 @@ function PredictionBar({
   agreementB: Agreement;
   /** Set only for a completed match - switches to the past-tense rendering. */
   winnerSide?: "A" | "B";
+  locale: Locale;
 }) {
   const aIsFavorite = probA >= probB;
   // Clamped to [1, 99] - a big enough rating gap makes the raw model
@@ -406,8 +473,9 @@ function PredictionBar({
               underdogName: (aIsFavorite ? nameB : nameA) || "?",
               underdogAgreement: aIsFavorite ? agreementB : agreementA,
               favoriteWon: aIsFavorite === (winnerSide === "A"),
+              locale,
             })
-          : predictionCaption(favPct, favName, favAgreement)}
+          : predictionCaption(favPct, favName, favAgreement, locale)}
       </p>
     </div>
   );
@@ -423,6 +491,7 @@ export function MatchSummary({
   singlesRankById,
   doublesRankById,
   sport = "TENNIS",
+  locale = "uk",
 }: {
   match: MatchWithDetails;
   perspectivePlayerId?: string;
@@ -439,7 +508,10 @@ export function MatchSummary({
   doublesRankById?: Record<string, number>;
   /** Picks the tournament-name link and the share-card API route - `match` is used both for Tennis and Padel matches via structural typing, and neither can be inferred from the match data itself. Defaults to TENNIS for every existing call site. */
   sport?: "TENNIS" | "PADEL";
+  /** The page's language (docs/I18N.md) - a prop, not a hook: this renders in Server Components and inside client ones (TieCard) alike. */
+  locale?: Locale;
 }) {
+  const t = translator(locale);
   const sideAPlayers = match.players.filter((p) => p.side === "A");
   const sideBPlayers = match.players.filter((p) => p.side === "B");
   const sideA = formatSide(match.players, "A");
@@ -454,13 +526,13 @@ export function MatchSummary({
   const aEmptyLabel =
     sideAPlayers.length === 0
       ? advancementBySide.has("A")
-        ? emptySlotLabel(advancementBySide.get("A") as MatchAdvancementInfo)
+        ? emptySlotLabel(advancementBySide.get("A") as MatchAdvancementInfo, locale)
         : undefined
       : undefined;
   const bEmptyLabel =
     sideBPlayers.length === 0
       ? advancementBySide.has("B")
-        ? emptySlotLabel(advancementBySide.get("B") as MatchAdvancementInfo)
+        ? emptySlotLabel(advancementBySide.get("B") as MatchAdvancementInfo, locale)
         : undefined
       : undefined;
   const shareCard: ShareCard = { kind: sport === "PADEL" ? "padel-match" : "match", id: match.id };
@@ -496,12 +568,12 @@ export function MatchSummary({
     : undefined;
 
   const resultBadge = (() => {
-    if (match.status === "CANCELLED") return <Badge variant="secondary">Скасовано</Badge>;
-    if (match.status === "SCHEDULED") return <Badge variant="info">Заплановано</Badge>;
-    if (!perspectiveSide) return <Badge variant="secondary">Завершено</Badge>;
+    if (match.status === "CANCELLED") return <Badge variant="secondary">{t("Скасовано", "Cancelled")}</Badge>;
+    if (match.status === "SCHEDULED") return <Badge variant="info">{t("Заплановано", "Scheduled")}</Badge>;
+    if (!perspectiveSide) return <Badge variant="secondary">{t("Завершено", "Completed")}</Badge>;
     const won = match.winnerSide === perspectiveSide;
     return (
-      <Badge variant={won ? "default" : "destructive"}>{won ? "Перемога" : "Поразка"}</Badge>
+      <Badge variant={won ? "default" : "destructive"}>{won ? t("Перемога", "Win") : t("Поразка", "Loss")}</Badge>
     );
   })();
 
@@ -515,28 +587,25 @@ export function MatchSummary({
           {!hideRound &&
             match.round &&
             (() => {
-              const roundLabel = normalizeRoundLabel(match.round);
-              return ROUND_BADGE_VARIANT[roundLabel] ? (
-                <Badge variant={ROUND_BADGE_VARIANT[roundLabel]}>{roundLabel}</Badge>
-              ) : (
-                <span>{roundLabel}</span>
-              );
+              const variant = ROUND_BADGE_VARIANT[normalizeRoundLabel(match.round)];
+              const label = roundLabel(match.round, locale);
+              return variant ? <Badge variant={variant}>{label}</Badge> : <span>{label}</span>;
             })()}
           {match.scheduledDate && <span>{formatDateUTC(new Date(match.scheduledDate))}</span>}
           {match.completedAt && <span>{formatTimeKyiv(new Date(match.completedAt))}</span>}
         </div>
         <div className="flex items-center gap-2">
           {match.retired && (
-            <Badge variant="warning">{retiredLabel(retiringPlayers.map((p) => p.player))}</Badge>
+            <Badge variant="warning">{retiredLabel(retiringPlayers.map((p) => p.player), locale)}</Badge>
           )}
-          {match.walkover && <Badge variant="warning">Технічна поразка</Badge>}
+          {match.walkover && <Badge variant="warning">{t("Технічна поразка", "Walkover")}</Badge>}
           {resultBadge}
           {match.status === "COMPLETED" && (
             <ShareResultButton
               card={shareCard}
               fileName={`set-club-match-${match.id}.png`}
-              title="Поділитися результатом матчу"
-              shareText={matchShareCaption(match, sideA, sideB)}
+              title={t("Поділитися результатом матчу", "Share match result")}
+              shareText={matchShareCaption(match, sideA, sideB, locale)}
             />
           )}
         </div>
@@ -550,6 +619,7 @@ export function MatchSummary({
           rankByPlayerId={rankByPlayerId}
           emptyLabel={aEmptyLabel}
           profileBasePath={profileBasePath}
+          t={t}
         />
         <SideRow
           players={sideBPlayers}
@@ -559,6 +629,7 @@ export function MatchSummary({
           rankByPlayerId={rankByPlayerId}
           emptyLabel={bEmptyLabel}
           profileBasePath={profileBasePath}
+          t={t}
         />
       </div>
       {match.status === "SCHEDULED" &&
@@ -571,11 +642,19 @@ export function MatchSummary({
             nameB={sideB}
             agreementA={sideAgreement(sideAPlayers)}
             agreementB={sideAgreement(sideBPlayers)}
+            locale={locale}
           />
         ) : (
           <p className="pt-0.5 text-xs text-muted-foreground">
-            Прогноз недоступний — хтось із гравців ще не грав{" "}
-            {match.matchType === "SINGLES" ? "одиночні" : "парні"} матчі.
+            {match.matchType === "SINGLES"
+              ? t(
+                  "Прогноз недоступний — хтось із гравців ще не грав одиночні матчі.",
+                  "No prediction yet — one of the players hasn't played a singles match.",
+                )
+              : t(
+                  "Прогноз недоступний — хтось із гравців ще не грав парні матчі.",
+                  "No prediction yet — one of the players hasn't played a doubles match.",
+                )}
           </p>
         ))}
       {/* The same prediction, frozen when the result was first saved (see
@@ -594,6 +673,7 @@ export function MatchSummary({
             agreementA={sideAgreement(sideAPlayers)}
             agreementB={sideAgreement(sideBPlayers)}
             winnerSide={match.winnerSide}
+            locale={locale}
           />
         )}
       {showTournament && (
@@ -601,7 +681,7 @@ export function MatchSummary({
           href={tournamentHref}
           className="text-xs text-muted-foreground hover:text-foreground hover:underline"
         >
-          {match.tournament.name}
+          {tournamentName(match.tournament, locale)}
         </Link>
       )}
     </div>

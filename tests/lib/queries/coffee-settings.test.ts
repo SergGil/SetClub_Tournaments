@@ -21,6 +21,31 @@ describe("getCoffeePageSettings", () => {
       heroTitle: "Кав'ярня",
       heroSubtitle: "Тут смачно",
     });
-    expect(await getCoffeePageSettings()).toEqual({ heroTitle: "Кав'ярня", heroSubtitle: "Тут смачно" });
+    // Edited Ukrainian text, no English saved: no English (the page shows the Ukrainian text).
+    expect(await getCoffeePageSettings()).toEqual({
+      heroTitle: "Кав'ярня",
+      heroSubtitle: "Тут смачно",
+      heroTitleEn: null,
+      heroSubtitleEn: null,
+    });
+  });
+
+  it("returns the admin's English text for /en", async () => {
+    prismaMock.coffeePageSettings.findUnique.mockResolvedValueOnce({
+      heroTitle: "Кав'ярня",
+      heroSubtitle: "Тут смачно",
+      heroTitleEn: "Café",
+      heroSubtitleEn: "Tasty here",
+    });
+    const settings = await getCoffeePageSettings();
+    expect(settings.heroTitleEn).toBe("Café");
+    expect(settings.heroSubtitleEn).toBe("Tasty here");
+  });
+
+  it("ships English copy alongside the default Ukrainian copy", async () => {
+    prismaMock.coffeePageSettings.findUnique.mockResolvedValueOnce(null);
+    const settings = await getCoffeePageSettings();
+    expect(settings.heroTitleEn).toBe("Menu");
+    expect(settings.heroSubtitleEn).toContain("matcha");
   });
 });

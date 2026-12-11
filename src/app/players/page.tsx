@@ -1,17 +1,24 @@
-import Link from "next/link";
+import type { Metadata } from "next";
+
+import Link from "@/components/localized-link";
 
 import { LoadMore } from "@/components/load-more";
 import { PageHeroGlow } from "@/components/page-hero-glow";
 import { SearchInput } from "@/components/search-input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
+import { localeAlternates } from "@/lib/i18n/seo";
+import { getTranslator } from "@/lib/i18n/server";
 import { parseShowParam } from "@/lib/load-more";
 import { displayName } from "@/lib/player-display";
 import { countLabel, PLAYER_FORMS } from "@/lib/pluralize";
 import { getPlayersPage } from "@/lib/queries/players";
 import { getAllPlayerStats } from "@/lib/stats";
 
-export const metadata = { title: "Гравці", alternates: { canonical: "/players" } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getTranslator();
+  return { title: t("Гравці", "Players"), alternates: localeAlternates("/players", locale) };
+}
 
 const PAGE_SIZE = 20;
 
@@ -28,6 +35,7 @@ export default async function PlayersPage({
   searchParams: Promise<{ show?: string; q?: string }>;
 }) {
   const { show: showParam, q: query } = await searchParams;
+  const { locale, t } = await getTranslator();
   const shown = parseShowParam(showParam, PAGE_SIZE);
   const [{ players, total }, stats] = await Promise.all([
     getPlayersPage(shown, query, "TENNIS"),
@@ -40,9 +48,9 @@ export default async function PlayersPage({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
-          Гравці
+          {t("Гравці", "Players")}
         </h1>
-        <SearchInput placeholder="Пошук гравця…" defaultValue={query} />
+        <SearchInput placeholder={t("Пошук гравця…", "Search players…")} defaultValue={query} />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {players.map((player) => {
@@ -66,7 +74,7 @@ export default async function PlayersPage({
                       <span className="tabular-nums">{playerStats.winPct}%</span>
                     </p>
                   ) : (
-                    <p className="text-sm text-muted-foreground">Ще без матчів</p>
+                    <p className="text-sm text-muted-foreground">{t("Ще без матчів", "No matches yet")}</p>
                   )}
                 </div>
               </Card>
@@ -75,7 +83,9 @@ export default async function PlayersPage({
         })}
         {players.length === 0 && (
           <p className="text-foreground/80">
-            {query ? `Нічого не знайдено за запитом «${query}».` : "Ще немає жодного гравця клубу."}
+            {query
+              ? t(`Нічого не знайдено за запитом «${query}».`, `Nothing found for “${query}”.`)
+              : t("Ще немає жодного гравця клубу.", "No club players yet.")}
           </p>
         )}
       </div>
@@ -83,7 +93,10 @@ export default async function PlayersPage({
         shown={players.length}
         total={total}
         href={buildShowMoreHref(shown + PAGE_SIZE, query)}
-        label={`Показано ${players.length} з ${countLabel(total, PLAYER_FORMS)}`}
+        label={t(
+          `Показано ${players.length} з ${countLabel(total, PLAYER_FORMS)}`,
+          `Showing ${players.length} of ${countLabel(total, PLAYER_FORMS, locale)}`,
+        )}
       />
     </div>
   );

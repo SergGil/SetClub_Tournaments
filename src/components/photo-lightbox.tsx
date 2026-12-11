@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 export type GalleryPhoto = {
@@ -43,6 +44,7 @@ function LightboxImage({ photo }: { photo: GalleryPhoto }) {
   // `settled` = loaded OR failed: either way the skeleton must go (on an error the
   // pulse would otherwise stay forever).
   const [settled, setSettled] = useState(false);
+  const t = useT();
   return (
     // min-h only while loading: the image is 0px tall until it loads, so the wrapper itself
     // has to hold the skeleton's height - an absolutely positioned overlay would hang over
@@ -54,7 +56,7 @@ function LightboxImage({ photo }: { photo: GalleryPhoto }) {
           out by its natural aspect ratio, max-h/object-contain cap it. */}
       <Image
         src={photo.url}
-        alt={photo.caption ?? "Фото турніру"}
+        alt={photo.caption ?? t("Фото турніру", "Tournament photo")}
         width={0}
         height={0}
         sizes={LIGHTBOX_SIZES}
@@ -89,6 +91,7 @@ export function PhotoLightbox({
 }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [isPending, startTransition] = useTransition();
+  const t = useT();
 
   const active = activeIndex !== null ? photos[activeIndex] : null;
 
@@ -156,7 +159,7 @@ export function PhotoLightbox({
       if (result.error) {
         toast.error(result.error);
       } else {
-        toast.success("Обкладинку турніру змінено");
+        toast.success(t("Обкладинку турніру змінено", "Tournament cover changed"));
       }
     });
   }
@@ -167,7 +170,7 @@ export function PhotoLightbox({
       if (result.error) {
         toast.error(result.error);
       } else {
-        toast.success("Фото видалено");
+        toast.success(t("Фото видалено", "Photo deleted"));
         setActiveIndex(null);
       }
     });
@@ -186,12 +189,12 @@ export function PhotoLightbox({
             {canManage && photo.isCover && (
               <span className="absolute top-1.5 left-1.5 z-10 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-xs font-medium text-white">
                 <StarIcon className="size-3 fill-current" />
-                Обкладинка
+                {t("Обкладинка", "Cover")}
               </span>
             )}
             <Image
               src={photo.url}
-              alt={photo.caption ?? "Фото турніру"}
+              alt={photo.caption ?? t("Фото турніру", "Tournament photo")}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
               // First two rows (2 columns on phones) are above the fold:
@@ -220,7 +223,7 @@ export function PhotoLightbox({
                     onClick={() => setActiveIndex((i) => (i !== null && i > 0 ? i - 1 : i))}
                   >
                     <ChevronLeftIcon />
-                    <span className="sr-only">Попереднє фото</span>
+                    <span className="sr-only">{t("Попереднє фото", "Previous photo")}</span>
                   </Button>
                   <Button
                     variant="secondary"
@@ -232,7 +235,7 @@ export function PhotoLightbox({
                     }
                   >
                     <ChevronRightIcon />
-                    <span className="sr-only">Наступне фото</span>
+                    <span className="sr-only">{t("Наступне фото", "Next photo")}</span>
                   </Button>
                 </div>
                 <div className="flex items-center gap-2">
@@ -242,7 +245,7 @@ export function PhotoLightbox({
                     rel="noopener noreferrer"
                     className="rounded-md bg-secondary px-3 py-2 text-sm text-secondary-foreground hover:bg-secondary/80"
                   >
-                    Оригінал ↗
+                    {t("Оригінал ↗", "Original ↗")}
                   </a>
                   {canManage && setCoverAction && (
                     <Button
@@ -250,12 +253,14 @@ export function PhotoLightbox({
                       size="icon"
                       className="size-11"
                       disabled={isPending || active.isCover}
-                      title={active.isCover ? "Це обкладинка турніру" : "Зробити обкладинкою турніру"}
+                      title={active.isCover ? t("Це обкладинка турніру", "This is the tournament cover") : t("Зробити обкладинкою турніру", "Make it the tournament cover")}
                       onClick={() => handleSetCover(active.id)}
                     >
                       <StarIcon className={cn(active.isCover && "fill-current")} />
                       <span className="sr-only">
-                        {active.isCover ? "Це обкладинка турніру" : "Зробити обкладинкою турніру"}
+                        {active.isCover
+                          ? t("Це обкладинка турніру", "This is the tournament cover")
+                          : t("Зробити обкладинкою турніру", "Make it the tournament cover")}
                       </span>
                     </Button>
                   )}
@@ -265,21 +270,21 @@ export function PhotoLightbox({
                         render={<Button variant="destructive" size="icon" className="size-11" disabled={isPending} />}
                       >
                         <Trash2Icon />
-                        <span className="sr-only">Видалити фото</span>
+                        <span className="sr-only">{t("Видалити фото", "Delete photo")}</span>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Видалити фото?</AlertDialogTitle>
-                          <AlertDialogDescription>Цю дію не можна скасувати.</AlertDialogDescription>
+                          <AlertDialogTitle>{t("Видалити фото?", "Delete the photo?")}</AlertDialogTitle>
+                          <AlertDialogDescription>{t("Цю дію не можна скасувати.", "This can't be undone.")}</AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel>Скасувати</AlertDialogCancel>
+                          <AlertDialogCancel>{t("Скасувати", "Cancel")}</AlertDialogCancel>
                           <AlertDialogAction
                             variant="destructive"
                             disabled={isPending}
                             onClick={() => handleDelete(active.id)}
                           >
-                            {isPending ? "Видалення…" : "Видалити"}
+                            {isPending ? t("Видалення…", "Deleting…") : t("Видалити", "Delete")}
                           </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>
@@ -287,7 +292,7 @@ export function PhotoLightbox({
                   )}
                   <Button variant="secondary" size="icon" className="size-11" onClick={() => setActiveIndex(null)}>
                     <XIcon />
-                    <span className="sr-only">Закрити</span>
+                    <span className="sr-only">{t("Закрити", "Close")}</span>
                   </Button>
                 </div>
               </div>

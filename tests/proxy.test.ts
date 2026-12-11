@@ -8,9 +8,11 @@ function req(path: string, cookie?: string) {
 }
 
 describe("proxy (admin cookie-presence gate)", () => {
-  it("only runs for /admin and for a homepage request that mentions Markdown", () => {
+  it("only runs for /admin, the English /en pages and a homepage request that mentions Markdown", () => {
     expect(config.matcher).toEqual([
       "/admin/:path*",
+      "/en",
+      "/en/:path*",
       { source: "/", has: [{ type: "header", key: "accept", value: ".*text/markdown.*" }] },
     ]);
   });
@@ -69,4 +71,38 @@ describe("proxy (homepage content negotiation)", () => {
       expect(proxy(home(accept))).toBeUndefined();
     },
   );
+});
+
+describe("proxy (English /en pages)", () => {
+  function english(path: string, headers?: Record<string, string>) {
+    return proxy(new NextRequest(`https://set-club.test${path}`, headers ? { headers } : undefined))!;
+  }
+
+  it.each([
+    ["/en", "https://set-club.test/"],
+    ["/en/tournaments", "https://set-club.test/tournaments"],
+    ["/en/players/p1?tab=matches", "https://set-club.test/players/p1?tab=matches"],
+  ])("serves %s from the Ukrainian route, marked as English", (path, target) => {
+    const response = english(path);
+    expect(response.headers.get("x-middleware-rewrite")).toBe(target);
+    expect(response.headers.get("x-middleware-request-x-setclub-locale")).toBe("en");
+  });
+
+  it("overwrites a locale header the client sent itself", () => {
+    const response = english("/en/news", { "x-setclub-locale": "uk" });
+    expect(response.headers.get("x-middleware-request-x-setclub-locale")).toBe("en");
+  });
+
+  it.each([
+    ["/en/admin/tournaments", "/admin/tournaments"],
+    ["/en/api/v1/players", "/api/v1/players"],
+  ])("redirects %s to the one-language %s", (path, target) => {
+    const response = english(path);
+    expect(response.status).toBe(307);
+    expect(new URL(response.headers.get("location")!).pathname).toBe(target);
+  });
+
+  it("leaves a look-alike path such as /energy alone", () => {
+    expect(proxy(new NextRequest("https://set-club.test/energy"))).toBeUndefined();
+  });
 });

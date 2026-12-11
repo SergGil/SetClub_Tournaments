@@ -1,5 +1,6 @@
+import type { Locale } from "@/lib/i18n/locale";
 import { GOOGLE_MAPS_URL, SITE_NAME, SITE_PHONE } from "@/lib/site";
-import { formatPrice, isHourly } from "@/lib/tennis-pricing";
+import { formatPrice, isHourly, localizedPriceItem } from "@/lib/tennis-pricing";
 import type { TennisPrices } from "@/lib/tennis-pricing";
 
 /**
@@ -39,6 +40,31 @@ export const HOME_INTRO =
   "школа тенісу для дітей, кав'ярня з кавою, чаєм і великим матча-меню, а також два падел-корти, що зараз будуються. " +
   "На цьому сайті клуб публікує турніри, результати матчів, рейтинг і профілі гравців.";
 
+// English twins for the /en homepage (docs/I18N.md). The agent-facing
+// /index.md and llms.txt keep using the Ukrainian constants above.
+export const HOME_TITLE_EN = `${SITE_NAME} — tennis club, café and padel in Pivdenne`;
+
+export const HOME_DESCRIPTION_EN =
+  `${SITE_NAME} is a tennis club in Pivdenne, Odesa region: clay courts, a tennis school, ` +
+  "a café with coffee, tea and a big matcha menu. Two padel courts are being built.";
+
+export const HOME_INTRO_EN =
+  `${SITE_NAME} is a tennis club in the town of Pivdenne, Odesa region, Ukraine: clay courts, ` +
+  "a tennis school for children, a café with coffee, tea and a big matcha menu, and two padel courts now under construction. " +
+  "On this site the club publishes its tournaments, match results, the rating and player profiles.";
+
+export function homeTitle(locale: Locale): string {
+  return locale === "en" ? HOME_TITLE_EN : HOME_TITLE;
+}
+
+export function homeDescription(locale: Locale): string {
+  return locale === "en" ? HOME_DESCRIPTION_EN : HOME_DESCRIPTION;
+}
+
+export function homeIntro(locale: Locale): string {
+  return locale === "en" ? HOME_INTRO_EN : HOME_INTRO;
+}
+
 export type HomeFaqItem = {
   question: string;
   answer: string;
@@ -55,6 +81,87 @@ export function isExternalHref(href: string): boolean {
  * admin can change the unit too (/admin/pricing), and then the answer quotes
  * it instead of calling the price hourly.
  */
+function courtPriceAnswerEn(prices: TennisPrices): string {
+  const court = localizedPriceItem(prices.COURT_RENTAL, "en");
+  const equipment = localizedPriceItem(prices.EQUIPMENT_RENTAL, "en");
+  const courtSentence = isHourly(court)
+    ? `An hour on a clay court costs ${formatPrice(court.price)}`
+    : `Renting a clay court costs ${formatPrice(court.price)} (${court.unit})`;
+  const equipmentPrice = isHourly(equipment)
+    ? `${formatPrice(equipment.price)} per hour`
+    : `${formatPrice(equipment.price)} (${equipment.unit})`;
+  return (
+    `${courtSentence} — the same price on weekdays and weekends, at any time of day. ` +
+    `Equipment rental is ${equipmentPrice}.`
+  );
+}
+
+function buildHomeFaqEn(prices: TennisPrices): readonly HomeFaqItem[] {
+  return [
+    {
+      question: `Where is ${SITE_NAME}?`,
+      answer:
+        `${SITE_NAME} is in the town of Pivdenne, Odesa region. ` +
+        `For directions or to arrange a game, call ${SITE_PHONE}.`,
+      link: { href: GOOGLE_MAPS_URL, label: "Open the map" },
+    },
+    {
+      question: "How much does it cost to rent a tennis court?",
+      answer: courtPriceAnswerEn(prices),
+      link: { href: "/tennis/pricing", label: "All prices" },
+    },
+    {
+      question: "How do I book a court or a training session?",
+      answer:
+        `Courts and sessions with a coach are booked by phone: ${SITE_PHONE}. ` +
+        "The club's coaches work with players of any level.",
+      link: { href: "/tennis/coaches", label: "Coaches" },
+    },
+    {
+      question: "Does the club have a tennis school for children?",
+      answer:
+        `Yes, the ${SITE_NAME} tennis school takes children from 4 years old, and groups are formed by age. ` +
+        "You can sign your child up by phone.",
+      link: { href: "/tennis/school", label: "Tennis school" },
+    },
+    {
+      question: `What tournaments does ${SITE_NAME} hold?`,
+      answer:
+        "The club holds tennis tournaments in singles (1×1), doubles (2×2) and mixed formats. " +
+        "The draws, match scores and final placings of every tournament are published on the site.",
+      link: { href: "/tournaments", label: "Tournaments" },
+    },
+    {
+      question: "How is the player rating calculated?",
+      answer:
+        `The main ${SITE_NAME} rating gives players points for the places they finished in the season's tournaments. ` +
+        "The Glicko-2 (singles) and OpenSkill (doubles) models also estimate a player's strength, taking opponents and the game score into account.",
+      link: { href: "/rating", label: "Rating" },
+    },
+    {
+      question: "Can I see my own stats?",
+      answer:
+        "Yes, every tournament participant has a profile with their match history, wins and rating. " +
+        "Sign in with Google to link your account to your own profile.",
+      link: { href: "/players", label: "Players" },
+    },
+    {
+      question: "What can I order at the café?",
+      answer:
+        `The ${SITE_NAME} café makes coffee, tea and signature drinks, and its separate matcha menu has many different matcha drinks. ` +
+        "The current menu with prices is on the café page.",
+      link: { href: "/coffee", label: "Menu" },
+    },
+    {
+      question: "When will padel open?",
+      answer:
+        `The two ${SITE_NAME} padel courts are being built now, and the section will open once the work is done. ` +
+        "Follow the club news.",
+      link: { href: "/news", label: "News" },
+    },
+  ];
+}
+
 function courtPriceAnswer(prices: TennisPrices): string {
   const court = prices.COURT_RENTAL;
   const equipment = prices.EQUIPMENT_RENTAL;
@@ -77,7 +184,8 @@ function courtPriceAnswer(prices: TennisPrices): string {
  * so they keep matching each other (schema.org requires the markup to match
  * the visible text).
  */
-export function buildHomeFaq(prices: TennisPrices): readonly HomeFaqItem[] {
+export function buildHomeFaq(prices: TennisPrices, locale: Locale = "uk"): readonly HomeFaqItem[] {
+  if (locale === "en") return buildHomeFaqEn(prices);
   return [
     {
       question: `Де знаходиться ${SITE_NAME}?`,

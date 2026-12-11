@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { prefersMarkdown } from "@/lib/accept-markdown";
+import { hasEnPrefix, isLocalizablePath, LOCALE_HEADER, stripLocale } from "@/lib/i18n/locale";
 import { ADMIN_PATH_HEADER } from "@/lib/safe-redirect";
 
-// Two cheap, DB-free jobs: content negotiation for the homepage, and the
-// /admin cookie-presence gate below.
+// Three cheap, DB-free jobs: the English version's `/en` prefix, content
+// negotiation for the homepage, and the /admin cookie-presence gate below.
 
 // Session strategy is "database", not JWT, so there's no way to verify a
 // session is valid (or belongs to an admin) without a DB lookup - and the
@@ -25,7 +26,27 @@ function hasSessionCookie(req: NextRequest): boolean {
   return req.cookies.getAll().some((cookie) => cookie.name.includes("authjs.session-token"));
 }
 
+/**
+ * `/en/tournaments` is the English version of `/tournaments` (docs/I18N.md):
+ * rewritten to the unprefixed route, which renders English because of the
+ * LOCALE_HEADER set here (getLocale() reads it) - no `app/[locale]` folder,
+ * so the admin panel and API keep their single-language routes. The header is
+ * always overwritten, never taken from the client. A path with no English
+ * version (`/en/admin`, `/en/api/...`) redirects to the real one.
+ */
+function englishRewrite(req: NextRequest) {
+  const pathname = stripLocale(req.nextUrl.pathname);
+  const url = req.nextUrl.clone();
+  url.pathname = pathname;
+  if (!isLocalizablePath(pathname)) return NextResponse.redirect(url);
+  const headers = new Headers(req.headers);
+  headers.set(LOCALE_HEADER, "en");
+  return NextResponse.rewrite(url, { request: { headers } });
+}
+
 export default function proxy(req: NextRequest) {
+  if (hasEnPrefix(req.nextUrl.pathname)) return englishRewrite(req);
+
   // An AI agent that asks for Markdown gets the homepage as Markdown
   // (src/app/index.md/route.ts, docs/SEO.md "AI-готовність"). Done here
   // rather than as a next.config `has` rewrite because the decision needs the
@@ -53,6 +74,8 @@ export default function proxy(req: NextRequest) {
 export const config = {
   matcher: [
     "/admin/:path*",
+    "/en",
+    "/en/:path*",
     // Only a `/` request whose Accept mentions Markdown at all - browsers never
     // send that, so ordinary homepage visits skip the proxy entirely. Matcher
     // values must be literals (statically analysed at build).

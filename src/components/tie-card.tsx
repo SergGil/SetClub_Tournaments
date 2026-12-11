@@ -19,6 +19,9 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useLocale } from "@/lib/i18n/client";
+import { translateLabel } from "@/lib/i18n/data-labels";
+import { translator } from "@/lib/i18n/locale";
 import type { MatchWithDetails } from "@/lib/queries/matches";
 
 type TeamInfo = { id: string; name: string; members: { id: string; name: string; nickname: string | null }[] };
@@ -119,6 +122,8 @@ export function TieCard({
   /** Forwarded to MatchSummary - see its own `sport` doc. Defaults to TENNIS for every existing call site. */
   sport?: "TENNIS" | "PADEL";
 }) {
+  const locale = useLocale();
+  const t = translator(locale);
   const teamAWins = rubbers.filter((r) => r.status === "COMPLETED" && r.winnerSide === "A").length;
   const teamBWins = rubbers.filter((r) => r.status === "COMPLETED" && r.winnerSide === "B").length;
 
@@ -126,13 +131,13 @@ export function TieCard({
     <div className="flex flex-col gap-3 rounded-xl border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-col gap-0.5">
-          {label && <span className="text-xs text-muted-foreground">{label}</span>}
+          {label && <span className="text-xs text-muted-foreground">{translateLabel(label, locale)}</span>}
           <span className="text-base font-semibold">
-            {teamA.name}{" "}
+            {translateLabel(teamA.name, locale)}{" "}
             <span className="tabular-nums text-lg font-bold text-primary">
               {teamAWins} — {teamBWins}
             </span>{" "}
-            {teamB.name}
+            {translateLabel(teamB.name, locale)}
           </span>
         </div>
         {canManage && deleteTieAction && rubberAction && (
@@ -155,11 +160,11 @@ export function TieCard({
         )}
       </div>
       {rubbers.length === 0 ? (
-        <p className="text-sm text-foreground/80">Рабберів ще не додано.</p>
+        <p className="text-sm text-foreground/80">{t("Рабберів ще не додано.", "No rubbers added yet.")}</p>
       ) : (
         <div className="flex flex-col gap-2">
           {rubbers.map((rubber) => (
-            <MatchSummary key={rubber.id} match={rubber} showTournament={false} hideRound sport={sport} />
+            <MatchSummary key={rubber.id} match={rubber} showTournament={false} hideRound sport={sport} locale={locale} />
           ))}
         </div>
       )}

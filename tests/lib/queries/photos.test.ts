@@ -58,6 +58,7 @@ describe("getTournamentsWithPhotos", () => {
       select: {
         id: true,
         name: true,
+        nameEn: true,
         startDate: true,
         endDate: true,
         // An admin-picked cover wins; with none set, the most recently uploaded photo.

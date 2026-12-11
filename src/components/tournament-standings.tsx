@@ -1,7 +1,7 @@
 import { TrophyIcon } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
 
+import Link from "@/components/localized-link";
 import { ShareResultButton } from "@/components/share-result-button";
 import {
   Table,
@@ -12,6 +12,9 @@ import {
   TableRow,
   TableRowHeader,
 } from "@/components/ui/table";
+import { translateLabel } from "@/lib/i18n/data-labels";
+import { translator } from "@/lib/i18n/locale";
+import type { Locale } from "@/lib/i18n/locale";
 import type {
   PlacedStandingsRow,
   StandingsGroup,
@@ -35,8 +38,11 @@ const SEED_GROUP_STYLE: Record<string, { dot: string; text: string }> = {
  * name on the ties table) as plain text. For a team the trophy sits after
  * the names rather than inside one of the two links.
  */
-function RowLabel({ row, trophy }: { row: StandingsRow; trophy: boolean }) {
-  const trophyIcon = trophy ? <TrophyIcon className="size-3.5 shrink-0 text-amber-500" aria-label="Переможець" /> : null;
+function RowLabel({ row, trophy, locale }: { row: StandingsRow; trophy: boolean; locale: Locale }) {
+  const label = translateLabel(row.label, locale);
+  const trophyIcon = trophy ? (
+    <TrophyIcon className="size-3.5 shrink-0 text-amber-500" aria-label={locale === "en" ? "Winner" : "Переможець"} />
+  ) : null;
   if (row.members && row.members.length > 0) {
     return (
       <span className="flex flex-wrap items-center gap-x-1.5">
@@ -57,14 +63,14 @@ function RowLabel({ row, trophy }: { row: StandingsRow; trophy: boolean }) {
   if (row.href) {
     return (
       <Link href={row.href} className="flex items-center gap-1.5 hover:underline">
-        {row.label}
+        {label}
         {trophyIcon}
       </Link>
     );
   }
   return (
     <span className="flex items-center gap-1.5">
-      {row.label}
+      {label}
       {trophyIcon}
     </span>
   );
@@ -75,7 +81,8 @@ export function TournamentStandings({
   showWinner,
   roundRobinDone = false,
   hasPlayoffFinal = false,
-  emptyMessage = "Учасників ще не додано.",
+  emptyMessage,
+  locale = "uk",
 }: {
   rows: StandingsRow[];
   /** Highlight the top row as the winner (only meaningful once the tournament is COMPLETED). */
@@ -92,12 +99,19 @@ export function TournamentStandings({
   /** A Фінал playoff match decides the champion on its own - suppresses this table's trophy even if showWinner/roundRobinDone would otherwise show it, since the round-robin leader isn't necessarily who won the final. */
   hasPlayoffFinal?: boolean;
   emptyMessage?: string;
+  /** The page's language (docs/I18N.md). */
+  locale?: Locale;
 }) {
+  const t = translator(locale);
   const hasWinner =
     !hasPlayoffFinal && (showWinner || roundRobinDone) && rows.length > 0 && rows[0].wins > 0;
 
   if (rows.length === 0) {
-    return <p className="text-sm text-foreground/80">{emptyMessage}</p>;
+    return (
+      <p className="text-sm text-foreground/80">
+        {emptyMessage ?? t("Учасників ще не додано.", "No participants yet.")}
+      </p>
+    );
   }
 
   return (
@@ -112,13 +126,13 @@ export function TournamentStandings({
         <TableHeader>
           <TableRow>
             <TableHead className="w-10">#</TableHead>
-            <TableHead className="sticky left-0 z-10 w-40 bg-card">Гравець</TableHead>
-            <TableHead className="w-16 text-right">Матчів</TableHead>
-            <TableHead className="w-16 text-right">Перемог</TableHead>
-            <TableHead className="w-16 text-right">Поразок</TableHead>
-            <TableHead className="w-14 text-right">Очки</TableHead>
-            <TableHead className="w-16 text-right">Геймів</TableHead>
-            <TableHead className="w-20 text-right">% перемог</TableHead>
+            <TableHead className="sticky left-0 z-10 w-40 bg-card">{t("Гравець", "Player")}</TableHead>
+            <TableHead className="w-16 text-right">{t("Матчів", "Played")}</TableHead>
+            <TableHead className="w-16 text-right">{t("Перемог", "Won")}</TableHead>
+            <TableHead className="w-16 text-right">{t("Поразок", "Lost")}</TableHead>
+            <TableHead className="w-14 text-right">{t("Очки", "Pts")}</TableHead>
+            <TableHead className="w-16 text-right">{t("Геймів", "Games")}</TableHead>
+            <TableHead className="w-20 text-right">{t("% перемог", "Win %")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -133,7 +147,7 @@ export function TournamentStandings({
                     : "bg-card",
                 )}
               >
-                <RowLabel row={row} trophy={index === 0 && hasWinner} />
+                <RowLabel row={row} trophy={index === 0 && hasWinner} locale={locale} />
               </TableRowHeader>
               <TableCell className="text-right tabular-nums">{row.matchesPlayed}</TableCell>
               <TableCell className="text-right tabular-nums">{row.wins}</TableCell>
@@ -161,9 +175,18 @@ export function TournamentStandings({
  * (unlike TournamentStandings' own trophy, which can show mid-tournament
  * once a round robin's own results already crown a leader).
  */
-function PlacedTournamentStandings({ rows, complete }: { rows: PlacedStandingsRow[]; complete: boolean }) {
+function PlacedTournamentStandings({
+  rows,
+  complete,
+  locale,
+}: {
+  rows: PlacedStandingsRow[];
+  complete: boolean;
+  locale: Locale;
+}) {
+  const t = translator(locale);
   if (rows.length === 0) {
-    return <p className="text-sm text-foreground/80">Учасників ще не додано.</p>;
+    return <p className="text-sm text-foreground/80">{t("Учасників ще не додано.", "No participants yet.")}</p>;
   }
 
   return (
@@ -171,13 +194,13 @@ function PlacedTournamentStandings({ rows, complete }: { rows: PlacedStandingsRo
       <Table className="table-fixed">
         <TableHeader>
           <TableRow>
-            <TableHead className="w-10">Місце</TableHead>
-            <TableHead className="sticky left-0 z-10 w-40 bg-card">Гравець</TableHead>
-            <TableHead className="w-16 text-right">Матчів</TableHead>
-            <TableHead className="w-16 text-right">Перемог</TableHead>
-            <TableHead className="w-16 text-right">Поразок</TableHead>
-            <TableHead className="w-16 text-right">Геймів</TableHead>
-            <TableHead className="w-20 text-right">% перемог</TableHead>
+            <TableHead className="w-10">{t("Місце", "Place")}</TableHead>
+            <TableHead className="sticky left-0 z-10 w-40 bg-card">{t("Гравець", "Player")}</TableHead>
+            <TableHead className="w-16 text-right">{t("Матчів", "Played")}</TableHead>
+            <TableHead className="w-16 text-right">{t("Перемог", "Won")}</TableHead>
+            <TableHead className="w-16 text-right">{t("Поразок", "Lost")}</TableHead>
+            <TableHead className="w-16 text-right">{t("Геймів", "Games")}</TableHead>
+            <TableHead className="w-20 text-right">{t("% перемог", "Win %")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -194,7 +217,7 @@ function PlacedTournamentStandings({ rows, complete }: { rows: PlacedStandingsRo
                       : "bg-card",
                   )}
                 >
-                  <RowLabel row={row} trophy={isWinner} />
+                  <RowLabel row={row} trophy={isWinner} locale={locale} />
                 </TableRowHeader>
                 <TableCell className="text-right tabular-nums">{row.matchesPlayed}</TableCell>
                 <TableCell className="text-right tabular-nums">{row.wins}</TableCell>
@@ -222,14 +245,20 @@ function PlacedTournamentStandings({ rows, complete }: { rows: PlacedStandingsRo
  * gets its own top-row trophy) independently of the others.
  */
 /** "1. Іван, 2. Петро, 3. Олег — Підсумки турніру «Літній кубок»" for the Web Share text - see ShareResultButton's `shareText` prop doc. */
-export function tournamentShareCaption(tournamentName: string, rows: PlacedStandingsRow[]): string {
+export function tournamentShareCaption(
+  tournamentName: string,
+  rows: PlacedStandingsRow[],
+  locale: Locale = "uk",
+): string {
   const podium = rows
     .filter((row) => row.place != null)
     .sort((a, b) => a.place! - b.place!)
     .slice(0, 3)
-    .map((row) => `${row.place}. ${row.label}`)
+    .map((row) => `${row.place}. ${translateLabel(row.label, locale)}`)
     .join(", ");
-  return `${podium} — Підсумки турніру «${tournamentName}»`;
+  return locale === "en"
+    ? `${podium} — final standings of “${tournamentName}”`
+    : `${podium} — Підсумки турніру «${tournamentName}»`;
 }
 
 function PlacedTableHeading({
@@ -238,22 +267,25 @@ function PlacedTableHeading({
   rows,
   complete,
   sport = "TENNIS",
+  locale,
 }: {
   tournamentId?: string;
   tournamentName?: string;
   rows: PlacedStandingsRow[];
   complete: boolean;
   sport?: "TENNIS" | "PADEL";
+  locale: Locale;
 }) {
+  const t = translator(locale);
   return (
     <div className="flex items-center justify-between gap-2">
-      <h2 className="text-base font-semibold">Підсумкова таблиця</h2>
+      <h2 className="text-base font-semibold">{t("Підсумкова таблиця", "Final standings")}</h2>
       {complete && tournamentId && tournamentName && (
         <ShareResultButton
           card={{ kind: sport === "PADEL" ? "padel-tournament" : "tournament", id: tournamentId }}
           fileName={`set-club-tournament-${tournamentId}.png`}
-          title="Поділитися підсумками турніру"
-          shareText={tournamentShareCaption(tournamentName, rows)}
+          title={t("Поділитися підсумками турніру", "Share the tournament results")}
+          shareText={tournamentShareCaption(tournamentName, rows, locale)}
         />
       )}
     </div>
@@ -269,6 +301,7 @@ export function TournamentStandingsSection({
   tournamentId,
   tournamentName,
   sport = "TENNIS",
+  locale = "uk",
 }: {
   standings: TournamentStandingsResult;
   showWinner: boolean;
@@ -281,6 +314,8 @@ export function TournamentStandingsSection({
   tournamentName?: string;
   /** Picks the share-card API route - defaults to TENNIS for every existing call site. */
   sport?: "TENNIS" | "PADEL";
+  /** The page's language (docs/I18N.md). */
+  locale?: Locale;
 }) {
   if (standings.mode === "individual") {
     return (
@@ -291,6 +326,7 @@ export function TournamentStandingsSection({
           roundRobinDone={standings.roundRobinDone}
           hasPlayoffFinal={hasPlayoffFinal}
           emptyMessage={emptyMessage}
+          locale={locale}
         />
         {standings.placedTable && (
           <div className="flex flex-col gap-2">
@@ -300,8 +336,13 @@ export function TournamentStandingsSection({
               rows={standings.placedTable.rows}
               complete={standings.placedTable.complete}
               sport={sport}
+              locale={locale}
             />
-            <PlacedTournamentStandings rows={standings.placedTable.rows} complete={standings.placedTable.complete} />
+            <PlacedTournamentStandings
+              rows={standings.placedTable.rows}
+              complete={standings.placedTable.complete}
+              locale={locale}
+            />
           </div>
         )}
       </div>
@@ -312,7 +353,7 @@ export function TournamentStandingsSection({
     <div className="flex flex-col gap-8">
       {standings.groupings.map((grouping, groupingIndex) => (
         <div key={grouping.title ?? groupingIndex} className="flex flex-col gap-6">
-          {grouping.title && <h2 className="text-base font-semibold">{grouping.title}</h2>}
+          {grouping.title && <h2 className="text-base font-semibold">{translateLabel(grouping.title, locale)}</h2>}
           {grouping.groups.map((group) => {
             const seedStyle = SEED_GROUP_STYLE[group.label];
             return (
@@ -325,7 +366,7 @@ export function TournamentStandingsSection({
                     )}
                   >
                     {seedStyle && <span className={cn("size-2 rounded-full", seedStyle.dot)} />}
-                    {group.label}
+                    {translateLabel(group.label, locale)}
                   </h3>
                   {renderGroupHeaderExtra?.(group)}
                 </div>
@@ -334,7 +375,8 @@ export function TournamentStandingsSection({
                   showWinner={showWinner && !grouping.disableGroupWinner}
                   roundRobinDone={group.roundRobinDone}
                   hasPlayoffFinal={hasPlayoffFinal}
-                  emptyMessage="Матчів ще немає."
+                  emptyMessage={locale === "en" ? "No matches yet." : "Матчів ще немає."}
+                  locale={locale}
                 />
               </div>
             );
@@ -348,8 +390,13 @@ export function TournamentStandingsSection({
             tournamentName={tournamentName}
             rows={standings.placedTable.rows}
             complete={standings.placedTable.complete}
+            locale={locale}
           />
-          <PlacedTournamentStandings rows={standings.placedTable.rows} complete={standings.placedTable.complete} />
+          <PlacedTournamentStandings
+            rows={standings.placedTable.rows}
+            complete={standings.placedTable.complete}
+            locale={locale}
+          />
         </div>
       )}
     </div>
