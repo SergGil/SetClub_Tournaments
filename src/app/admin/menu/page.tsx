@@ -56,7 +56,12 @@ export default async function AdminMenuPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <CoffeeHeroForm {...heroSettings} />
+      <CoffeeHeroForm
+        heroTitle={heroSettings.heroTitle}
+        heroSubtitle={heroSettings.heroSubtitle}
+        {...heroSettings.savedEn}
+        englishFallback={{ heroTitleEn: heroSettings.heroTitleEn, heroSubtitleEn: heroSettings.heroSubtitleEn }}
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-foreground/80">

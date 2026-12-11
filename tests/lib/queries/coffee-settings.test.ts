@@ -27,6 +27,7 @@ describe("getCoffeePageSettings", () => {
       heroSubtitle: "Тут смачно",
       heroTitleEn: null,
       heroSubtitleEn: null,
+      savedEn: { heroTitleEn: null, heroSubtitleEn: null },
     });
   });
 
@@ -47,5 +48,7 @@ describe("getCoffeePageSettings", () => {
     const settings = await getCoffeePageSettings();
     expect(settings.heroTitleEn).toBe("Menu");
     expect(settings.heroSubtitleEn).toContain("matcha");
+    // The admin form edits only what was saved, so saving it never pins the shipped English.
+    expect(settings.savedEn).toEqual({ heroTitleEn: null, heroSubtitleEn: null });
   });
 });

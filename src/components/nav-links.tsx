@@ -92,7 +92,7 @@ function NavLinksInlineContent({ defaultLinks, coffeeLinks, padelLinks }: Sectio
  * comment for the full width budget this has to satisfy (currently ~1319px
  * for a superadmin's 12-link row + badge + name + "Вийти"). A *named*
  * Tailwind breakpoint (lg/xl) is the wrong tool here: nav.tsx's header caps
- * its own content width at max-w-[92rem] (1472px), so below that the
+ * its own content width at max-w-[96rem] (1536px), so below that the
  * header's actual width tracks the viewport 1:1 - meaning the breakpoint
  * where the inline nav turns on has to be at least as large as the
  * narrowest viewport where the row is measured to fit, or there's a dead

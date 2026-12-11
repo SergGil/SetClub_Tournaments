@@ -31,7 +31,7 @@ export default async function TennisSchoolPage() {
           className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl"
           style={{ fontFamily: "var(--font-display)" }}
         >
-          {t("Набір у школу тенісу", "Tennis school enrollment")}
+          {t("Набір у школу тенісу", "Tennis school enrolment")}
         </h1>
         <p className="mt-3 max-w-xl text-foreground/70">
           {t(
@@ -43,7 +43,7 @@ export default async function TennisSchoolPage() {
         <div className="relative mx-auto mt-10 aspect-[3/4] w-full max-w-sm overflow-hidden rounded-2xl border border-border sm:max-w-md">
           <Image
             src="/school/school.jpg"
-            alt={t("Набір у школу тенісу SET.club", "SET.club tennis school enrollment")}
+            alt={t("Набір у школу тенісу SET.club", "SET.club tennis school enrolment")}
             fill
             sizes="(max-width: 640px) 100vw, 448px"
             className="object-cover"

@@ -22,6 +22,8 @@ export type TennisPriceItem = {
 
 export type TennisPrices = Record<TennisPriceKey, TennisPriceItem>;
 
+export type TennisPriceEnglish = Pick<TennisPriceItem, "labelEn" | "unitEn" | "descriptionEn">;
+
 /**
  * The prices the site shipped with - what every page shows until a Tennis
  * admin saves /admin/pricing once, and per position after that for any row

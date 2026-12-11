@@ -7,9 +7,8 @@
  *   npx jiti scripts/translate-content-en.ts           # dry run: prints what it would write
  *   npx jiti scripts/translate-content-en.ts --apply   # writes
  *
- * Reads DATABASE_URL from .env (which points at the production Neon DB). The
- * dry run reads only the Ukrainian columns, so it also works before the
- * migration (20261211120000_add_english_content) is applied; --apply needs it.
+ * Reads DATABASE_URL from .env (which points at the production Neon DB).
+ * Needs the migration 20261211120000_add_english_content (applied 2026-12-11).
  *
  * Each translation carries a hash of the Ukrainian text it was made from, and
  * --apply writes a field only when (a) the Ukrainian text still has that hash
@@ -70,7 +69,7 @@ async function main() {
       const select: Record<string, true> = {};
       for (const field of englishFields) {
         select[sourceField(field)] = true;
-        if (apply) select[field] = true;
+        select[field] = true;
       }
       const row = await delegate(model).findUnique({ where, select });
       const label = `${model} ${Object.values(where).join("")}`;
@@ -86,7 +85,7 @@ async function main() {
         if (source == null || sha(source) !== fields[field].sourceSha) {
           console.log(`${label}.${field}: Ukrainian text changed since the translation, skipped`);
           totals.changed++;
-        } else if (apply && row[field]?.trim()) {
+        } else if (row[field]?.trim()) {
           console.log(`${label}.${field}: already has English, kept`);
           totals.filled++;
         } else {

@@ -30,9 +30,12 @@ function hasSessionCookie(req: NextRequest): boolean {
  * `/en/tournaments` is the English version of `/tournaments` (docs/I18N.md):
  * rewritten to the unprefixed route, which renders English because of the
  * LOCALE_HEADER set here (getLocale() reads it) - no `app/[locale]` folder,
- * so the admin panel and API keep their single-language routes. The header is
- * always overwritten, never taken from the client. A path with no English
- * version (`/en/admin`, `/en/api/...`) redirects to the real one.
+ * so the admin panel and API keep their single-language routes. On /en
+ * requests the header is always overwritten; an unprefixed request never
+ * reaches the proxy (matcher below), so a client can send the header there
+ * itself and get English at a Ukrainian URL - harmless while every page renders
+ * per request, but see docs/I18N.md before caching pages. A path with no
+ * English version (`/en/admin`, `/en/api/...`) redirects to the real one.
  */
 function englishRewrite(req: NextRequest) {
   const pathname = stripLocale(req.nextUrl.pathname);

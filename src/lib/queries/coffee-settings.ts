@@ -28,5 +28,7 @@ export async function getCoffeePageSettings() {
     heroSubtitle,
     heroTitleEn: row?.heroTitleEn || (heroTitle === DEFAULTS.heroTitle ? DEFAULTS_EN.heroTitle : null),
     heroSubtitleEn: row?.heroSubtitleEn || (heroSubtitle === DEFAULTS.heroSubtitle ? DEFAULTS_EN.heroSubtitle : null),
+    /** What an admin saved, without the fallback - what the admin form edits (EnglishField's `fallback`). */
+    savedEn: { heroTitleEn: row?.heroTitleEn ?? null, heroSubtitleEn: row?.heroSubtitleEn ?? null },
   };
 }

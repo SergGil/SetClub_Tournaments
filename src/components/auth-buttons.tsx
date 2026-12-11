@@ -22,7 +22,7 @@ export function SignInButton({ callbackUrl, locale = "uk" }: { callbackUrl?: str
         await signIn("google", { redirectTo: safeCallbackPath(typeof target === "string" ? target : undefined) });
       }}
     >
-      <input type="hidden" name="callbackUrl" value={callbackUrl ?? "/"} />
+      <input type="hidden" name="callbackUrl" value={callbackUrl ?? (locale === "en" ? "/en" : "/")} />
       <Button type="submit">{locale === "en" ? "Sign in with Google" : "Увійти через Google"}</Button>
     </form>
   );

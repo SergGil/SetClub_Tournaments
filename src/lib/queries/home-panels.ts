@@ -4,11 +4,14 @@ import type { AdminDomain } from "@/generated/prisma/enums";
 export type HomePanelText = { eyebrow: string | null; title: string; description: string | null };
 
 /** HomePanelText plus the English twins for /en (null or missing = show the Ukrainian text). */
-export type HomePanelSettings = HomePanelText & {
+export type HomePanelEnglish = {
   eyebrowEn?: string | null;
   titleEn?: string | null;
   descriptionEn?: string | null;
 };
+
+/** The text in both languages - the English with the shipped fallback applied, `savedEn` without it (for the admin form). */
+export type HomePanelSettings = HomePanelText & HomePanelEnglish & { savedEn?: HomePanelEnglish };
 
 const DEFAULTS: Record<AdminDomain, HomePanelText> = {
   COFFEE: {
@@ -28,14 +31,7 @@ const DEFAULTS: Record<AdminDomain, HomePanelText> = {
   },
 };
 
-/**
- * Homepage TripleSplit's per-domain eyebrow/title/description - falls back
- * to the original hardcoded copy until an admin saves a given panel once
- * (actions/home-panels.ts). Once a row exists, its eyebrow/description are
- * used as-is, null included - an admin who deliberately clears one of those
- * optional fields should see it disappear, not silently revert to the
- * hardcoded default.
- */
+/** The shipped English twins of DEFAULTS, for /en (docs/I18N.md). */
 const DEFAULTS_EN: Record<AdminDomain, HomePanelText> = {
   COFFEE: {
     eyebrow: "Café",
@@ -64,6 +60,14 @@ function englishFallback(en: string | null | undefined, uk: string | null, defau
   return uk === defaultUk ? defaultEn : null;
 }
 
+/**
+ * Homepage TripleSplit's per-domain eyebrow/title/description - falls back
+ * to the original hardcoded copy until an admin saves a given panel once
+ * (actions/home-panels.ts). Once a row exists, its eyebrow/description are
+ * used as-is, null included - an admin who deliberately clears one of those
+ * optional fields should see it disappear, not silently revert to the
+ * hardcoded default.
+ */
 export async function getHomePanelSettings(): Promise<Record<AdminDomain, HomePanelSettings>> {
   const rows = await prisma.homePanelSettings.findMany();
   const byKey = new Map(rows.map((row) => [row.key, row]));
@@ -83,6 +87,11 @@ export async function getHomePanelSettings(): Promise<Record<AdminDomain, HomePa
           DEFAULTS[key].description,
           DEFAULTS_EN[key].description,
         ),
+        savedEn: {
+          eyebrowEn: row?.eyebrowEn ?? null,
+          titleEn: row?.titleEn ?? null,
+          descriptionEn: row?.descriptionEn ?? null,
+        },
       };
       return [key, settings];
     }),

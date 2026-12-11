@@ -19,7 +19,8 @@ export function EnglishFields({ open, children }: { open?: boolean; children: Re
       </summary>
       <div className="flex flex-col gap-4">
         <p className="text-xs text-muted-foreground">
-          Що не заповнено — англомовна версія сайту покаже українською.
+          Що не заповнено — англомовна версія сайту покаже текст, видимий у полі сірим, а якщо його немає —
+          українську.
         </p>
         {children}
       </div>
@@ -38,6 +39,12 @@ type EnglishFieldProps = {
   /** Controlled instead (the news dialog tracks every field for its "leave without saving?" check). */
   value?: string;
   onValueChange?: (value: string) => void;
+  /**
+   * The shipped English the site shows while this field is empty (panels,
+   * café hero, prices). A placeholder, not a value: saving it would pin it,
+   * and a later Ukrainian rewrite would then show stale English on /en.
+   */
+  fallback?: string | null;
   error?: string;
 };
 
@@ -50,6 +57,7 @@ export function EnglishField({
   defaultValue,
   value,
   onValueChange,
+  fallback,
   error,
 }: EnglishFieldProps) {
   const valueProps =
@@ -65,6 +73,7 @@ export function EnglishField({
     name,
     maxLength,
     lang: "en",
+    placeholder: fallback ?? undefined,
     "aria-invalid": Boolean(error),
     "aria-describedby": error ? `${id}-error` : undefined,
     ...valueProps,

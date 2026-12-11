@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { updateTennisPricingAction } from "@/lib/actions/tennis-pricing";
 import type { ActionState } from "@/lib/actions/tennis-pricing";
 import { tennisPriceList } from "@/lib/tennis-pricing";
-import type { TennisPrices } from "@/lib/tennis-pricing";
+import type { TennisPriceEnglish, TennisPriceKey, TennisPrices } from "@/lib/tennis-pricing";
 import { TENNIS_PRICING_LIMITS, tennisPriceFieldName } from "@/lib/validation/tennis-pricing";
 
 const initialState: ActionState = {};
@@ -63,12 +63,16 @@ function Field({
  */
 export function TennisPricingForm({
   intro,
-  introEn,
   prices,
+  savedEn,
+  englishFallback,
 }: {
   intro: string;
-  introEn?: string | null;
+  /** Ukrainian as shown; the English in it carries the shipped fallback, used only as placeholders. */
   prices: TennisPrices;
+  /** The English as saved - what the English fields edit (see EnglishField's `fallback`). */
+  savedEn: { introEn: string | null; prices: Record<TennisPriceKey, TennisPriceEnglish> };
+  englishFallback?: { introEn?: string | null };
 }) {
   const [state, formAction] = useActionState(updateTennisPricingAction, initialState);
   const fieldErrors = state.fieldErrors ?? {};
@@ -100,14 +104,15 @@ export function TennisPricingForm({
         )}
       </Field>
 
-      <EnglishFields open={hasEnglish(introEn)}>
+      <EnglishFields open={hasEnglish(savedEn.introEn)}>
         <EnglishField
           id="tennis-pricing-intro-en"
           name="introEn"
           label="Intro"
           maxLength={TENNIS_PRICING_LIMITS.intro}
           multiline
-          defaultValue={introEn}
+          defaultValue={savedEn.introEn}
+          fallback={englishFallback?.introEn}
           error={fieldErrors.introEn}
         />
       </EnglishFields>
@@ -115,6 +120,7 @@ export function TennisPricingForm({
       <div className="grid gap-4 md:grid-cols-2">
         {tennisPriceList(prices).map(({ key, label, price, unit, description, labelEn, unitEn, descriptionEn }) => {
           const idPrefix = `tennis-price-${key.toLowerCase()}`;
+          const saved = savedEn.prices[key];
           const error = (field: "label" | "price" | "unit" | "description" | "labelEn" | "unitEn" | "descriptionEn") =>
             fieldErrors[tennisPriceFieldName(key, field)];
           return (
@@ -172,13 +178,14 @@ export function TennisPricingForm({
                   />
                 )}
               </Field>
-              <EnglishFields open={hasEnglish(labelEn, unitEn, descriptionEn)}>
+              <EnglishFields open={hasEnglish(saved.labelEn, saved.unitEn, saved.descriptionEn)}>
                 <EnglishField
                   id={`${idPrefix}-label-en`}
                   name={tennisPriceFieldName(key, "labelEn")}
                   label="Name"
                   maxLength={TENNIS_PRICING_LIMITS.label}
-                  defaultValue={labelEn}
+                  defaultValue={saved.labelEn}
+                  fallback={labelEn}
                   error={error("labelEn")}
                 />
                 <EnglishField
@@ -186,7 +193,8 @@ export function TennisPricingForm({
                   name={tennisPriceFieldName(key, "unitEn")}
                   label="Caption under the price (e.g. “1 hour”)"
                   maxLength={TENNIS_PRICING_LIMITS.unit}
-                  defaultValue={unitEn}
+                  defaultValue={saved.unitEn}
+                  fallback={unitEn}
                   error={error("unitEn")}
                 />
                 <EnglishField
@@ -195,7 +203,8 @@ export function TennisPricingForm({
                   label="Description"
                   maxLength={TENNIS_PRICING_LIMITS.description}
                   multiline
-                  defaultValue={descriptionEn}
+                  defaultValue={saved.descriptionEn}
+                  fallback={descriptionEn}
                   error={error("descriptionEn")}
                 />
               </EnglishFields>

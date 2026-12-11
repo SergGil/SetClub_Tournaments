@@ -8,12 +8,13 @@ describe("englishText", () => {
   // Three states (docs/I18N.md): leave the stored value, clear it, or set it.
   it("leaves the stored value alone when the field isn't sent at all", () => {
     expect(schema.parse(undefined)).toBeUndefined();
-    expect(schema.parse(null)).toBeUndefined();
   });
 
-  it("clears it for an empty value, so the English page shows the Ukrainian text again", () => {
+  // "" from a form, null from a JSON API body (docs/MOBILE_API.md).
+  it("clears it for an empty value or null, so the English page shows the Ukrainian text again", () => {
     expect(schema.parse("")).toBeNull();
     expect(schema.parse("   ")).toBeNull();
+    expect(schema.parse(null)).toBeNull();
   });
 
   it("sets trimmed text", () => {

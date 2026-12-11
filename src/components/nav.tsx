@@ -90,15 +90,26 @@ export async function Nav() {
         cluster scrollWidth + right cluster scrollWidth, 12 links + badge +
         "Гільченко Сергій"-length name) to ~1319px - past even max-w-7xl's
         1280px, so "Вийти" wrapped again for every superadmin at every
-        window width. max-w-[92rem] (1472px) leaves ~150px of margin over
+        window width. max-w-[92rem] (1472px) left ~150px of margin over
         that measured 1319px instead of the ~0px slack a tighter value would
         give back immediately as soon as one more link (or a longer admin
-        name) shows up.
-        The inline-nav/burger/badge cutover (nav-links.tsx's NavLinksInline,
-        this file's burger trigger and the "Суперадмін" Badge below) is
-        pinned to the same `min-[1400px]` breakpoint rather than a named one
+        name) shows up. Then the English version (docs/I18N.md) added the
+        language switch to the right cluster, and English labels are longer
+        ("Tournaments", "Sign out"). Re-measured 2026-12-11 (Playwright, a
+        superadmin's row emulated in the DOM: 12 links + "Гільченко Сергій" +
+        badge + sign-out): ~1425px Ukrainian, ~1445px English - past
+        92rem's 1440px of content, so the row wrapped at every width.
+        max-w-[96rem] (1536px, 1504px of content) is back to ~60-80px of
+        margin at wide windows. For the 1400-1480px band in between, the
+        role badge ("Суперадмін", ~80px) waits for 1480px instead of turning
+        on with the inline nav - without it the row fits from the 1400px
+        breakpoint in both languages, with it from ~1480px (measured both
+        ways). Everyone else's row is far shorter (~1180px).
+        The inline-nav/burger cutover (nav-links.tsx's NavLinksInline and
+        this file's burger trigger; the "Суперадмін" Badge below follows at
+        1480px, see above) is pinned to `min-[1400px]` rather than a named one
         (lg/xl) for the same reason: since this header's width tracks the
-        viewport below max-w-[92rem], the turn-on point has to sit at or
+        viewport below max-w-[96rem], the turn-on point has to sit at or
         above the narrowest viewport where the row actually fits, or there's
         a dead zone that still wraps - see the long comment on
         NavLinksInline for the concrete case (xl: at 1280px) that broke.
@@ -111,12 +122,12 @@ export async function Nav() {
         `flex-wrap` (below) was the only thing that could give, splitting
         "Вийти" alone onto its own row while theme+avatar stayed squeezed in
         next to the left cluster - the exact bug reported after the
-        max-w-[92rem] fix above, which only covered the desktop-width case.
+        max-w fix above, which only covered the desktop-width case.
         Wrapping at this outer level instead drops the *whole* right cluster
         to a clean second row together, which reliably has room (measured
         ~165px vs. as little as ~320px available at a 320px viewport).
       */}
-        <div className="mx-auto flex max-w-[92rem] flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
+        <div className="mx-auto flex max-w-[96rem] flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
           <div className="flex min-w-0 items-center gap-6">
             <Link
               href="/"
@@ -266,7 +277,7 @@ export async function Nav() {
                   {hasAdminAccess && (
                     <Badge
                       variant="accent"
-                      className="hidden min-[1400px]:inline-flex"
+                      className="hidden min-[1480px]:inline-flex"
                     >
                       {isSuperAdmin ? t("Суперадмін", "Superadmin") : t("Адмін", "Admin")}
                     </Badge>

@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { updateHomePanelSettingsAction } from "@/lib/actions/home-panels";
 import type { ActionState } from "@/lib/actions/home-panels";
+import type { HomePanelEnglish } from "@/lib/queries/home-panels";
 import { HOME_PANEL_DOMAIN_LABEL, homePanelDomainValues } from "@/lib/validation/home-panels";
 
 const initialState: ActionState = {};
@@ -30,9 +31,11 @@ type HomePanelFormProps = {
   eyebrow: string | null;
   title: string;
   description: string | null;
+  /** As saved - not the shipped fallback (see EnglishField's `fallback`). */
   eyebrowEn?: string | null;
   titleEn?: string | null;
   descriptionEn?: string | null;
+  englishFallback?: HomePanelEnglish;
 };
 
 export function HomePanelForm({
@@ -43,6 +46,7 @@ export function HomePanelForm({
   eyebrowEn,
   titleEn,
   descriptionEn,
+  englishFallback,
 }: HomePanelFormProps) {
   const [state, formAction] = useActionState(updateHomePanelSettingsAction, initialState);
   const fieldErrors = state.fieldErrors ?? {};
@@ -139,6 +143,7 @@ export function HomePanelForm({
           label="Eyebrow"
           maxLength={30}
           defaultValue={eyebrowEn}
+          fallback={englishFallback?.eyebrowEn}
           error={fieldErrors.eyebrowEn}
         />
         <EnglishField
@@ -147,6 +152,7 @@ export function HomePanelForm({
           label="Title"
           maxLength={20}
           defaultValue={titleEn}
+          fallback={englishFallback?.titleEn}
           error={fieldErrors.titleEn}
         />
         <EnglishField
@@ -156,6 +162,7 @@ export function HomePanelForm({
           maxLength={160}
           multiline
           defaultValue={descriptionEn}
+          fallback={englishFallback?.descriptionEn}
           error={fieldErrors.descriptionEn}
         />
       </EnglishFields>

@@ -20,9 +20,9 @@ export async function updateHomePanelSettingsAction(
     eyebrow: formData.get("eyebrow"),
     title: formData.get("title"),
     description: formData.get("description"),
-    eyebrowEn: formData.get("eyebrowEn"),
-    titleEn: formData.get("titleEn"),
-    descriptionEn: formData.get("descriptionEn"),
+    eyebrowEn: formData.get("eyebrowEn") ?? undefined,
+    titleEn: formData.get("titleEn") ?? undefined,
+    descriptionEn: formData.get("descriptionEn") ?? undefined,
   });
   if (!parsed.success) {
     return {

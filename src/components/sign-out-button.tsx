@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { signOutAction } from "@/lib/actions/auth";
-import { useT } from "@/lib/i18n/client";
+import { useLocale, useT } from "@/lib/i18n/client";
 
 function isRedirectError(error: unknown): boolean {
   return (
@@ -27,12 +27,13 @@ function isRedirectError(error: unknown): boolean {
 
 export function SignOutButton() {
   const t = useT();
+  const locale = useLocale();
   const [pending, setPending] = useState(false);
 
   async function handleSignOut() {
     setPending(true);
     try {
-      await signOutAction();
+      await signOutAction(locale);
     } catch (error) {
       // signOutAction redirects on success, which Next.js implements by
       // throwing a special "NEXT_REDIRECT" error - let that propagate so

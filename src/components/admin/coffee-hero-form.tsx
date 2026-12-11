@@ -29,11 +29,14 @@ export function CoffeeHeroForm({
   heroSubtitle,
   heroTitleEn,
   heroSubtitleEn,
+  englishFallback,
 }: {
   heroTitle: string;
   heroSubtitle: string;
+  /** As saved - not the shipped fallback (see EnglishField's `fallback`). */
   heroTitleEn?: string | null;
   heroSubtitleEn?: string | null;
+  englishFallback?: { heroTitleEn?: string | null; heroSubtitleEn?: string | null };
 }) {
   const [state, formAction] = useActionState(updateCoffeePageSettingsAction, initialState);
   const fieldErrors = state.fieldErrors ?? {};
@@ -112,6 +115,7 @@ export function CoffeeHeroForm({
           label="Title"
           maxLength={60}
           defaultValue={heroTitleEn}
+          fallback={englishFallback?.heroTitleEn}
           error={fieldErrors.heroTitleEn}
         />
         <EnglishField
@@ -121,6 +125,7 @@ export function CoffeeHeroForm({
           maxLength={200}
           multiline
           defaultValue={heroSubtitleEn}
+          fallback={englishFallback?.heroSubtitleEn}
           error={fieldErrors.heroSubtitleEn}
         />
       </EnglishFields>

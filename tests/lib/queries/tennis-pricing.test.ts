@@ -39,6 +39,16 @@ describe("getTennisPricing", () => {
       introEn: DEFAULT_PRICING_INTRO_EN,
       prices: DEFAULT_TENNIS_PRICES,
       image: { kind: "default", url: DEFAULT_PRICING_IMAGE },
+      // Nothing saved: the admin form's English fields start empty, the shipped English as placeholders.
+      savedEn: {
+        introEn: null,
+        prices: {
+          COURT_RENTAL: { labelEn: null, unitEn: null, descriptionEn: null },
+          EQUIPMENT_RENTAL: { labelEn: null, unitEn: null, descriptionEn: null },
+          BALL_BASKET: { labelEn: null, unitEn: null, descriptionEn: null },
+          BALL_MACHINE: { labelEn: null, unitEn: null, descriptionEn: null },
+        },
+      },
     });
     expect(prismaMock.tennisPricingSettings.findUnique).toHaveBeenCalledWith({
       where: { id: TENNIS_PRICING_SETTINGS_ID },

@@ -34,7 +34,8 @@ export async function generateMetadata(): Promise<Metadata> {
     // `absolute` skips the layout's "%s · SET.club" template - this title already starts with the brand.
     title: { absolute: homeTitle(locale) },
     description: homeDescription(locale),
-    alternates: { ...alternates, types: { "text/markdown": "/index.md" } },
+    // The Markdown homepage (/index.md) is Ukrainian only, so only the Ukrainian page points at it.
+    alternates: locale === "uk" ? { ...alternates, types: { "text/markdown": "/index.md" } } : alternates,
   };
 }
 

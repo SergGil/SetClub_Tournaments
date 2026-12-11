@@ -76,11 +76,7 @@ export function isExternalHref(href: string): boolean {
   return /^https?:\/\//.test(href);
 }
 
-/**
- * "Година гри ... коштує 400 ₴" when the court is priced per hour - the
- * admin can change the unit too (/admin/pricing), and then the answer quotes
- * it instead of calling the price hourly.
- */
+/** courtPriceAnswer's English twin, with the English unit (localizedPriceItem). */
 function courtPriceAnswerEn(prices: TennisPrices): string {
   const court = localizedPriceItem(prices.COURT_RENTAL, "en");
   const equipment = localizedPriceItem(prices.EQUIPMENT_RENTAL, "en");
@@ -162,6 +158,11 @@ function buildHomeFaqEn(prices: TennisPrices): readonly HomeFaqItem[] {
   ];
 }
 
+/**
+ * "Година гри ... коштує 400 ₴" when the court is priced per hour - the
+ * admin can change the unit too (/admin/pricing), and then the answer quotes
+ * it instead of calling the price hourly.
+ */
 function courtPriceAnswer(prices: TennisPrices): string {
   const court = prices.COURT_RENTAL;
   const equipment = prices.EQUIPMENT_RENTAL;

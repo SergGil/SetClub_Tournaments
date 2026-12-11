@@ -3,7 +3,8 @@ import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { publicPhotoUrl } from "@/lib/r2";
 import { DEFAULT_PRICING_IMAGE, DEFAULT_PRICING_INTRO, DEFAULT_PRICING_INTRO_EN, mergeTennisPrices } from "@/lib/tennis-pricing";
-import type { TennisPrices } from "@/lib/tennis-pricing";
+import { TENNIS_PRICE_KEYS } from "@/lib/tennis-pricing";
+import type { TennisPriceEnglish, TennisPriceKey, TennisPrices } from "@/lib/tennis-pricing";
 
 /** Fixed id for the TennisPricingSettings singleton row - see prisma/schema.prisma. */
 export const TENNIS_PRICING_SETTINGS_ID = "tennis-pricing";
@@ -20,6 +21,11 @@ export type TennisPricing = {
   introEn: string | null;
   prices: TennisPrices;
   image: TennisPricingImage;
+  /**
+   * The English an admin saved, without the shipped fallback that introEn and
+   * prices carry - what /admin/pricing edits (EnglishField's `fallback`).
+   */
+  savedEn: { introEn: string | null; prices: Record<TennisPriceKey, TennisPriceEnglish> };
 };
 
 /** Just the four prices - for the homepage FAQ and /index.md, which quote them. */
@@ -51,5 +57,14 @@ export const getTennisPricing = cache(async (): Promise<TennisPricing> => {
       (!settings || settings.intro === DEFAULT_PRICING_INTRO ? DEFAULT_PRICING_INTRO_EN : null),
     prices: mergeTennisPrices(rows),
     image,
+    savedEn: {
+      introEn: settings?.introEn ?? null,
+      prices: Object.fromEntries(
+        TENNIS_PRICE_KEYS.map((key) => {
+          const row = rows.find((candidate) => candidate.key === key);
+          return [key, { labelEn: row?.labelEn ?? null, unitEn: row?.unitEn ?? null, descriptionEn: row?.descriptionEn ?? null }];
+        }),
+      ) as Record<TennisPriceKey, TennisPriceEnglish>,
+    },
   };
 });

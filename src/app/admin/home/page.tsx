@@ -29,7 +29,15 @@ export default async function AdminHomePanelsPage() {
 
       <div className="flex flex-col gap-4">
         {editableKeys.map((key) => (
-          <HomePanelForm key={key} panelKey={key} {...settings[key]} />
+          <HomePanelForm
+            key={key}
+            panelKey={key}
+            eyebrow={settings[key].eyebrow}
+            title={settings[key].title}
+            description={settings[key].description}
+            {...settings[key].savedEn}
+            englishFallback={settings[key]}
+          />
         ))}
       </div>
 
