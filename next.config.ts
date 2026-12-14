@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { HTML_LIMITED_BOTS } from "./src/lib/html-limited-bots";
+
 // No Proxy-generated nonce (see src/proxy.ts - it's kept deliberately cheap,
 // cookie-presence-only, not a place to also compute a per-request nonce), so
 // this stays 'unsafe-inline' rather than nonce-based: layout.tsx has two
@@ -86,6 +88,9 @@ const ACCEPT_MARKDOWN = ".*text/markdown.*";
 // more visitors, not just "the club grew a bit") - not a fixed number, a
 // judgment call for whenever it comes up again.
 const nextConfig: NextConfig = {
+  // Googlebot gets title/canonical/hreflang in <head>, not streamed into
+  // <body> where Google ignores canonical and hreflang (src/lib/html-limited-bots.ts).
+  htmlLimitedBots: HTML_LIMITED_BOTS,
   images: {
     // Tournament photos in Cloudflare R2, served from the bucket's public
     // r2.dev subdomain (see src/lib/r2.ts, docs/PHOTOS.md). Update this
