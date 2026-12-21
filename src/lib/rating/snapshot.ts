@@ -1,6 +1,8 @@
 import { after } from "next/server";
 
+import { expireCacheTag } from "@/lib/cache-invalidation";
 import { prisma } from "@/lib/db";
+import { STATS_CACHE_TAG } from "@/lib/stats";
 
 import { computeDoublesRatingsWithHistory, computeSinglesRatingsWithHistory } from "./engine";
 import { conservativeRating } from "./glicko2";
@@ -101,9 +103,20 @@ export async function refreshRatingSnapshots(): Promise<void> {
  * sent - call this alongside every `expireCacheTag(STATS_CACHE_TAG)` in
  * src/lib/actions/{matches,tournaments}.ts. Best-effort like logAudit: a
  * failure here shouldn't fail the mutation that already succeeded.
+ *
+ * Expires STATS_CACHE_TAG once more after the rebuild. The mutation expired
+ * it before this ran, so anything that read the rating history in between
+ * (the action's own re-render, a visitor) cached the old snapshots again;
+ * without this, getPlayerRatingHistory/getAllRatingHistories would keep the
+ * old chart for the whole revalidate window (STATS_CACHE_REVALIDATE_SECONDS).
  */
 export function scheduleRatingSnapshotRefresh(): void {
-  after(() => refreshRatingSnapshots().catch((error) => {
-    console.error("Failed to refresh rating snapshots", error);
-  }));
+  after(async () => {
+    try {
+      await refreshRatingSnapshots();
+      expireCacheTag(STATS_CACHE_TAG);
+    } catch (error) {
+      console.error("Failed to refresh rating snapshots", error);
+    }
+  });
 }

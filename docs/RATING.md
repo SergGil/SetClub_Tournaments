@@ -505,6 +505,9 @@ Set Club, який завжди масштабувався. Нова версі�
   `fetchRatingMatchRows` (`unstable_cache`, `revalidate: 60`) у момент рендера, так само як і
   раніше для року — той самий кеш-патерн і далі коректний, "сьогодні" рахується на сервері при
   кожному запиті, а не кешується окремо.
+  *(2026-12-21: для профілю гравця вже не так. Профіль бере списки пулу з `getPoolRatingSummary`,
+  закешованого разом із вікном на момент обчислення, тож бейдж SET.club може відставати від
+  годинника до `STATS_CACHE_REVALIDATE_SECONDS` (година). Див. `docs/CHANGELOG.md`.)*
 - `/rating` (`src/app/rating/page.tsx`) — `activeSeason` дефолтиться на `ROLLING_SEASON`, а не на
   `setClubSeasons[0]`; пілюля "Загальний" рендериться першою в тому самому ряду, що й роки;
   `buildSeasonHref` приймає `SetClubSeason` замість `number`.

@@ -2,8 +2,11 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 
 import { logAudit } from "@/lib/audit";
+import { expireCacheTag } from "@/lib/cache-invalidation";
 import { prisma } from "@/lib/db";
+import { PADEL_STATS_CACHE_TAG } from "@/lib/padel-stats";
 import { requireDomainsAdmin } from "@/lib/permissions";
+import { STATS_CACHE_TAG } from "@/lib/stats";
 import {
   isForeignKeyError,
   isRecordNotFoundError,
@@ -72,6 +75,10 @@ export async function updatePlayerCore(
   revalidatePath("/padel/players");
   revalidatePath(`/players/${id}`);
   revalidatePath(`/padel/players/${id}`);
+  // Gender decides who the women's-pool lists show (femaleIdsForScope), and
+  // several cached rating results bake that filter in.
+  expireCacheTag(STATS_CACHE_TAG);
+  expireCacheTag(PADEL_STATS_CACHE_TAG);
   return { success: true };
 }
 

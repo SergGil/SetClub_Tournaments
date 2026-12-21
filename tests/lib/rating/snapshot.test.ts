@@ -34,6 +34,10 @@ const { afterMock, afterTasks } = vi.hoisted(() => {
 });
 vi.mock("next/server", () => ({ after: afterMock }));
 
+const { expireCacheTagMock } = vi.hoisted(() => ({ expireCacheTagMock: vi.fn() }));
+vi.mock("@/lib/cache-invalidation", () => ({ expireCacheTag: expireCacheTagMock }));
+vi.mock("@/lib/stats", () => ({ STATS_CACHE_TAG: "match-stats" }));
+
 import { conservativeRating } from "@/lib/rating/glicko2";
 import { conservativeOrdinal, displaySpread } from "@/lib/rating/openskill";
 import { refreshRatingSnapshots, scheduleRatingSnapshotRefresh } from "@/lib/rating/snapshot";
@@ -163,6 +167,19 @@ describe("scheduleRatingSnapshotRefresh", () => {
     expect(prismaMock.ratingSnapshot.deleteMany).toHaveBeenCalledTimes(1);
   });
 
+  it("expires the stats tag again once the rebuild has committed, so a history cached in between is dropped", async () => {
+    computeSinglesRatingsWithHistoryMock.mockReturnValue({ final: new Map(), snapshots: [] });
+    computeDoublesRatingsWithHistoryMock.mockReturnValue({ final: new Map(), snapshots: [] });
+    prismaMock.ratingSnapshot.createMany.mockImplementationOnce(async () => {
+      expect(expireCacheTagMock).not.toHaveBeenCalled();
+    });
+
+    scheduleRatingSnapshotRefresh();
+    await afterTasks[0];
+
+    expect(expireCacheTagMock).toHaveBeenCalledExactlyOnceWith("match-stats");
+  });
+
   it("logs and swallows a failure instead of letting it escape", async () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     fetchRatingMatchRowsMock.mockRejectedValueOnce(new Error("db down"));
@@ -171,6 +188,7 @@ describe("scheduleRatingSnapshotRefresh", () => {
     await expect(afterTasks[0]).resolves.toBeUndefined();
 
     expect(consoleError).toHaveBeenCalledWith("Failed to refresh rating snapshots", expect.any(Error));
+    expect(expireCacheTagMock).not.toHaveBeenCalled();
     consoleError.mockRestore();
   });
 });

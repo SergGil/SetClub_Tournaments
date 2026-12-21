@@ -50,6 +50,8 @@ export async function createPadelTournamentCore(
 
   revalidatePath("/admin/padel/tournaments");
   revalidatePath("/padel/tournaments");
+  // Padel's activity trend counts tournaments per month too.
+  expireCacheTag(PADEL_STATS_CACHE_TAG);
   return tournament;
 }
 

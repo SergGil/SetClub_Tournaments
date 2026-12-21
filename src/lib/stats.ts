@@ -6,19 +6,21 @@ import type { MonthlyCount } from "@/lib/activity-trend";
 import { prisma } from "@/lib/db";
 import type { MatchPlayerRow, PlayerStats } from "@/lib/player-stats";
 import { summarizePlayerStats } from "@/lib/player-stats";
+import { STATS_CACHE_REVALIDATE_SECONDS } from "@/lib/stats-cache";
 
 export type { PlayerStats };
 
 /**
  * Tag for every cached query below. Match-mutating server actions call
  * expireCacheTag(STATS_CACHE_TAG) (src/lib/cache-invalidation.ts) so stats update immediately once a score
- * changes; the 60s revalidate is just a safety net in case a mutation path
- * is ever missed. Only the raw Prisma rows are cached (plain, JSON-serializable
- * data) - the Map aggregation stays outside the cache boundary since Maps
- * aren't safe to serialize through Next's cache.
+ * changes; the revalidate window (STATS_CACHE_REVALIDATE_SECONDS) is only a
+ * safety net in case a mutation path is ever missed. Only the raw Prisma rows
+ * are cached (plain, JSON-serializable data) - the Map aggregation stays
+ * outside the cache boundary since Maps aren't safe to serialize through
+ * Next's cache.
  */
 export const STATS_CACHE_TAG = "match-stats";
-const CACHE_OPTIONS = { tags: [STATS_CACHE_TAG], revalidate: 60 };
+const CACHE_OPTIONS = { tags: [STATS_CACHE_TAG], revalidate: STATS_CACHE_REVALIDATE_SECONDS };
 
 function groupByPlayer(
   rows: (MatchPlayerRow & { playerId: string })[],

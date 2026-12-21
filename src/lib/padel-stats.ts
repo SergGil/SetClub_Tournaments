@@ -6,6 +6,7 @@ import type { MonthlyCount } from "@/lib/activity-trend";
 import { prisma } from "@/lib/db";
 import type { MatchPlayerRow, PlayerStats } from "@/lib/player-stats";
 import { summarizePlayerStats } from "@/lib/player-stats";
+import { STATS_CACHE_REVALIDATE_SECONDS } from "@/lib/stats-cache";
 
 export type { PlayerStats };
 
@@ -16,7 +17,7 @@ export type { PlayerStats };
  * changes.
  */
 export const PADEL_STATS_CACHE_TAG = "padel-match-stats";
-const CACHE_OPTIONS = { tags: [PADEL_STATS_CACHE_TAG], revalidate: 60 };
+const CACHE_OPTIONS = { tags: [PADEL_STATS_CACHE_TAG], revalidate: STATS_CACHE_REVALIDATE_SECONDS };
 
 function groupByPlayer(
   rows: (MatchPlayerRow & { playerId: string })[],

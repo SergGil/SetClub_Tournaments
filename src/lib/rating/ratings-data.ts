@@ -5,6 +5,7 @@ import type { MatchType } from "@/generated/prisma/enums";
 import type { RatingPool as PrismaRatingPool } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/db";
 import { STATS_CACHE_TAG } from "@/lib/stats";
+import { STATS_CACHE_REVALIDATE_SECONDS } from "@/lib/stats-cache";
 
 import {
   computeDoublesRatings,
@@ -16,6 +17,7 @@ import type { DoublesRatingRow, MatchUpsetCheck, RatingMatchRow, SinglesRatingRo
 import { conservativeRating } from "./glicko2";
 import { conservativeOrdinal } from "./openskill";
 import type { SetClubPointsRow } from "./placement";
+import type { PoolRatingSummary } from "./player-rating-data";
 import { buildRankDeltaMap, buildRankedDeltaMap, excludeLatestTournament } from "./rank-trend";
 import {
   eligibleIdsFor,
@@ -33,7 +35,7 @@ import { computeSinglesSetClubPoints } from "./setclub-singles";
 // derived from the exact same "decided match" row set and invalidated by the
 // exact same set of match-mutating actions, so a second tag would just be
 // expired in lockstep everywhere the first one already is.
-const CACHE_OPTIONS = { tags: [STATS_CACHE_TAG], revalidate: 60 };
+const CACHE_OPTIONS = { tags: [STATS_CACHE_TAG], revalidate: STATS_CACHE_REVALIDATE_SECONDS };
 
 const matchSelect = {
   id: true,
@@ -439,3 +441,50 @@ export async function getDoublesSetClubTrend(
     sortedSetClubOrder(excludeLatestTournament(rows), computeDoublesSetClubPoints, eligibleIds),
   );
 }
+
+/**
+ * Everything club-wide a player profile's rating block reads for one pool (see
+ * PoolRatingSummary), cached across requests. Building it replays the pool's whole match
+ * history several times over: Glicko-2 and OpenSkill, both again without the latest tournament
+ * for the trend arrows, and the SET.club points with and without it. That used to run on every
+ * profile view, although none of it depends on the player being viewed; now one computation per
+ * revalidate window serves every profile (crawlers open dozens in a row - docs/CHANGELOG.md,
+ * 2026-12-21). The SET.club numbers use the rolling 52-week window as of the computation, so
+ * they can lag the clock by up to STATS_CACHE_REVALIDATE_SECONDS.
+ */
+export const getPoolRatingSummary = unstable_cache(
+  async (scope: RatingScope): Promise<PoolRatingSummary> => {
+    const [
+      singlesRatings,
+      doublesRatings,
+      singlesSetClubPoints,
+      doublesSetClubPoints,
+      singlesRatingsTrend,
+      doublesRatingsTrend,
+      singlesSetClubTrend,
+      doublesSetClubTrend,
+    ] = await Promise.all([
+      getSinglesRatings(scope),
+      getDoublesRatings(scope),
+      // The profile's SET.club badge shows the same rolling-52-week default as /rating.
+      getSinglesSetClubPoints(ROLLING_SEASON, scope),
+      getDoublesSetClubPoints(ROLLING_SEASON, scope),
+      getSinglesRatingsTrend(scope),
+      getDoublesRatingsTrend(scope),
+      getSinglesSetClubTrend(ROLLING_SEASON, scope),
+      getDoublesSetClubTrend(ROLLING_SEASON, scope),
+    ]);
+    return {
+      singlesRatings,
+      doublesRatings,
+      singlesSetClubPoints,
+      doublesSetClubPoints,
+      singlesRatingsTrend: Object.fromEntries(singlesRatingsTrend),
+      doublesRatingsTrend: Object.fromEntries(doublesRatingsTrend),
+      singlesSetClubTrend: Object.fromEntries(singlesSetClubTrend),
+      doublesSetClubTrend: Object.fromEntries(doublesSetClubTrend),
+    };
+  },
+  ["pool-rating-summary"],
+  CACHE_OPTIONS,
+);

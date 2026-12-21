@@ -36,6 +36,10 @@ const { afterMock, afterTasks } = vi.hoisted(() => {
 });
 vi.mock("next/server", () => ({ after: afterMock }));
 
+const { expireCacheTagMock } = vi.hoisted(() => ({ expireCacheTagMock: vi.fn() }));
+vi.mock("@/lib/cache-invalidation", () => ({ expireCacheTag: expireCacheTagMock }));
+vi.mock("@/lib/padel-stats", () => ({ PADEL_STATS_CACHE_TAG: "padel-match-stats" }));
+
 import { conservativeRating } from "@/lib/rating/glicko2";
 import { conservativeOrdinal, displaySpread } from "@/lib/rating/openskill";
 import { refreshPadelRatingSnapshots, schedulePadelRatingSnapshotRefresh } from "@/lib/rating/padel-snapshot";
@@ -161,6 +165,19 @@ describe("schedulePadelRatingSnapshotRefresh", () => {
     expect(prismaMock.padelRatingSnapshot.deleteMany).toHaveBeenCalledTimes(1);
   });
 
+  it("expires the Padel stats tag again once the rebuild has committed, so a history cached in between is dropped", async () => {
+    computeSinglesRatingsWithHistoryMock.mockReturnValue({ final: new Map(), snapshots: [] });
+    computeDoublesRatingsWithHistoryMock.mockReturnValue({ final: new Map(), snapshots: [] });
+    prismaMock.padelRatingSnapshot.createMany.mockImplementationOnce(async () => {
+      expect(expireCacheTagMock).not.toHaveBeenCalled();
+    });
+
+    schedulePadelRatingSnapshotRefresh();
+    await afterTasks[0];
+
+    expect(expireCacheTagMock).toHaveBeenCalledExactlyOnceWith("padel-match-stats");
+  });
+
   it("logs and swallows a failure instead of letting it escape", async () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     fetchPadelRatingMatchRowsMock.mockRejectedValueOnce(new Error("db down"));
@@ -169,6 +186,7 @@ describe("schedulePadelRatingSnapshotRefresh", () => {
     await expect(afterTasks[0]).resolves.toBeUndefined();
 
     expect(consoleError).toHaveBeenCalledWith("Failed to refresh Padel rating snapshots", expect.any(Error));
+    expect(expireCacheTagMock).not.toHaveBeenCalled();
     consoleError.mockRestore();
   });
 });

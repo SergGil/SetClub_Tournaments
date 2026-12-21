@@ -279,6 +279,8 @@ export async function setPadelParticipantGroupAction(
   }));
 
   revalidatePath(`/admin/padel/tournaments/${tournamentId}`);
+  // Groups shape the round-robin titles - see setParticipantGroupAction.
+  expireCacheTag(PADEL_STATS_CACHE_TAG);
 }
 
 /** Padel twin of createTournamentGroupAction - see its doc comment for the full rationale. */
@@ -341,6 +343,7 @@ export async function createPadelTournamentGroupAction(
 
   revalidatePath(`/admin/padel/tournaments/${tournamentId}`);
   revalidatePath(`/padel/tournaments/${tournamentId}`);
+  expireCacheTag(PADEL_STATS_CACHE_TAG);
   return {};
 }
 
@@ -407,6 +410,7 @@ export async function updatePadelTournamentGroupAction(
 
   revalidatePath(`/admin/padel/tournaments/${tournamentId}`);
   revalidatePath(`/padel/tournaments/${tournamentId}`);
+  expireCacheTag(PADEL_STATS_CACHE_TAG);
   return {};
 }
 
@@ -698,5 +702,6 @@ export async function deletePadelTournamentGroupAction(
 
   revalidatePath(`/admin/padel/tournaments/${tournamentId}`);
   revalidatePath(`/padel/tournaments/${tournamentId}`);
+  expireCacheTag(PADEL_STATS_CACHE_TAG);
   return {};
 }

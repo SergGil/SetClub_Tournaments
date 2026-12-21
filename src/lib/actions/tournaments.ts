@@ -294,6 +294,10 @@ export async function setParticipantGroupAction(
   }));
 
   revalidatePath(`/admin/tournaments/${tournamentId}`);
+  // Groups decide whether a round robin has one standings table or one per
+  // group, and with it the "won without a final" titles (getRoundRobinTitles).
+  // Same for the custom-group actions below.
+  expireCacheTag(STATS_CACHE_TAG);
 }
 
 /**
@@ -379,6 +383,7 @@ export async function createTournamentGroupAction(
 
   revalidatePath(`/admin/tournaments/${tournamentId}`);
   revalidatePath(`/tournaments/${tournamentId}`);
+  expireCacheTag(STATS_CACHE_TAG);
   return {};
 }
 
@@ -457,6 +462,8 @@ export async function updateTournamentGroupAction(
 
   revalidatePath(`/admin/tournaments/${tournamentId}`);
   revalidatePath(`/tournaments/${tournamentId}`);
+  // A rename also rewrites its matches' round, which SET.club placement reads.
+  expireCacheTag(STATS_CACHE_TAG);
   return {};
 }
 
@@ -779,5 +786,6 @@ export async function deleteTournamentGroupAction(
 
   revalidatePath(`/admin/tournaments/${tournamentId}`);
   revalidatePath(`/tournaments/${tournamentId}`);
+  expireCacheTag(STATS_CACHE_TAG);
   return {};
 }

@@ -4,6 +4,7 @@ import { cache } from "react";
 import type { MatchType } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/db";
 import { PADEL_STATS_CACHE_TAG } from "@/lib/padel-stats";
+import { STATS_CACHE_REVALIDATE_SECONDS } from "@/lib/stats-cache";
 
 import {
   computeDoublesRatings,
@@ -15,6 +16,7 @@ import type { DoublesRatingRow, MatchUpsetCheck, RatingMatchRow, SinglesRatingRo
 import { conservativeRating } from "./glicko2";
 import { conservativeOrdinal } from "./openskill";
 import type { SetClubPointsRow } from "./placement";
+import type { PoolRatingSummary } from "./player-rating-data";
 import { buildRankDeltaMap, buildRankedDeltaMap, excludeLatestTournament } from "./rank-trend";
 import {
   eligibleIdsFor,
@@ -33,7 +35,7 @@ import { computeSinglesSetClubPoints } from "./setclub-singles";
 // placement.ts/setclub.ts/setclub-singles.ts/rank-trend.ts as-is (all pure
 // functions over RatingMatchRow[]/plain data, no Prisma coupling) so only
 // the row-fetching (below) needs a separate Padel implementation.
-const CACHE_OPTIONS = { tags: [PADEL_STATS_CACHE_TAG], revalidate: 60 };
+const CACHE_OPTIONS = { tags: [PADEL_STATS_CACHE_TAG], revalidate: STATS_CACHE_REVALIDATE_SECONDS };
 
 const padelMatchSelect = {
   id: true,
@@ -355,3 +357,41 @@ export async function getPadelDoublesSetClubTrend(
     sortedSetClubOrder(excludeLatestTournament(rows), computeDoublesSetClubPoints, eligibleIds),
   );
 }
+
+/** Padel twin of getPoolRatingSummary (ratings-data.ts) - see it for why this is cached. */
+export const getPadelPoolRatingSummary = unstable_cache(
+  async (scope: RatingScope): Promise<PoolRatingSummary> => {
+    const [
+      singlesRatings,
+      doublesRatings,
+      singlesSetClubPoints,
+      doublesSetClubPoints,
+      singlesRatingsTrend,
+      doublesRatingsTrend,
+      singlesSetClubTrend,
+      doublesSetClubTrend,
+    ] = await Promise.all([
+      getPadelSinglesRatings(scope),
+      getPadelDoublesRatings(scope),
+      // The profile's SET.club badge shows the same rolling-52-week default as /padel/rating.
+      getPadelSinglesSetClubPoints(PADEL_ROLLING_SEASON, scope),
+      getPadelDoublesSetClubPoints(PADEL_ROLLING_SEASON, scope),
+      getPadelSinglesRatingsTrend(scope),
+      getPadelDoublesRatingsTrend(scope),
+      getPadelSinglesSetClubTrend(PADEL_ROLLING_SEASON, scope),
+      getPadelDoublesSetClubTrend(PADEL_ROLLING_SEASON, scope),
+    ]);
+    return {
+      singlesRatings,
+      doublesRatings,
+      singlesSetClubPoints,
+      doublesSetClubPoints,
+      singlesRatingsTrend: Object.fromEntries(singlesRatingsTrend),
+      doublesRatingsTrend: Object.fromEntries(doublesRatingsTrend),
+      singlesSetClubTrend: Object.fromEntries(singlesSetClubTrend),
+      doublesSetClubTrend: Object.fromEntries(doublesSetClubTrend),
+    };
+  },
+  ["padel-pool-rating-summary"],
+  CACHE_OPTIONS,
+);

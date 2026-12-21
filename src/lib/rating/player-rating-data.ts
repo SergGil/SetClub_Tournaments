@@ -5,24 +5,37 @@ import type { SetClubPointsRow } from "./placement";
 import type { RatingHistoryPoint } from "./ratings-data";
 
 /**
- * Everything a profile page's "Рейтинг клубу" block needs for ONE sport/pool, built from the
- * raw lists each sport's data file returns (the Tennis profile feeds it getSinglesRatings & co,
- * the Padel one getPadelSinglesRatings & co - those fetches stay in the pages, since the
- * function names differ). One shared builder keeps the card/rank-map logic identical for both
- * sports and both pools.
+ * The club-wide part of a profile's "Рейтинг клубу" block for ONE sport/pool: every list it
+ * reads except the player's own history. None of it depends on which player is viewed, so each
+ * sport's data file computes it once and caches it across requests (getPoolRatingSummary in
+ * ratings-data.ts, getPadelPoolRatingSummary in padel-ratings-data.ts). The rank-change trends
+ * are plain objects, not Maps, because unstable_cache stores its result as JSON and
+ * JSON.stringify turns a Map into "{}".
  */
-export type PlayerRatingSource = {
+export type PoolRatingSummary = {
   singlesRatings: SinglesRatingRow[];
   doublesRatings: DoublesRatingRow[];
-  singlesHistory: RatingHistoryPoint[];
-  doublesHistory: RatingHistoryPoint[];
   singlesSetClubPoints: SetClubPointsRow[];
   doublesSetClubPoints: SetClubPointsRow[];
-  singlesRatingsTrend: Map<string, number>;
-  doublesRatingsTrend: Map<string, number>;
-  singlesSetClubTrend: Map<string, number>;
-  doublesSetClubTrend: Map<string, number>;
+  singlesRatingsTrend: Record<string, number>;
+  doublesRatingsTrend: Record<string, number>;
+  singlesSetClubTrend: Record<string, number>;
+  doublesSetClubTrend: Record<string, number>;
 };
+
+/**
+ * Everything a profile page's "Рейтинг клубу" block needs for ONE sport/pool: the pool's cached
+ * summary plus the player's own rating history. One shared builder keeps the card/rank-map logic
+ * identical for both sports and both pools.
+ */
+export type PlayerRatingSource = PoolRatingSummary & {
+  singlesHistory: RatingHistoryPoint[];
+  doublesHistory: RatingHistoryPoint[];
+};
+
+function trendMap(trend: Record<string, number>): Map<string, number> {
+  return new Map(Object.entries(trend));
+}
 
 export type PlayerRatingSection = {
   singlesCard: RatingCardData | null;
@@ -39,16 +52,16 @@ export function buildPlayerRatingSection(playerId: string, source: PlayerRatingS
     singlesCard: buildSinglesRatingCard(
       playerId,
       source.singlesRatings,
-      source.singlesRatingsTrend,
+      trendMap(source.singlesRatingsTrend),
       source.singlesSetClubPoints,
-      source.singlesSetClubTrend,
+      trendMap(source.singlesSetClubTrend),
     ),
     doublesCard: buildDoublesRatingCard(
       playerId,
       source.doublesRatings,
-      source.doublesRatingsTrend,
+      trendMap(source.doublesRatingsTrend),
       source.doublesSetClubPoints,
-      source.doublesSetClubTrend,
+      trendMap(source.doublesSetClubTrend),
     ),
     singlesHistory: source.singlesHistory,
     doublesHistory: source.doublesHistory,

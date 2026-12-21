@@ -19,18 +19,7 @@ import type { ProfileQuery } from "@/lib/player-profile";
 import { getPlayerPadelMatches } from "@/lib/queries/padel-matches";
 import { getPadelWomensOnlyTournamentIds } from "@/lib/queries/padel-tournaments";
 import { getPlayerById } from "@/lib/queries/players";
-import {
-  getPadelDoublesRatings,
-  getPadelDoublesRatingsTrend,
-  getPadelDoublesSetClubPoints,
-  getPadelDoublesSetClubTrend,
-  getPadelSinglesRatings,
-  getPadelSinglesRatingsTrend,
-  getPadelSinglesSetClubPoints,
-  getPadelSinglesSetClubTrend,
-  getPlayerPadelRatingHistory,
-  PADEL_ROLLING_SEASON,
-} from "@/lib/rating/padel-ratings-data";
+import { getPadelPoolRatingSummary, getPlayerPadelRatingHistory } from "@/lib/rating/padel-ratings-data";
 import { buildPlayerRatingSection, EMPTY_PLAYER_RATING_SECTION } from "@/lib/rating/player-rating-data";
 import type { PlayerRatingSection } from "@/lib/rating/player-rating-data";
 import type { RatingScope } from "@/lib/rating/rating-pools";
@@ -50,42 +39,13 @@ import type { RatingScope } from "@/lib/rating/rating-pools";
  * below can show the SET.club rank of the pool its own tournament belongs to.
  */
 async function fetchPadelRatingSection(playerId: string, scope: RatingScope): Promise<PlayerRatingSection> {
-  const [
-    singlesRatings,
-    doublesRatings,
-    singlesHistory,
-    doublesHistory,
-    singlesSetClubPoints,
-    doublesSetClubPoints,
-    singlesRatingsTrend,
-    doublesRatingsTrend,
-    singlesSetClubTrend,
-    doublesSetClubTrend,
-  ] = await Promise.all([
-    getPadelSinglesRatings(scope),
-    getPadelDoublesRatings(scope),
+  // Club-wide lists from the cross-request cache, history per player - see the Tennis profile.
+  const [summary, singlesHistory, doublesHistory] = await Promise.all([
+    getPadelPoolRatingSummary(scope),
     getPlayerPadelRatingHistory(playerId, "SINGLES", scope),
     getPlayerPadelRatingHistory(playerId, "DOUBLES", scope),
-    // SET.club badge shows the same rolling-52-week default as /padel/rating.
-    getPadelSinglesSetClubPoints(PADEL_ROLLING_SEASON, scope),
-    getPadelDoublesSetClubPoints(PADEL_ROLLING_SEASON, scope),
-    getPadelSinglesRatingsTrend(scope),
-    getPadelDoublesRatingsTrend(scope),
-    getPadelSinglesSetClubTrend(PADEL_ROLLING_SEASON, scope),
-    getPadelDoublesSetClubTrend(PADEL_ROLLING_SEASON, scope),
   ]);
-  return buildPlayerRatingSection(playerId, {
-    singlesRatings,
-    doublesRatings,
-    singlesHistory,
-    doublesHistory,
-    singlesSetClubPoints,
-    doublesSetClubPoints,
-    singlesRatingsTrend,
-    doublesRatingsTrend,
-    singlesSetClubTrend,
-    doublesSetClubTrend,
-  });
+  return buildPlayerRatingSection(playerId, { ...summary, singlesHistory, doublesHistory });
 }
 
 export async function generateMetadata({

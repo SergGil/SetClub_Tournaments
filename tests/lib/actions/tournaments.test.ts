@@ -681,6 +681,12 @@ describe("setParticipantGroupAction", () => {
     );
   });
 
+  it("expires the stats cache - groups decide the round-robin titles", async () => {
+    prismaMock.tournamentParticipant.update.mockResolvedValueOnce({});
+    await setParticipantGroupAction("t1", "p1", 2);
+    expect(expireCacheTagMock).toHaveBeenCalledWith("match-stats");
+  });
+
   it("no-ops silently if the participant was removed concurrently", async () => {
     prismaMock.tournamentParticipant.update.mockRejectedValueOnce({ code: "P2025" });
     await expect(setParticipantGroupAction("t1", "p1", 2)).resolves.toBeUndefined();
@@ -1156,6 +1162,7 @@ describe("deleteTournamentGroupAction", () => {
 
     expect(result.error).toBeUndefined();
     expect(prismaMock.tournamentGroup.delete).toHaveBeenCalledWith({ where: { id: "g1" } });
+    expect(expireCacheTagMock).toHaveBeenCalledWith("match-stats");
   });
 
   it("rejects without deleting when the group doesn't exist", async () => {

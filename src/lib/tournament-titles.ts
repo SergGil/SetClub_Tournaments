@@ -6,6 +6,7 @@ import { PADEL_STATS_CACHE_TAG } from "@/lib/padel-stats";
 import { getPadelTournamentStandingsRows } from "@/lib/padel-tournament-standings";
 import { FINAL_ROUND } from "@/lib/playoff-rounds";
 import { STATS_CACHE_TAG } from "@/lib/stats";
+import { STATS_CACHE_REVALIDATE_SECONDS } from "@/lib/stats-cache";
 import { getTournamentStandingsRows } from "@/lib/tournament-standings";
 
 /**
@@ -144,7 +145,7 @@ export const getRoundRobinTitles = unstable_cache(
     return buildRoundRobinTitles(candidates, (c) => getTournamentStandingsRows(c.id, c.format, c.participants));
   },
   ["round-robin-titles"],
-  { tags: [STATS_CACHE_TAG], revalidate: 60 },
+  { tags: [STATS_CACHE_TAG], revalidate: STATS_CACHE_REVALIDATE_SECONDS },
 );
 
 /** Padel twin of getRoundRobinTitles - same rule, padel's own tables and cache tag. */
@@ -156,5 +157,5 @@ export const getPadelRoundRobinTitles = unstable_cache(
     );
   },
   ["padel-round-robin-titles"],
-  { tags: [PADEL_STATS_CACHE_TAG], revalidate: 60 },
+  { tags: [PADEL_STATS_CACHE_TAG], revalidate: STATS_CACHE_REVALIDATE_SECONDS },
 );

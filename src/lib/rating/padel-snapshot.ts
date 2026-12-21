@@ -1,6 +1,8 @@
 import { after } from "next/server";
 
+import { expireCacheTag } from "@/lib/cache-invalidation";
 import { prisma } from "@/lib/db";
+import { PADEL_STATS_CACHE_TAG } from "@/lib/padel-stats";
 
 import { computeDoublesRatingsWithHistory, computeSinglesRatingsWithHistory } from "./engine";
 import { conservativeRating } from "./glicko2";
@@ -91,9 +93,16 @@ export async function refreshPadelRatingSnapshots(): Promise<void> {
  * Schedules a full PadelRatingSnapshot rebuild after the current response is
  * sent - call this alongside every `expireCacheTag(PADEL_STATS_CACHE_TAG)` in
  * src/lib/actions/padel-{matches,tournaments}.ts. Best-effort like logAudit.
+ * Expires PADEL_STATS_CACHE_TAG again after the rebuild - see
+ * scheduleRatingSnapshotRefresh (snapshot.ts) for why.
  */
 export function schedulePadelRatingSnapshotRefresh(): void {
-  after(() => refreshPadelRatingSnapshots().catch((error) => {
-    console.error("Failed to refresh Padel rating snapshots", error);
-  }));
+  after(async () => {
+    try {
+      await refreshPadelRatingSnapshots();
+      expireCacheTag(PADEL_STATS_CACHE_TAG);
+    } catch (error) {
+      console.error("Failed to refresh Padel rating snapshots", error);
+    }
+  });
 }

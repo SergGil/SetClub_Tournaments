@@ -48,6 +48,8 @@ export async function createTournamentCore(session: Awaited<ReturnType<typeof re
 
   revalidatePath("/admin/tournaments");
   revalidatePath("/tournaments");
+  // The /leaderboard activity trend counts tournaments per month (getMonthlyActivity).
+  expireCacheTag(STATS_CACHE_TAG);
   return tournament;
 }
 

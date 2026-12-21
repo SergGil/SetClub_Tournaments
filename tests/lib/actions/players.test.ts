@@ -21,6 +21,11 @@ vi.mock("next/cache", () => ({ revalidatePath: revalidatePathMock }));
 
 vi.mock("next/server", () => ({ after: vi.fn((task: () => unknown) => task()) }));
 
+const { expireCacheTagMock } = vi.hoisted(() => ({ expireCacheTagMock: vi.fn() }));
+vi.mock("@/lib/cache-invalidation", () => ({ expireCacheTag: expireCacheTagMock }));
+vi.mock("@/lib/stats", () => ({ STATS_CACHE_TAG: "match-stats" }));
+vi.mock("@/lib/padel-stats", () => ({ PADEL_STATS_CACHE_TAG: "padel-match-stats" }));
+
 import {
   createPlayerAction,
   deletePlayerAction,
@@ -112,6 +117,19 @@ describe("updatePlayerAction", () => {
     const result = await updatePlayerAction({}, playerFormData({ id: "p1" }));
     expect(result).toEqual({ success: true });
     expect(revalidatePathMock).toHaveBeenCalledWith("/players/p1");
+  });
+
+  it("expires both sports' stats caches - gender decides who the women's-pool lists show", async () => {
+    prismaMock.player.update.mockResolvedValueOnce({});
+    await updatePlayerAction({}, playerFormData({ id: "p1", gender: "FEMALE" }));
+    expect(expireCacheTagMock).toHaveBeenCalledWith("match-stats");
+    expect(expireCacheTagMock).toHaveBeenCalledWith("padel-match-stats");
+  });
+
+  it("leaves the stats caches alone when the update fails", async () => {
+    prismaMock.player.update.mockRejectedValueOnce({ code: "P2025" });
+    await updatePlayerAction({}, playerFormData({ id: "p1" }));
+    expect(expireCacheTagMock).not.toHaveBeenCalled();
   });
 });
 

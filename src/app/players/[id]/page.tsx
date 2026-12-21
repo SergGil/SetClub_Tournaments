@@ -20,18 +20,7 @@ import { getPlayerById } from "@/lib/queries/players";
 import { getWomensOnlyTournamentIds } from "@/lib/queries/tournaments";
 import { buildPlayerRatingSection, EMPTY_PLAYER_RATING_SECTION } from "@/lib/rating/player-rating-data";
 import type { PlayerRatingSection } from "@/lib/rating/player-rating-data";
-import {
-  getDoublesRatings,
-  getDoublesRatingsTrend,
-  getDoublesSetClubPoints,
-  getDoublesSetClubTrend,
-  getPlayerRatingHistory,
-  getSinglesRatings,
-  getSinglesRatingsTrend,
-  getSinglesSetClubPoints,
-  getSinglesSetClubTrend,
-  ROLLING_SEASON,
-} from "@/lib/rating/ratings-data";
+import { getPlayerRatingHistory, getPoolRatingSummary } from "@/lib/rating/ratings-data";
 import type { RatingScope } from "@/lib/rating/ratings-data";
 import { getPlayerStats } from "@/lib/stats";
 
@@ -43,42 +32,14 @@ import { getPlayerStats } from "@/lib/stats";
  * their own profile.
  */
 async function fetchPlayerRatingSection(playerId: string, scope: RatingScope): Promise<PlayerRatingSection> {
-  const [
-    singlesRatings,
-    doublesRatings,
-    singlesHistory,
-    doublesHistory,
-    singlesSetClubPoints,
-    doublesSetClubPoints,
-    singlesRatingsTrend,
-    doublesRatingsTrend,
-    singlesSetClubTrend,
-    doublesSetClubTrend,
-  ] = await Promise.all([
-    getSinglesRatings(scope),
-    getDoublesRatings(scope),
+  // The pool's club-wide lists come precomputed from the cross-request cache
+  // (getPoolRatingSummary) - only the history is this player's own.
+  const [summary, singlesHistory, doublesHistory] = await Promise.all([
+    getPoolRatingSummary(scope),
     getPlayerRatingHistory(playerId, "SINGLES", scope),
     getPlayerRatingHistory(playerId, "DOUBLES", scope),
-    // SET.club badge shows the same rolling-52-week default as /rating (see ROLLING_SEASON).
-    getSinglesSetClubPoints(ROLLING_SEASON, scope),
-    getDoublesSetClubPoints(ROLLING_SEASON, scope),
-    getSinglesRatingsTrend(scope),
-    getDoublesRatingsTrend(scope),
-    getSinglesSetClubTrend(ROLLING_SEASON, scope),
-    getDoublesSetClubTrend(ROLLING_SEASON, scope),
   ]);
-  return buildPlayerRatingSection(playerId, {
-    singlesRatings,
-    doublesRatings,
-    singlesHistory,
-    doublesHistory,
-    singlesSetClubPoints,
-    doublesSetClubPoints,
-    singlesRatingsTrend,
-    doublesRatingsTrend,
-    singlesSetClubTrend,
-    doublesSetClubTrend,
-  });
+  return buildPlayerRatingSection(playerId, { ...summary, singlesHistory, doublesHistory });
 }
 
 export async function generateMetadata({
