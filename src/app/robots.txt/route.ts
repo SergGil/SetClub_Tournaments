@@ -12,6 +12,14 @@ const SHARED_RULES = [
 ];
 
 /**
+ * Crawlers of SEO tools (Semrush, Ahrefs, Majestic). They build backlink and
+ * keyword databases for the tools' subscribers and send the club no visitors,
+ * so the whole site is off limits to them. Listed by the product token each
+ * one honours.
+ */
+const SEO_TOOL_CRAWLERS = ["SemrushBot", "AhrefsBot", "MJ12bot"];
+
+/**
  * A route handler rather than the robots.ts metadata convention, because
  * Next's MetadataRoute.Robots type has no room for `Content-Signal`
  * (contentsignals.org): the site's stated preference for how its content may
@@ -30,11 +38,16 @@ const SHARED_RULES = [
  * which used most of the Vercel team's Hobby Active CPU (4 h in 30 days,
  * shared with another project). A crawler follows only the most specific
  * group naming it, so Googlebot's group repeats the shared rules.
+ *
+ * Consecutive User-Agent lines share the one group after them (RFC 9309).
  */
 export function GET() {
   const body = [
     "User-Agent: Googlebot",
     ...SHARED_RULES,
+    "",
+    ...SEO_TOOL_CRAWLERS.map((agent) => `User-Agent: ${agent}`),
+    "Disallow: /",
     "",
     "User-Agent: *",
     ...SHARED_RULES,

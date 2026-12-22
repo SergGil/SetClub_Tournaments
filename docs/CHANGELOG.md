@@ -3,6 +3,44 @@
 Хронологічний запис змін, зроблених у співпраці з Claude — що змінилось, чому, і які файли
 торкнулись. Найновіше — зверху.
 
+## 2026-12-22 — robots.txt закриває сайт для SEO-сервісів, Bot Protection у режимі Log
+
+- **Навіщо.** Перевірили, що дали зміни 21.12 (два записи нижче і блок Reflectionbot у Vercel
+  Firewall). Дані з Vercel CLI: `billing usage --group-by project`, фаєрвол-метрики за добу, логи
+  CDN-запитів за 12 годин (на Hobby довших вікон немає).
+  - Active CPU set-club: 7 днів до 21.12 у середньому ~9.3 хв на добу. 21.12 до 15:00 UTC темп був
+    ~7.7 хв. Від 15:00 UTC 21.12 до 08:20 UTC 22.12 — ~3 хв. Викликів функцій стало ~460 на добу
+    замість ~2150.
+  - Reflectionbot до блоку проходив ~37 разів на годину. Після 15:00 UTC 21.12 не пройшов жоден
+    запит, усі отримали 403. Бот і далі пробує ~15 разів на годину, переважно `/players/...`, тобто
+    `robots.txt` він не слухається.
+  - «DDoS Mitigation» на графіку — це сканер секретів з Google Cloud (`/.env`, `/.git/config`,
+    `/appsettings.json`). Vercel показав йому челендж, ті запити, що прослизнули, отримали 404.
+    Атак і алертів за добу не було.
+  - Відомі боти, що лишились, або корисні (Googlebot, Applebot, facebookexternalhit, OAI-SearchBot,
+    google-association-service для Android-застосунку, боти Meta, бо `ai-input`/`ai-train=yes`),
+    або нічого не дають і вже дешеві: SemrushBot, AhrefsBot, MJ12bot.
+  - Справжнє сміття тепер — безіменні скрейпери з дата-центрів, ~80 запитів на добу. Це Tencent
+    Cloud з фальшивим iPhone на iOS 13.2.3, Chrome/131 з HostRoyale і Vultr, сканери `.env` і
+    WordPress. За назвою їх не відрізнити.
+  - Браузер без інтерфейсу з AWS (~100 запитів за раз) — не бот. Він відкриває адреси деплою
+    (`set-club-<hash>.vercel.app`) одразу після кожного пушу.
+- **Що змінилось.**
+  - `src/app/robots.txt/route.ts`: група `SemrushBot`, `AhrefsBot`, `MJ12bot` з `Disallow: /`.
+  - `tests/app/robots.test.ts`: розбір розуміє кілька `User-Agent` поспіль (одна група за
+    RFC 9309). Нові перевірки: SEO-ботам закрито все, повний список груп.
+  - Vercel Firewall (не код): керований набір правил Bot Protection = **Log**. Він лише записує,
+    кого зловив би, і нікого не блокує. Перевірені боти (Google, Apple, Meta, OpenAI) його не
+    зачіпають.
+  - `docs/SEO.md`, «AI-готовність» → `robots.txt`; `docs/CACHE_COMPONENTS.md`, розділ про ботів.
+- **Далі.** За 1–2 доби відкрити Firewall → Bot Management і подивитися, що ловить Bot Protection.
+  Якщо там лише дата-центри без людей і без потрібних сервісів, перемкнути на Challenge:
+  `vercel firewall managed-rulesets update bot-protection --action challenge`, потім
+  `vercel firewall publish` (CLI попросить підтвердження). Перевірки деплою з AWS ходять на
+  адреси деплою, тож челендж для них нічого не зламає на продакшн-домені.
+- **Перевірено.** `tsc`, oxlint, `vitest run` (увесь набір). Згенерований `robots.txt` переглянуто
+  вручну. Bot Protection = Log видно в `vercel firewall overview`, чернеток не лишилось.
+
 ## 2026-12-21 — Кеш статистики живе годину, рейтинги профілю кешуються між запитами
 
 - **Навіщо.** Це продовження запису про `robots.txt` нижче: треба знизити CPU на сторінку гравця.
