@@ -6,6 +6,7 @@ import { Nav } from "@/components/nav";
 import { PullToRefresh } from "@/components/pull-to-refresh";
 import { ScrollProgressButton } from "@/components/scroll-progress-button";
 import { SectionRouteGuard } from "@/components/section-route-guard";
+import { SiteAnalytics } from "@/components/site-analytics";
 import { Toaster } from "@/components/ui/sonner";
 import { I18nProvider } from "@/lib/i18n/client";
 import { ogLocale } from "@/lib/i18n/locale";
@@ -157,6 +158,7 @@ export default async function RootLayout({
           <ScrollProgressButton />
         </I18nProvider>
         <Toaster />
+        {process.env.VERCEL_ENV === "production" && <SiteAnalytics siteHost={new URL(siteUrl).host} />}
       </body>
     </html>
   );
